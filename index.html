@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Planner de Rotina</title>
-<meta name="description" content="Planner de rotina de 12 semanas para academia, água, alimentação e leitura. Cada meta tem um elemento (Luta, Água, Planta e Psíquico): o dia começa com uma cápsula em pixel art, uma criatura original sai na metade da meta e evolui quando ela é cumprida. Tem grade semanal de hábitos, um Pokedéx com as criaturas desbloqueadas (elenco e artes definidos pelo usuário), contador de água com copo e garrafa, barras de progresso, lista de livros e espaços para imagens personalizadas.">
+<meta name="description" content="Planner de rotina de 12 semanas para academia, água, alimentação e leitura. Cada meta tem um elemento (Luta, Água, Planta e Psíquico): o dia começa com uma cápsula em pixel art, uma criatura original sai na metade da meta e evolui quando ela é cumprida. Tem grade semanal de hábitos, um bestiário com as criaturas desbloqueadas (elenco e artes definidos pelo usuário), contador de água com copo e garrafa, barras de progresso, lista de livros e espaços para imagens personalizadas.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Inter:wght@400;500;600&family=Pixelify+Sans:wght@500;700&display=swap" rel="stylesheet">
 <style>
@@ -42,6 +42,33 @@ button,input{font:inherit;color:inherit}button{cursor:pointer}button:disabled{op
 #mundo .band>.wrap{background:light-dark(rgba(255,255,255,.95),rgba(18,20,24,.94));padding:clamp(14px,2.6vw,26px);box-shadow:-4px 0 0 0 #1d1b26,4px 0 0 0 #1d1b26,0 -4px 0 0 #1d1b26,0 4px 0 0 #1d1b26,inset 0 0 0 2px light-dark(#e8dcc0,#3a3846)}
 #mundo .band{padding:clamp(18px,3.5vw,40px) max(5vw,16px)}#mundo .wrap{max-width:1000px}
 .pf{font-family:"Pixelify Sans",Archivo,sans-serif;letter-spacing:.2px}
+
+/* ---- celular: tudo mais compacto ---- */
+@media(max-width:640px){
+ body{font-size:15px}
+ #mundo .band{padding:10px 8px}#mundo .band>.wrap{padding:14px 12px}
+ #mundo h1{font-size:24px!important}#mundo h2{font-size:18px!important;margin-bottom:10px}
+ #mundo .top{margin-bottom:10px;gap:8px}#mundo .stat{font-size:12px;margin-top:4px}
+ #mundo .start{gap:6px;font-size:13px}#mundo .start input{height:38px;font-size:15px;padding:0 8px}
+ #mundo .btn{min-height:38px;padding:0 10px;font-size:14px}
+ #mundo .tabs{margin-bottom:12px}#mundo .tabs button{min-height:38px;padding:8px 10px;font-size:14px}
+ #mundo .phases{gap:6px;margin-bottom:12px}#mundo .wk button{height:34px;font-size:12px}
+ #mundo .nav h2{font-size:18px!important}#mundo .nav h2 small{font-size:12px}#mundo .nav .btn{width:38px}
+ #mundo .teamh p{font-size:12px}
+ #mundo .team{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ #mundo .card{padding:10px 8px 8px;gap:4px}#mundo .card .hd b{font-size:13px}#mundo .tag{font-size:10px;padding:2px 7px}
+ #mundo .pic{width:84px;padding:6px;margin:2px 0}
+ #mundo .nm{font-size:14px}#mundo .st{font-size:12px;min-height:0}#mundo .amt{font-size:18px}
+ #mundo .hp{height:8px}#mundo .acts{gap:4px;margin-top:4px}#mundo .acts .btn{min-height:34px;padding:0 8px;font-size:13px}
+ #mundo .c{height:36px}#mundo .dh{font-size:11px}#mundo .dh b{font-size:14px}#mundo .hn strong{font-size:14px}#mundo .hn small{font-size:12px}#mundo .row{padding:8px 0}
+ #mundo .legend{font-size:12px;gap:4px 12px}
+ #mundo .sum{padding:14px;gap:16px}#mundo .big{font-size:44px}#mundo .cats p{font-size:14px}
+ #mundo .box{padding:14px}#mundo .goals li{font-size:14px;padding:6px 0 6px 16px}#mundo .goals li::before{top:12px}
+ #mundo .rules li{padding:12px;font-size:14px}
+ #mundo .dexh p{font-size:13px}#mundo .habf{font-size:13px}
+ #mundo .blist{padding:8px;gap:8px}#mundo .be{grid-template-columns:48px minmax(0,1fr);gap:10px;padding:6px 8px}#mundo .be .sil{width:48px;height:48px}#mundo .be b{font-size:14px}#mundo .be small{font-size:12px}
+ #mundo .alert{font-size:13px}
+}
 </style>
 <div id="pano" aria-hidden="true"></div>
 <div id="mundo">
@@ -71,7 +98,7 @@ h1{font-size:clamp(32px,6vw,46px);font-weight:800}
     <div><h1>Planner de rotina</h1><div class="stat" id="stat">Carregando…</div></div>
     <div class="start"><label for="sd">Início do plano</label><input type="date" id="sd"><button class="btn" id="hoje">Começar hoje</button><button class="btn" id="bkx" title="Baixar um arquivo com todos os seus dados">Backup</button><label class="btn upl" title="Restaurar um backup">Restaurar<input type="file" id="bki" accept="application/json,.json"></label><span id="acct" hidden></span></div>
   </div>
-  <div class="tabs" role="tablist"><button role="tab" data-tab="plan" aria-selected="true">Planner</button><button role="tab" data-tab="hab" aria-selected="false">Habitat <span id="tabh"></span></button><button role="tab" data-tab="dex" aria-selected="false">Pokedéx <span id="tabn"></span></button></div>
+  <div class="tabs" role="tablist"><button role="tab" data-tab="plan" aria-selected="true">Planner</button><button role="tab" data-tab="hab" aria-selected="false">Habitat <span id="tabh"></span></button><button role="tab" data-tab="dex" aria-selected="false">Bestiário <span id="tabn"></span></button></div>
   <div id="planhead">
   <div class="phases" id="phases"></div>
   <div class="nav"><button class="btn" id="prev" aria-label="Semana anterior">‹</button><h2 id="wt">Semana 1</h2><button class="btn" id="next" aria-label="Próxima semana">›</button></div>
@@ -225,7 +252,7 @@ h1{font-size:clamp(32px,6vw,46px);font-weight:800}
   <div class="habf"><span id="habn"></span><button class="btn" id="habx">Trocar quem está passeando</button></div>
 </div></section>
 <section class="band" id="tab-dex" hidden><div class="wrap">
-  <div class="dexh"><h2 class="pf">Pokedéx</h2><p>Todas as criaturas do elenco. As que você ainda não encontrou aparecem só como silhueta.</p></div>
+  <div class="dexh"><h2 class="pf">Bestiário</h2><p>Todas as criaturas do elenco. As que você ainda não encontrou aparecem só como silhueta.</p></div>
   <p style="margin:0 0 6px;font-weight:600" id="dexc"></p>
   <div class="dbar" aria-hidden="true"><span id="dexb" style="width:0"></span></div>
   <div id="avisos"></div>
@@ -417,7 +444,7 @@ function panorama(k){const t=terrace(k),p=P(480,150,k),{rc,px,C,d2}=p,J=136;
  [[150,118,3],[430,118,3]].forEach(([x,y,r])=>p.rock(x,y,r));p.bush(300,118,.9);
  p.tree(10,124,1.1);p.tree(468,122,1.15);p.flies(16,90,120);return p.out()}
 function rnd01(x,y){const n=Math.sin(x*12.9898+y*78.233)*43758.5453;return n-Math.floor(n)}
-/* habitat do Pokedéx: clareira fechada pela mata (480×270) */
+/* habitat do Bestiário: clareira fechada pela mata (480×270) */
 const HABW=480,HABH=270;
 function habitat(k){const p=P(HABW,HABH,k),{rc,px,C,d2}=p;
  p.sky([0,8,14,20,26]);p.moon(420,10,24);p.grass(26,HABH,300,9);p.flowers(50,100,262,31);
@@ -598,7 +625,7 @@ function renderTeam(){
   lastStage[k]=s}
 }
 
-/* ---------- Pokedéx ---------- */
+/* ---------- bestiário ---------- */
 let HB={list:[],raf:0,last:0,pick:null,seed:1};
 const RM=matchMedia('(prefers-reduced-motion: reduce)');
 function renderDex(){
