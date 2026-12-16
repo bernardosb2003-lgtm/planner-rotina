@@ -124,6 +124,7 @@ h1{font-size:clamp(32px,6vw,46px);font-weight:800}
 .team{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
 .card{padding:14px 12px 10px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px}
 .card .hd{width:100%;display:flex;justify-content:space-between;align-items:center;gap:6px}
+.card .hd1{justify-content:center}.card .hd1 .tag{font-size:13px;padding:4px 12px}
 .tag{font-size:12px;font-weight:600;background:var(--c);color:#fff;padding:3px 9px;border-radius:999px;white-space:nowrap}
 .card .hd b{font-weight:600;font-size:15px;line-height:1.2;text-align:right}
 .pic{width:min(100%,130px);aspect-ratio:1;position:relative;margin:6px 0 2px;border-radius:50%;background:color-mix(in srgb,var(--c) 14%,transparent);padding:10px}
@@ -627,7 +628,7 @@ function renderTeam(){
   else{const x=raw(w,t.id)[i];pct=x===1?100:x===2?50:0;
    st=`<p class="st">${x===1?'Meta completa!':x===2?'Metade: a cápsula rachou':'Ainda não começou'}</p>`;
    act=`<button class="btn ${x===2?'col':''}" data-set="2" data-id="${t.id}" aria-pressed="${x===2}">Metade</button><button class="btn ${x===1?'col':''}" data-set="1" data-id="${t.id}" aria-pressed="${x===1}">Completa</button>`}
-  return `<article class="card px" style="--c:${e.a}"><div class="hd"><span class="tag">${e.n}</span><b>${t.t}</b></div><div class="pic" id="pic-${t.el}">${c.html}</div><p class="nm">${esc(c.name)}${c.num?` <span class="no2">#${String(c.num).padStart(3,'0')}</span>`:''}</p>${st}<div class="hp" aria-hidden="true"><span style="width:${pct}%"></span></div><div class="acts">${act}</div></article>`}).join('');
+  return `<article class="card px" style="--c:${e.a}"><div class="hd hd1"><span class="tag">${t.t}</span></div><div class="pic" id="pic-${t.el}">${c.html}</div><p class="nm">${esc(c.name)}${c.num?` <span class="no2">#${String(c.num).padStart(3,'0')}</span>`:''}</p>${st}<div class="hp" aria-hidden="true"><span style="width:${pct}%"></span></div><div class="acts">${act}</div></article>`}).join('');
  $('tavisos').innerHTML=CAPERR.map(a=>`<div class="alert">${esc(a)}</div>`).join('');
  for(const t of TEAM){const sl=slotOf(t.el,w,i),s=sl.st,k=t.el+w+'-'+i,pv=lastStage[k],c=sl.cap&&CAPCFG[sl.cap];
   const opened=x=>x>=2&&x!==9;
