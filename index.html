@@ -2,7 +2,15 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icone.png">
+<link rel="apple-touch-icon" href="icone.png">
+<meta name="theme-color" content="#2f8fff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Planner">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Planner de Rotina</title>
 <meta name="description" content="Planner de rotina de 12 semanas para academia, água, alimentação e leitura. Cada meta tem um elemento (Luta, Água, Planta e Psíquico): o dia começa com uma cápsula em pixel art, uma criatura original sai na metade da meta e evolui quando ela é cumprida. Tem grade semanal de hábitos, um bestiário com as criaturas desbloqueadas (elenco e artes definidos pelo usuário), contador de água com copo e garrafa, barras de progresso, lista de livros e espaços para imagens personalizadas.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -42,6 +50,10 @@ button,input{font:inherit;color:inherit}button{cursor:pointer}button:disabled{op
 #mundo .band>.wrap{background:light-dark(rgba(255,255,255,.95),rgba(18,20,24,.94));padding:clamp(14px,2.6vw,26px);box-shadow:-4px 0 0 0 #1d1b26,4px 0 0 0 #1d1b26,0 -4px 0 0 #1d1b26,0 4px 0 0 #1d1b26,inset 0 0 0 2px light-dark(#e8dcc0,#3a3846)}
 #mundo .band{padding:clamp(18px,3.5vw,40px) max(5vw,16px)}#mundo .wrap{max-width:1000px}
 .pf{font-family:"Pixelify Sans",Archivo,sans-serif;letter-spacing:.2px}
+html{touch-action:manipulation;-webkit-text-size-adjust:100%}button,a,input,label,.c,.cr{touch-action:manipulation}
+button{-webkit-tap-highlight-color:transparent}
+body{padding-top:env(safe-area-inset-top)}
+@media(max-width:640px){#mundo .start input,#mundo input{font-size:16px!important}}
 
 /* ---- celular: tudo mais compacto ---- */
 @media(max-width:640px){

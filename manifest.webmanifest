@@ -1,0 +1,20 @@
+{
+  "name": "Planner de Rotina",
+  "short_name": "Planner",
+  "description": "Planner de 12 semanas com academia, água, alimentação e leitura.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#5fb24e",
+  "theme_color": "#2f8fff",
+  "lang": "pt-BR",
+  "icons": [
+    {
+      "src": "icone.png",
+      "sizes": "192x192 512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
