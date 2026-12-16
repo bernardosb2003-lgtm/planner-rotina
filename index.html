@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Planner de Rotina</title>
-<meta name="description" content="Planner de rotina de 12 semanas para academia, água, alimentação e leitura. Cada meta tem um elemento (Luta, Água, Planta e Psíquico): o dia começa com uma cápsula em pixel art, uma criatura original sai na metade da meta e evolui quando ela é cumprida. Tem grade semanal de hábitos, um bestiário com as criaturas desbloqueadas (elenco e artes definidos pelo usuário), contador de água com copo e garrafa, barras de progresso, lista de livros e espaços para imagens personalizadas.">
+<meta name="description" content="Planner de rotina de 12 semanas para academia, água, alimentação e leitura. Cada meta tem um elemento (Luta, Água, Planta e Psíquico): o dia começa com uma cápsula em pixel art, uma criatura original sai na metade da meta e evolui quando ela é cumprida. Tem grade semanal de hábitos, um Pokedéx com as criaturas desbloqueadas (elenco e artes definidos pelo usuário), contador de água com copo e garrafa, barras de progresso, lista de livros e espaços para imagens personalizadas.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Inter:wght@400;500;600&family=Pixelify+Sans:wght@500;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: encorajador e prático, como um caderno de treino bem organizado.
    IDEA: a página de habit tracker de um bullet journal, com uma pequena equipe de criaturas que cresce com você.
@@ -27,7 +27,7 @@ button,input{font:inherit;color:inherit}button{cursor:pointer}button:disabled{op
 .btn.col{background:var(--c);border-color:var(--c);color:#fff}
 .spr,.img{width:100%;height:100%;display:block;image-rendering:pixelated;object-fit:contain}
 .ph0{width:100%;height:100%;display:grid;place-items:center;font:800 32px Archivo,sans-serif;color:var(--mut);background:var(--line);border-radius:50%}
-.img.sil{filter:brightness(0);opacity:.25}
+.img.sil{filter:brightness(0) invert(.55);opacity:.75}
 .upl{position:relative;overflow:hidden;display:inline-flex;align-items:center}
 .no2{font:600 12px Inter,sans-serif;color:var(--mut)}
 #acct{display:inline-flex;align-items:center;gap:8px;font-size:14px}#acct img{width:28px;height:28px;border-radius:50%}
@@ -36,6 +36,15 @@ button,input{font:inherit;color:inherit}button{cursor:pointer}button:disabled{op
 </style>
 </head>
 <body>
+<style>
+#pano{line-height:0;background:#5fb24e}#pano canvas{width:100%;height:auto;max-height:380px;object-fit:cover;object-position:center bottom;image-rendering:pixelated;display:block}
+#mundo{background-color:#5fb24e;background-repeat:repeat-y;background-size:100% auto;background-position:top center;image-rendering:pixelated;padding-bottom:24px}
+#mundo .band>.wrap{background:light-dark(rgba(255,255,255,.95),rgba(18,20,24,.94));padding:clamp(14px,2.6vw,26px);box-shadow:-4px 0 0 0 #1d1b26,4px 0 0 0 #1d1b26,0 -4px 0 0 #1d1b26,0 4px 0 0 #1d1b26,inset 0 0 0 2px light-dark(#e8dcc0,#3a3846)}
+#mundo .band{padding:clamp(18px,3.5vw,40px) max(5vw,16px)}#mundo .wrap{max-width:1000px}
+.pf{font-family:"Pixelify Sans",Archivo,sans-serif;letter-spacing:.2px}
+</style>
+<div id="pano" aria-hidden="true"></div>
+<div id="mundo">
 
 <style>
 .top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between;margin-bottom:18px}
@@ -62,7 +71,7 @@ h1{font-size:clamp(32px,6vw,46px);font-weight:800}
     <div><h1>Planner de rotina</h1><div class="stat" id="stat">Carregando…</div></div>
     <div class="start"><label for="sd">Início do plano</label><input type="date" id="sd"><button class="btn" id="hoje">Começar hoje</button><button class="btn" id="bkx" title="Baixar um arquivo com todos os seus dados">Backup</button><label class="btn upl" title="Restaurar um backup">Restaurar<input type="file" id="bki" accept="application/json,.json"></label><span id="acct" hidden></span></div>
   </div>
-  <div class="tabs" role="tablist"><button role="tab" data-tab="plan" aria-selected="true">Planner</button><button role="tab" data-tab="dex" aria-selected="false">Bestiário <span id="tabn"></span></button></div>
+  <div class="tabs" role="tablist"><button role="tab" data-tab="plan" aria-selected="true">Planner</button><button role="tab" data-tab="hab" aria-selected="false">Habitat <span id="tabh"></span></button><button role="tab" data-tab="dex" aria-selected="false">Pokedéx <span id="tabn"></span></button></div>
   <div id="planhead">
   <div class="phases" id="phases"></div>
   <div class="nav"><button class="btn" id="prev" aria-label="Semana anterior">‹</button><h2 id="wt">Semana 1</h2><button class="btn" id="next" aria-label="Próxima semana">›</button></div>
@@ -96,6 +105,7 @@ h1{font-size:clamp(32px,6vw,46px);font-weight:800}
 <section class="band" style="padding-top:22px" id="equipe"><div class="wrap">
   <div class="teamh"><h2 id="th">Equipe de hoje</h2><p id="teamn"></p></div>
   <div class="team" id="team"></div>
+  <div id="tavisos"></div>
 </div></section>
 
 <style>
@@ -185,7 +195,22 @@ h1{font-size:clamp(32px,6vw,46px);font-weight:800}
 .fil{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:18px}
 .fil button{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--bg);font-weight:600;font-size:14px}
 .fil button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.dex{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+.hab{position:relative;aspect-ratio:480/270;overflow:hidden;box-shadow:-4px 0 0 0 #1d1b26,4px 0 0 0 #1d1b26,0 -4px 0 0 #1d1b26,0 4px 0 0 #1d1b26;margin:4px;user-select:none;touch-action:manipulation}
+#habbg,#habbg canvas,#habl{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
+.cr{position:absolute;width:7.6%;aspect-ratio:1;transform:translate(-50%,-100%);cursor:pointer;padding:0;border:0;background:none}
+.cr .art{position:absolute;inset:0}
+.cr .art .spr,.cr .art .img{width:100%;height:100%;image-rendering:pixelated;object-fit:contain}
+.cr .sh{position:absolute;left:18%;right:18%;bottom:-4%;height:12%;background:#00000040;border-radius:50%}
+#habmsg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#fff8e6;color:#3a2418;padding:10px 14px;font-size:clamp(13px,2vw,17px);text-align:center;max-width:80%;box-shadow:-3px 0 0 0 #3a2418,3px 0 0 0 #3a2418,0 -3px 0 0 #3a2418,0 3px 0 0 #3a2418}
+#habmsg:empty{display:none}
+#habtip{position:absolute;transform:translate(-50%,-100%);background:#fff8e6;color:#3a2418;padding:4px 8px;font-size:14px;white-space:nowrap;pointer-events:none;box-shadow:-2px 0 0 0 #3a2418,2px 0 0 0 #3a2418,0 -2px 0 0 #3a2418,0 2px 0 0 #3a2418;z-index:999}
+.habf{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;margin-top:12px;font-size:14px;color:var(--mut)}
+.blist{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px;background:#f6ecd2;padding:12px;margin:4px;box-shadow:-4px 0 0 0 #6b3f1f,4px 0 0 0 #6b3f1f,0 -4px 0 0 #6b3f1f,0 4px 0 0 #6b3f1f}
+.be{display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px;align-items:center;background:#fffaf0;padding:8px 10px;box-shadow:0 0 0 2px #d8c39a;color:#3a2418}
+.be .sil{width:64px;height:64px}.be .sil .spr,.be .sil .img{width:100%;height:100%;image-rendering:pixelated;object-fit:contain}
+.be b{display:block;font:700 16px "Pixelify Sans",sans-serif}.be small{display:block;font:500 13px "Pixelify Sans",sans-serif;color:#8a6a3a}
+.be.lk b{color:#8a7a62}
+@media(max-width:640px){.cr{width:10%}.blist{grid-template-columns:minmax(0,1fr)}}
 .de{padding:12px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;position:relative}
 .de .no{align-self:flex-start;font:700 12px Archivo,sans-serif;color:var(--mut)}
 .de .tag{position:absolute;top:10px;right:10px;font-size:11px;padding:2px 8px}
@@ -194,13 +219,17 @@ h1{font-size:clamp(32px,6vw,46px);font-weight:800}
 .de .st{font-size:13px;min-height:0}
 .dempty{grid-column:1/-1;padding:16px;border-radius:12px;background:var(--now)}
 </style>
-<section class="band" id="tab-dex" hidden style="padding-top:0"><div class="wrap">
-  <div class="dexh"><h2>Bestiário</h2><p>Toda criatura desbloqueada fica registrada aqui. O elenco vem do arquivo elenco.csv e as artes da pasta artes/.</p></div>
+<section class="band" id="tab-hab" hidden><div class="wrap">
+  <div class="dexh"><h2 class="pf">Habitat</h2><p>As criaturas que você já encontrou vivem nesta clareira. Toque em uma para ver quem é.</p></div>
+  <div class="hab" id="hab"><div id="habbg"></div><div id="habl"></div><div id="habmsg" class="pf"></div><div id="habtip" class="pf" hidden></div></div>
+  <div class="habf"><span id="habn"></span><button class="btn" id="habx">Trocar quem está passeando</button></div>
+</div></section>
+<section class="band" id="tab-dex" hidden><div class="wrap">
+  <div class="dexh"><h2 class="pf">Pokedéx</h2><p>Todas as criaturas do elenco. As que você ainda não encontrou aparecem só como silhueta.</p></div>
   <p style="margin:0 0 6px;font-weight:600" id="dexc"></p>
   <div class="dbar" aria-hidden="true"><span id="dexb" style="width:0"></span></div>
   <div id="avisos"></div>
-  <div class="fil" id="dexf"></div>
-  <div class="dex" id="dex"></div>
+  <div class="blist" id="blist"></div>
 </div></section>
 
 <style>
@@ -223,7 +252,7 @@ h1{font-size:clamp(32px,6vw,46px);font-weight:800}
 .ebtn{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;padding-top:14px;border-top:1px solid var(--line)}
 .btn.dang{color:var(--luta)}
 .ph0{width:100%;height:100%;display:grid;place-items:center;font:800 32px Archivo,sans-serif;color:var(--mut);background:var(--line);border-radius:50%}
-.img.sil{filter:brightness(0);opacity:.25}
+.img.sil{filter:brightness(0) invert(.55);opacity:.75}
 .fil .new{border-style:dashed}
 </style>
 <script>
@@ -281,6 +310,129 @@ function sprSVG(s,pal,crack){
  if(crack)for(const[x,y]of crack)out+=`<rect x="${x}" y="${y}" width="1" height="1" fill="#1d1b26"/>`;
  return `<svg viewBox="0 0 16 16" shape-rendering="crispEdges" class="spr" aria-hidden="true">${out}</svg>`;
 }
+
+/* ---------- cenários em pixel art (originais) que mudam com a hora ---------- */
+const SC=(()=>{
+const T={
+ noite:{sky:['#0e1030','#151a44','#1d2458','#26306a'],tint:['#1a2a6a',.55],br:.42,sun:0,moon:1,lit:1,rays:0},
+ nascer:{sky:['#f29a9a','#ffb59a','#ffd0a6','#ffe6c0'],tint:['#ff9070',.16],br:.96,sun:[.77,.46,'#fff1a8','#ffcf6e'],moon:0,lit:0,rays:.5},
+ meio:{sky:['#3aa6f5','#5ab8ff','#7ccaff','#a6dcff'],tint:null,br:1,sun:[.83,.11,'#fffbe0','#ffe680'],moon:0,lit:0,rays:1},
+ tarde:{sky:['#5eb2ee','#86c6f2','#b4d8ea','#e8e4c0'],tint:['#ffc070',.14],br:.98,sun:[.89,.27,'#fff3b8','#ffd27a'],moon:0,lit:0,rays:.6},
+ por:{sky:['#3c2a66','#7a3a7a','#d0587a','#ffa060'],tint:['#b04870',.34],br:.72,sun:[.17,.55,'#ffe08a','#ff9a50'],moon:0,lit:1,rays:0}};
+const nowK=()=>{const h=new Date().getHours();return h>=19||h<5?'noite':h<8?'nascer':h<14?'meio':h<17?'tarde':'por'};
+const TREE=['#1b3a2a','#2b5e3a','#3f8a46','#5cae52','#9ad86c'],ROCK=['#3a3430','#6e6258','#8e8274','#b0a494','#d0c6b6'];
+const LX=-.48,LY=-.68,LZ=.55;
+function P(W,H,k,wrapY){
+ const TT=T[k],buf=new Uint8ClampedArray(W*H*4),cache={},cc={};let rs=7;
+ const rnd=()=>(rs=rs*16807%2147483647)/2147483647,seed=s=>{rs=s};
+ const rgb=c=>cache[c]||(cache[c]=[parseInt(c.slice(1,3),16),parseInt(c.slice(3,5),16),parseInt(c.slice(5,7),16),c.length>7?parseInt(c.slice(7,9),16)/255:1]);
+ const C=c=>{if(cc[c])return cc[c];if(!TT.tint&&TT.br===1)return cc[c]=c;let a=rgb(c).slice(0,3);if(TT.tint){const t=rgb(TT.tint[0]),q=TT.tint[1];a=a.map((v,i)=>v*(1-q)+t[i]*q)}
+  return cc[c]='#'+a.map(v=>Math.max(0,Math.min(255,Math.round(v*TT.br))).toString(16).padStart(2,'0')).join('')+(c.length>7?c.slice(7):'')};
+ const px=(x,y,c)=>{x|=0;y|=0;if(wrapY)y=((y%H)+H)%H;if(x<0||y<0||x>=W||y>=H)return;const[r,g,b,a]=rgb(c),i=(y*W+x)*4;
+  if(a>=1){buf[i]=r;buf[i+1]=g;buf[i+2]=b}else{buf[i]+=(r-buf[i])*a;buf[i+1]+=(g-buf[i+1])*a;buf[i+2]+=(b-buf[i+2])*a}buf[i+3]=255};
+ const rc=(x,y,w,h,c)=>{for(let yy=y|0;yy<(y+h|0);yy++)for(let xx=x|0;xx<(x+w|0);xx++)px(xx,yy,c)};
+ const d2=(x,y)=>((x+y)&1);
+ function ball(cx,cy,r,Pl,leaf){for(let y=-r;y<=r;y++)for(let x=-r;x<=r;x++){const d=x*x+y*y;if(d>r*r+r*.6)continue;const X=cx+x,Y=cy+y;
+  if(d>(r-1)*(r-1)+r*.6){px(X,Y,C(Pl[0]));continue}
+  const nx=x/r,ny=y/r,nz=Math.sqrt(Math.max(0,1-nx*nx-ny*ny)),l=nx*LX+ny*LY+nz*LZ;
+  let s=l>.86?4:l>.62?3:l>.32?2:1;const b=[.86,.62,.32].find(t=>Math.abs(l-t)<.05);if(b&&d2(X,Y))s=Math.max(1,s-1);
+  if(leaf&&s>1&&rnd()<.07)s--;if(leaf&&s===4&&rnd()<.5)s=3;px(X,Y,C(Pl[s]))}}
+ function tree(x,y,s){const k=s||1,tw=Math.max(3,Math.round(5*k)),th=Math.round(16*k);
+  rc(x-(tw>>1),y-2,tw,th,C('#3a2418'));rc(x-(tw>>1)+1,y-2,tw-2,th,C('#6e4628'));rc(x,y-2,1,th,C('#8e5c34'));rc(x-(tw>>1)-1,y+th-4,tw+2,2,C('#3a2418'));
+  [[0,-24,10],[-9,-16,9],[9,-16,9],[-5,-8,9],[6,-8,9],[0,-14,10]].forEach(([a,b,r])=>ball(x+Math.round(a*k),y+Math.round(b*k),Math.max(3,Math.round(r*k)),TREE,1))}
+ function bush(x,y,s){const k=s||1;[[-6,0,6],[6,0,6],[0,-4,7]].forEach(([a,b,r])=>ball(x+Math.round(a*k),y+Math.round(b*k),Math.round(r*k),TREE,1))}
+ function rock(x,y,r){for(let yy=-r;yy<=r;yy++)for(let xx=-r-2;xx<=r+2;xx++){const d=(xx*xx)/((r+2)*(r+2))+(yy*yy)/(r*r);if(d>1||yy>r-2)continue;const edge=d>.72||yy===r-3;
+  const l=(-xx/(r+2))*.5+(-yy/r)*.7;px(x+xx,y+yy,C(edge?ROCK[0]:l>.45?ROCK[4]:l>.1?ROCK[3]:l>-.25?ROCK[2]:ROCK[1]))}}
+ function sky(bands){const s=TT.sky;for(let i=0;i<4;i++){rc(0,bands[i],W,bands[i+1]-bands[i],s[i]);if(i<3)for(let x=0;x<W;x++){if(d2(x,bands[i+1]-1))px(x,bands[i+1]-1,s[i+1]);if(x%2===0)px(x,bands[i+1]-2,s[i+1])}}}
+ function sun(){if(!TT.sun)return;const[fx,fy,c1,c2]=TT.sun,x=Math.round(fx*W),y=Math.round(fy*H*.6);for(let yy=-10;yy<=10;yy++)for(let xx=-10;xx<=10;xx++){const d=xx*xx+yy*yy;if(d<=25)px(x+xx,y+yy,c1);else if(d<=42)px(x+xx,y+yy,c2);else if(d<=90&&d2(x+xx,y+yy))px(x+xx,y+yy,c2)}}
+ function moon(mx,my,h){if(!TT.moon)return;for(let yy=-7;yy<=7;yy++)for(let xx=-7;xx<=7;xx++){if(xx*xx+yy*yy<=49&&(xx-4)*(xx-4)+(yy+2)*(yy+2)>30)px(mx+xx,my+yy,xx<-3?'#fff8d8':'#e8e2b8')}
+  seed(11);for(let i=0;i<Math.round(W/6);i++){const x=rnd()*W|0,y=rnd()*h|0,b=rnd();px(x,y,b>.8?'#ffffff':'#9aa6e0');if(b>.93){px(x-1,y,'#6a76c0');px(x+1,y,'#6a76c0');px(x,y-1,'#6a76c0');px(x,y+1,'#6a76c0')}}}
+ function cloud(x,y){if(TT.moon)return;const Pl=['#9aa6c8','#c8d2e8','#e6ecf8','#ffffff'].map(C);[[0,0,6],[8,-3,8],[17,0,6],[10,2,6]].forEach(([a,b,r])=>{for(let yy=-r;yy<=r;yy++)for(let xx=-r;xx<=r;xx++){const d=xx*xx+yy*yy;if(d>r*r||b+yy>4)continue;px(x+a+xx,y+b+yy,yy>2?Pl[1]:yy<-r+3?Pl[3]:Pl[2])}});rc(x-5,y+4,30,1,Pl[0])}
+ function hills(b1,b2,bot){for(let x=0;x<W;x++){const h1=b1+Math.round(6*Math.sin(x/23)+3*Math.sin(x/9)),h2=b2+Math.round(5*Math.sin(x/31+2)+2*Math.sin(x/7));
+  for(let y=h1;y<bot;y++)px(x,y,C(y===h1?'#3f7a5a':(y<h1+3&&d2(x,y))?'#7fb88a':'#5e9a72'));
+  for(let y=h2;y<bot;y++)px(x,y,C(y===h2?'#3a7048':(y<h2+2&&d2(x,y))?'#8ac67a':'#6aac62'))}}
+ function grass(y0,y1,n,s){rc(0,y0,W,y1-y0,C('#5fb24e'));seed(s||5);for(let i=0;i<n;i++){const x=rnd()*W|0,y=y0+4+rnd()*(y1-y0-6)|0;px(x,y,C('#3e8a3c'));px(x+2,y,C('#3e8a3c'));px(x+1,y+1,C('#3e8a3c'));px(x+1,y-1,C('#8ad46a'))}}
+ function flowers(n,y0,y1,s){seed(s||13);for(let i=0;i<n;i++){const x=rnd()*W|0,y=y0+rnd()*(y1-y0)|0,c=C(['#ff7aa2','#ffe066','#ffffff','#a68cff'][i%4]);px(x,y-1,c);px(x-1,y,c);px(x+1,y,c);px(x,y+1,c);px(x,y,C('#ffcf3a'))}}
+ function cabin(x,y){const w=58,h=34;
+  for(let yy=0;yy<h;yy++)for(let xx=0;xx<w;xx++){let c=yy%5===4?'#b88e66':'#ecd6b4';if(xx>w-12)c=yy%5===4?'#9a724e':'#d4ba94';if(xx%14===0&&yy%5!==4)c='#c8a47c';px(x+xx,y+yy,C(c))}
+  rc(x-1,y,1,h,C('#4a3020'));rc(x+w,y,1,h,C('#4a3020'));rc(x-1,y+h,w+2,1,C('#4a3020'));rc(x,y,w,2,C('#6a4630'));
+  const R=['#24494e','#2f6a72','#3f8a90','#5eb0b0'];for(let r=0;r<20;r++){const ix=x-6+r,iw=w+12-r*2,yy=y-1-r;for(let xx=0;xx<iw;xx++){let c=R[2];if(r%4===0)c=R[1];else if((xx+(r>>2)*2)%5===0)c=R[1];if(xx<3)c=R[3];if(xx>iw-4)c=R[1];px(ix+xx,yy,C(c))}px(ix-1,yy,C(R[0]));px(ix+iw,yy,C(R[0]))}
+  rc(x-6,y-1,w+12,1,C(R[0]));rc(x+38,y-26,7,12,C('#7a5a50'));rc(x+38,y-27,7,1,C('#3a2a26'));rc(x+39,y-26,2,12,C('#9a7a6a'));
+  if(TT.lit){seed(4);for(let i=0;i<10;i++)px(x+41+(rnd()*6-3|0),y-30-i*2,'#c8c8d855')}
+  const lit=TT.lit,wc=lit?'#ffd76a':C('#a6dcff'),wh=lit?'#fff2b0':C('#e8f6ff');
+  [[x+6,y+8],[x+38,y+8]].forEach(([a,b])=>{rc(a-1,b-1,14,12,C('#4a3020'));rc(a,b,12,10,wc);px(a+2,b+2,wh);px(a+3,b+3,wh);px(a+2,b+4,wh);rc(a+5,b,2,10,C('#6a4630'));rc(a,b+4,12,2,C('#6a4630'));rc(a-2,b+10,16,2,C('#8e5c34'))});
+  rc(x+23,y+14,12,20,C('#3a2418'));rc(x+24,y+15,10,19,C('#7a4a2e'));rc(x+24,y+15,2,19,C('#9a643c'));px(x+31,y+25,C('#ffd24a'));rc(x+21,y+34,16,2,C('#9a8a7a'));rc(x+21,y+34,16,1,C('#c8b8a8'));
+  if(lit){seed(8);for(let yy=0;yy<14;yy++)for(let xx=-6;xx<20;xx++)if(d2(xx,yy)&&rnd()<.5-(yy/30))px(x+xx,y+h+1+yy,'#ffd76a55')}}
+ function fence(x0,y,n){for(let i=0;i<n;i++){const x=x0+i*8;rc(x,y+2,4,14,C('#4a3020'));rc(x+1,y+1,2,15,C('#b07a4a'));px(x+1,y,C('#4a3020'));px(x+2,y,C('#4a3020'));rc(x+1,y+2,1,13,C('#d49a62'))}
+  [y+5,y+11].forEach(yy=>{rc(x0-2,yy,n*8+2,3,C('#4a3020'));rc(x0-2,yy+1,n*8+2,1,C('#b07a4a'))})}
+ function pond(cx,cy,rx,ry){for(let y=-ry-2;y<=ry+2;y++)for(let x=-rx-3;x<=rx+3;x++){const e=(x*x)/((rx+3)*(rx+3))+(y*y)/((ry+2)*(ry+2)),i=(x*x)/(rx*rx)+(y*y)/(ry*ry);
+  if(i<=1){let c=y<-ry+4?TT.sky[3]:y<0?C('#3f8ad0'):C('#2f70b8');if(y<-ry+4&&d2(x,y))c=C('#3f8ad0');if(i>.86)c=C('#24508a');px(cx+x,cy+y,TT.moon&&y<-ry+4?'#26306a':c)}else if(e<=1)px(cx+x,cy+y,C(y<0?'#e8cc92':'#c9a066'))}
+  seed(cx);for(let k=0;k<3;k++){const a=cx-rx/2+rnd()*rx|0,b=cy-ry/3+rnd()*ry*.8|0,w=6+rnd()*6|0;rc(a,b,w,1,C('#a6dcff'));px(a-1,b+1,C('#a6dcff'))}
+  [[cx-rx+8,cy+2],[cx+rx-14,cy-ry+6]].forEach(([a,b])=>{rc(a,b,6,3,C('#3f8a46'));rc(a+1,b,4,1,C('#5cae52'));px(a+3,b+1,C('#2f70b8'))});px(cx+rx-12,cy-ry+5,C('#ff8fb1'));
+  for(let k=0;k<4;k++){const a=cx+rx-2+k*3,b=cy-4+k%2*3;rc(a,b-8,1,10,C('#3f8a46'));rc(a,b-10,1,3,C('#7a4a2e'))}}
+ function rays(xo,yMax){if(!TT.rays)return;const q=TT.rays;seed(21);for(let y=0;y<yMax;y++)for(let x=0;x<W;x++){const u=x-y*.55-xo;if((u>0&&u<14)||(u>28&&u<36&&q>.5)||(u>180&&u<190)){if(d2(x,y)&&rnd()<.55*q)px(x,y,q>.7?'#fffbe099':'#fffbe066')}}}
+ function flies(n,y0,y1){if(!TT.moon)return;seed(3);for(let i=0;i<n;i++){const x=10+rnd()*(W-20)|0,y=y0+rnd()*(y1-y0)|0;px(x,y,'#fff27a');px(x-1,y,'#fff27a66');px(x+1,y,'#fff27a66');px(x,y-1,'#fff27a66');px(x,y+1,'#fff27a66')}}
+ const out=()=>{const cv=document.createElement('canvas');cv.width=W;cv.height=H;cv.getContext('2d').putImageData(new ImageData(buf,W,H),0,0);return cv};
+ return{TT,rnd,seed,C,px,rc,d2,ball,tree,bush,rock,sky,sun,moon,cloud,hills,grass,flowers,cabin,fence,pond,rays,flies,out,W,H,buf}}
+
+/* trilha e riacho compartilhados entre o topo e o resto da página (mesmas curvas, mesma largura) */
+const TH=480,pth=y=>196+Math.round(8*Math.sin(2*Math.PI*y/TH+1)),rx=y=>268+Math.round(14*Math.sin(2*Math.PI*y/TH)),
+ rw=y=>(y>250&&y<290)?12+Math.round(9*Math.sin((y-250)/40*Math.PI)):12,CL0=200,CL1=246;
+function drawPath(p,y,cx,w){const{px,C,d2}=p;for(let x=cx-w;x<=cx+w;x++){const e=Math.abs(x-cx)>=w-1;if(e&&d2(x,y))continue;px(x,y,C(e?'#c9a066':(x+y*3)%11===0?'#d8b47a':'#e8cc92'))}}
+function drawRiver(p,y,cx,w){const{px,C}=p;for(let x=cx-w-2;x<=cx+w+2;x++){const a=Math.abs(x-cx);px(x,y,C(a>w+1?'#c9a066':a>w?'#e8cc92':a===w?'#24508a':(x*3+y)%13===0?'#a6dcff':a<w-4?'#3f8ad0':'#2f70b8'))}}
+function fenceRail(p,x,y,post){const{px,rc,C}=p;px(x,y,C('#4a3020'));px(x+1,y,C('#b07a4a'));px(x+2,y,C('#4a3020'));
+ if(post){rc(x-1,y-4,5,8,C('#4a3020'));rc(x,y-4,3,7,C('#b07a4a'));rc(x,y-4,1,7,C('#d49a62'));px(x+1,y-5,C('#4a3020'))}}
+/* resto da página: riacho com cachoeira, trilha cercada e escadinha (480×480, repete para baixo sem emenda) */
+function terrace(k){const W=480,H=TH,p=P(W,H,k,true),{rc,px,C,d2}=p;
+ p.grass(0,H,520,7);p.flowers(70,0,H,17);
+ for(let y=0;y<H;y++){for(let x=0;x<70;x++)if(x<56||d2(x,y))px(x,y,C('#3e7a3a'));for(let x=410;x<W;x++)if(x>424||d2(x,y))px(x,y,C('#3e7a3a'))}
+ for(let y=0;y<H;y++){if(y>=CL0-4&&y<CL1)continue;drawPath(p,y,pth(y),7)}
+ p.seed(19);for(let i=0;i<40;i++){const y=p.rnd()*H|0;if(y>=CL0-6&&y<CL1+2)continue;const x=pth(y)+(p.rnd()*10-5|0);px(x,y,C('#a88a5e'));px(x+1,y,C('#f4e2b4'))}
+ for(let y=0;y<H;y++){if(y>=CL0&&y<CL1-2)continue;drawRiver(p,y,rx(y),rw(y))}
+ for(let y=CL0-4;y<CL1;y++)for(let x=0;x<W;x++){const cx=rx(y);if(Math.abs(x-cx)<=14&&y>=CL0&&y<CL1-2){
+   const s=(x*5+y*3)%7;px(x,y,C(s===0?'#ffffff':s<3?'#cfe9ff':s<5?'#8ac4f0':'#5fa6e6'));continue}
+  if(y<CL0){px(x,y,C(y===CL0-4?'#2b5e3a':(y<CL0-1&&d2(x,y))?'#3f8a46':'#2b5e3a'));continue}
+  const row=(y-CL0)%8,off=((y-CL0)>>3)%2?9:0;let c=row===7?ROCK[0]:(x+off)%18===0?ROCK[1]:row<2?ROCK[3]:row<5?ROCK[2]:ROCK[1];if(y>CL1-6)c=d2(x,y)?ROCK[0]:ROCK[1];px(x,y,C(c))}
+ for(let i=0;i<8;i++){const y=CL0-4+i*6,x=pth(CL0)-9;rc(x,y,19,4,C(ROCK[3]));rc(x,y+4,19,2,C(ROCK[0]));rc(x,y,19,1,C(ROCK[4]))}
+ p.seed(23);for(let y=CL1-2;y<CL1+14;y++)for(let x=-18;x<=18;x++){if(p.rnd()<.55-(y-CL1+2)/32)px(rx(y)+x,y,(x+y)&1?'#ffffff':'#e6f4ff')}
+ for(let y=0;y<H;y++){if(y>=CL0-12&&y<CL1+6)continue;const post=y%14===0;fenceRail(p,pth(y)-12,y,post);fenceRail(p,pth(y)+10,y,post)}
+ [[60,40,1.1],[30,90,1],[58,150,1.2],[22,300,1],[62,360,1.1],[28,420,1],[420,30,1],[452,96,1.15],[418,160,1],[450,320,1.1],[422,380,1],[454,440,1.2]].forEach(([x,y,s])=>p.tree(x,y,s));
+ [[310,80,4],[236,140,3],[312,330,5],[236,380,3],[140,120,3],[350,420,3]].forEach(([x,y,r])=>p.rock(x,y,r));
+ [[120,60],[360,150],[130,330],[370,370]].forEach(([x,y])=>p.bush(x,y,.9));
+ const sx=pth(330)-26;rc(sx,322,2,14,C('#4a3020'));rc(sx-6,318,14,7,C('#4a3020'));rc(sx-5,319,12,5,C('#b07a4a'));rc(sx-3,321,8,1,C('#6a4630'));
+ p.flies(30,0,H);return p}
+/* topo: clareira panorâmica (480×150); as últimas linhas são as mesmas do fim do terraço, então a emenda some */
+function panorama(k){const t=terrace(k),p=P(480,150,k),{rc,px,C,d2}=p,J=136;
+ p.sky([0,22,40,58,84]);p.sun();p.moon(404,20,60);[[40,18],[170,10],[320,22],[430,12]].forEach(([x,y])=>p.cloud(x,y));
+ p.hills(58,68,90);p.grass(84,150,220,5);for(let x=0;x<480;x++){px(x,84,C('#3e8a3c'));if(d2(x,85))px(x,85,C('#3e8a3c'))}
+ for(let y=104;y<150;y++){const q=Math.max(0,(y-104)/20);for(let x=0;x<70;x++)if((x<56||d2(x,y))&&rnd01(x,y)<q)px(x,y,C('#3e7a3a'));for(let x=410;x<480;x++)if((x>424||d2(x,y))&&rnd01(x,y)<q)px(x,y,C('#3e7a3a'))}
+ [[150,90,.55],[172,88,.5],[300,90,.55],[326,88,.5],[212,86,.45]].forEach(([x,y,s])=>p.tree(x,y,s));
+ [[-4,96,.9],[18,92,.8],[40,98,.75],[404,94,.85],[428,92,.8],[452,96,.9],[474,92,.8]].forEach(([x,y,s])=>p.tree(x,y,s));
+ p.flowers(40,96,J,13);
+ const ty=TH-(150-J),pe=pth(ty),re=rx(ty);
+ for(let y=100;y<J;y++){const u=(y-100)/(J-100),e=u*u*(3-2*u),cx=Math.round(93+(pe-93)*e),w=Math.round(5+2*e);drawPath(p,y,cx,w);if(y>=106){const post=(y-J)%14===0;fenceRail(p,cx-12,y,post);fenceRail(p,cx+10,y,post)}}
+ for(let y=116;y<J;y++){const u=(y-116)/(J-116),e=u*u*(3-2*u),cx=Math.round(350+(re-350)*e),w=Math.round(4+8*e);drawRiver(p,y,cx,w);drawRiver(p,y,cx+1,w)}
+ for(let y=J;y<150;y++){const sy=TH-(150-y),si=sy*480*4,di=y*480*4;p.buf.set(t.buf.subarray(si,si+480*4),di)}
+ p.rays(150,110);p.cabin(64,64);p.fence(6,98,6);p.pond(372,112,40,12);
+ [[150,118,3],[430,118,3]].forEach(([x,y,r])=>p.rock(x,y,r));p.bush(300,118,.9);
+ p.tree(10,124,1.1);p.tree(468,122,1.15);p.flies(16,90,120);return p.out()}
+function rnd01(x,y){const n=Math.sin(x*12.9898+y*78.233)*43758.5453;return n-Math.floor(n)}
+/* habitat do Pokedéx: clareira fechada pela mata (480×270) */
+const HABW=480,HABH=270;
+function habitat(k){const p=P(HABW,HABH,k),{rc,px,C,d2}=p;
+ p.sky([0,8,14,20,26]);p.moon(420,10,24);p.grass(26,HABH,300,9);p.flowers(50,100,262,31);
+ for(let x=0;x<HABW;x++){for(let y=26;y<84;y++)px(x,y,C(y>78&&d2(x,y)?'#5fb24e':'#2b5e3a'))}
+ for(let i=0;i<22;i++)p.tree(i*23-4+(i%2)*6,60+(i%3)*8,.85+(i%2)*.15);
+ for(let i=0;i<5;i++){p.tree(-2+i*3,110+i*36,1);p.tree(482-i*3,104+i*36,1)}
+ p.pond(372,196,52,20);p.rays(120,150);
+ [[200,120,3],[150,236,4],[300,250,3],[250,170,2]].forEach(([x,y,r])=>p.rock(x,y,r));
+ p.tree(78,150,1.3);[[24,262,1],[456,262,1.1],[220,268,.8]].forEach(([x,y,s])=>p.bush(x,y,s));
+ p.flies(18,90,250);return p.out()}
+
+let K=nowK();const listeners=[];
+setInterval(()=>{const n=nowK();if(n!==K){K=n;listeners.forEach(f=>f())}},60000);
+return{panorama,terrace:k=>terrace(k).out(),habitat,get k(){return K},onChange:f=>listeners.push(f),HABW,HABH};
+})();
 
 {
 const PH=['Criar o hábito','Ganhar ritmo','Consolidar'];
@@ -352,7 +504,7 @@ $('bki').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)ret
  save();sel=curWeek();wd=null;render();setStat('Backup restaurado.')}catch(er){setStat('Esse arquivo não parece um backup do planner.',1)}e.target.value=''});
 
 /* ---------- elenco (elenco.csv + pasta artes/) ---------- */
-let CR=[],CRN={},LINE={},LN3=[],AVISOS=[],CAPIMG={},CAPCFG={};const ANIM={};
+let CR=[],CRN={},LINE={},LN3=[],AVISOS=[],CAPIMG={},CAPCFG={},CAPERR=[];const ANIM={};
 const okPath=p=>/^artes\/[^?#:\\]+\.(png|webp|jpe?g|gif)$/i.test(p)&&!p.includes('..');
 function csvRows(txt){const out=[];for(const ln of txt.replace(/^﻿/,'').split(/\r?\n/)){if(!ln.trim())continue;const r=[];let cur='',q=false;
  for(let i=0;i<ln.length;i++){const ch=ln[i];if(q){if(ch==='"'&&ln[i+1]==='"'){cur+='"';i++}else if(ch==='"')q=false;else cur+=ch}else if(ch==='"')q=true;else if(ch===','||ch===';'){r.push(cur);cur=''}else cur+=ch}
@@ -387,7 +539,10 @@ function loadCaps(txt){const rows=csvRows(txt);if(rows.length<2)return;const hea
  const path=(v,n,k)=>{if(!v)return null;if(okPath(v))return v;AVISOS.push(`capsulas.csv, cápsula ${n}: “${v}” ignorado (${k}); use um caminho dentro de artes/.`);return null};
  for(const r of rows){const n=parseInt(g(r,'numero'),10);if(!(n>=1&&n<=CAPS.length))continue;
   CAPCFG[n]={nome:g(r,'nome'),fechada:path(g(r,'fechada'),n,'fechada'),abrindo:path(g(r,'abrindo'),n,'abrindo'),fechando:path(g(r,'fechando'),n,'fechando'),
-   ab:Math.min(10000,Math.max(200,parseInt(g(r,'ms_abrir'),10)||1200)),fe:Math.min(10000,Math.max(200,parseInt(g(r,'ms_fechar'),10)||1200))}}}
+   ab:Math.min(10000,Math.max(200,parseInt(g(r,'ms_abrir'),10)||1200)),fe:Math.min(10000,Math.max(200,parseInt(g(r,'ms_fechar'),10)||1200))}}
+ /* confere se cada arquivo existe; se não, avisa e usa a cápsula padrão */
+ for(const n in CAPCFG)for(const k of ['fechada','abrindo','fechando']){const src=CAPCFG[n][k];if(!src)continue;const im=new Image();
+  im.onerror=()=>{if(CAPCFG[n][k]!==src)return;CAPCFG[n][k]=null;CAPERR.push(`Cápsula ${n} (${k}): não encontrei o arquivo “${src}”. Confira se ele está na pasta artes/capsulas/ e se o nome no capsulas.csv é exatamente igual, inclusive maiúsculas e minúsculas e a extensão (.gif).`);renderTeam();renderDex()};im.src=src}}
 /* toca a animação de abrir/fechar uma vez e depois mostra o resultado */
 function playAnim(el,src,ms,cls){const pic=$('pic-'+el);if(!pic)return;const fin=pic.innerHTML;clearTimeout(ANIM[el]);
  pic.innerHTML=`<img class="img" alt="" src="${esc(src)}?t=${Date.now()}">`;
@@ -434,6 +589,7 @@ function renderTeam(){
    st=`<p class="st">${x===1?'Meta completa!':x===2?'Metade: a cápsula rachou':'Ainda não começou'}</p>`;
    act=`<button class="btn ${x===2?'col':''}" data-set="2" data-id="${t.id}" aria-pressed="${x===2}">Metade</button><button class="btn ${x===1?'col':''}" data-set="1" data-id="${t.id}" aria-pressed="${x===1}">Completa</button>`}
   return `<article class="card px" style="--c:${e.a}"><div class="hd"><span class="tag">${e.n}</span><b>${t.t}</b></div><div class="pic" id="pic-${t.el}">${c.html}</div><p class="nm">${esc(c.name)}${c.num?` <span class="no2">#${String(c.num).padStart(3,'0')}</span>`:''}</p>${st}<div class="hp" aria-hidden="true"><span style="width:${pct}%"></span></div><div class="acts">${act}</div></article>`}).join('');
+ $('tavisos').innerHTML=CAPERR.map(a=>`<div class="alert">${esc(a)}</div>`).join('');
  for(const t of TEAM){const sl=slotOf(t.el,w,i),s=sl.st,k=t.el+w+'-'+i,pv=lastStage[k],c=sl.cap&&CAPCFG[sl.cap];
   const opened=x=>x>=2&&x!==9;
   if(pv!==undefined&&!opened(pv)&&opened(s)&&c&&c.abrindo)playAnim(t.el,c.abrindo,c.ab,true);
@@ -442,19 +598,49 @@ function renderTeam(){
   lastStage[k]=s}
 }
 
-/* ---------- bestiário ---------- */
+/* ---------- Pokedéx ---------- */
+let HB={list:[],raf:0,last:0,pick:null,seed:1};
+const RM=matchMedia('(prefers-reduced-motion: reduce)');
 function renderDex(){
  const tot=CR.length,seen=CR.filter(c=>ENG.un.has(c.num)).length;
- $('tabn').textContent=seen+'/'+tot;
+ $('tabn').textContent=seen+'/'+tot;$('tabh').textContent=seen;
+ if(tab==='hab')habBuild();
  if(tab!=='dex')return;
- $('dexc').textContent=`${seen} de ${tot} criaturas desbloqueadas`;$('dexb').style.width=(tot?seen/tot*100:0)+'%';
- $('dexf').innerHTML=[['todos','Todas'],['sim','Desbloqueadas'],['nao','Faltando']].map(([k,n])=>`<button data-f="${k}" aria-pressed="${dexF===k}">${n}</button>`).join('');
- $('avisos').innerHTML=AVISOS.map(a=>`<div class="alert">${esc(a)}</div>`).join('');
- const fl=CR.filter(c=>dexF==='todos'||(dexF==='sim')===ENG.un.has(c.num));
- $('dex').innerHTML=(fl.length?'':'<div class="dempty">Nada por aqui ainda.</div>')+fl.map(c=>{const u=ENG.un.get(c.num),n=ENG.cnt[c.num]||0;
-  return `<article class="de px${u?'':' lock'}"><span class="no">#${String(c.num).padStart(3,'0')}</span><div class="pic">${artHTML(c,!u)}</div><p class="nm">${u?esc(c.name):'???'}</p><p class="st">${c.size===1?'Sem evolução':`Etapa ${c.stage+1} de ${c.size}`}</p><p class="st">${u?`Desbloqueada${u?' em '+dm(u):''}${n>1?' · vista '+n+'×':''}`:'Ainda não desbloqueada'}</p></article>`}).join('');
-}
-function setTab(t){tab=t;document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));$('tab-plan').hidden=t!=='plan';$('planhead').hidden=t!=='plan';$('tab-dex').hidden=t!=='dex';renderDex();try{history.replaceState(null,'',t==='dex'?'#bestiario':location.pathname+location.search)}catch(e){}}
+ $('dexc').textContent=`${seen} de ${tot} criaturas encontradas`;$('dexb').style.width=(tot?seen/tot*100:0)+'%';
+ $('avisos').innerHTML=[...AVISOS,...CAPERR].map(a=>`<div class="alert">${esc(a)}</div>`).join('');
+ $('blist').innerHTML=CR.map(c=>{const u=ENG.un.get(c.num),n=ENG.cnt[c.num]||0,num='#'+String(c.num).padStart(3,'0'),fam=c.size===1?'Sem evolução':`Etapa ${c.stage+1} de ${c.size}`;
+  return u?`<div class="be"><div class="sil">${artHTML(c)}</div><div><b>${num} ${esc(c.name)}</b><small>${fam} · encontrada em ${dm(u)}${n>1?` · vista ${n}×`:''}</small></div></div>`
+   :`<div class="be lk"><div class="sil">${artHTML(c,true)}</div><div><b>${num} ???</b><small>${fam} · ainda não encontrada</small></div></div>`}).join('')||'<div class="be">O elenco está vazio.</div>'}
+/* ---- habitat: as criaturas passeiam pelo gramado ---- */
+const HW=SC.HABW,HHt=SC.HABH,MAXH=24;
+function walkable(x,y){if(x<28||x>452||y<96||y>254)return false;const ex=(x-372)/66,ey=(y-196)/30;if(ex*ex+ey*ey<1)return false;if(x>40&&x<118&&y<172)return false;return true}
+function habBg(){const cv=SC.habitat(SC.k);const b=$('habbg');b.replaceChildren(cv)}
+function habBuild(){
+ const un=CR.filter(c=>ENG.un.has(c.num));
+ const key=un.map(c=>c.num).join(',')+'|'+HB.seed;
+ if(HB.key===key&&HB.list.length===Math.min(un.length,MAXH)){habLoop();return}
+ HB.key=key;const r=rng('hab'+HB.seed);const pool=un.slice();for(let i=pool.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}
+ const pick=pool.slice(0,MAXH);
+ $('habmsg').textContent=un.length?'':'Ainda não tem ninguém por aqui. Cumpra suas metas para as criaturas virem morar na clareira!';
+ $('habn').textContent=un.length>MAXH?`${MAXH} de ${un.length} passeando agora`:un.length?`${un.length} ${un.length===1?'criatura passeando':'criaturas passeando'}`:'';
+ $('habx').hidden=un.length<=MAXH;
+ HB.list=pick.map(c=>{let x,y,k=0;do{x=40+r()*400;y=100+r()*150;k++}while(!walkable(x,y)&&k<200);return{c,x,y,face:r()<.5?1:-1,st:'idle',t:500+r()*2500,vx:0,vy:0,ph:r()*6}});
+ $('habl').innerHTML=HB.list.map((o,i)=>`<button class="cr" data-i="${i}" aria-label="${esc(o.c.name)}"><span class="sh"></span><span class="art">${artHTML(o.c)}</span></button>`).join('');
+ HB.els=[...$('habl').children];habDraw();habLoop()}
+function habStep(dt){const r=Math.random;for(const o of HB.list){o.t-=dt;
+ if(o.st==='idle'){if(o.t<=0){if(RM.matches||r()<.35){o.t=800+r()*2800;if(r()<.4)o.face*=-1}else{const d=r()<.6?(r()<.5?'l':'r'):(r()<.5?'u':'d'),sp=14+r()*10;
+   o.vx=d==='l'?-sp:d==='r'?sp:0;o.vy=d==='u'?-sp*.7:d==='d'?sp*.7:0;if(o.vx)o.face=o.vx>0?-1:1;o.st='walk';o.t=600+r()*2200}}}
+ else{const nx=o.x+o.vx*dt/1000,ny=o.y+o.vy*dt/1000;if(!walkable(nx,ny)){o.st='idle';o.t=500+r()*1200;if(o.vx)o.face*=-1;continue}o.x=nx;o.y=ny;o.ph+=dt/90;if(o.t<=0){o.st='idle';o.t=900+r()*3000}}}}
+function habDraw(){HB.list.forEach((o,i)=>{const el=HB.els[i];if(!el)return;el.style.left=(o.x/HW*100)+'%';el.style.top=(o.y/HHt*100)+'%';el.style.zIndex=Math.round(o.y);
+ const bob=o.st==='walk'?-Math.abs(Math.sin(o.ph))*6:0;el.firstElementChild.nextElementSibling.style.transform=`translateY(${bob}%) scaleX(${o.face})`})}
+function habLoop(){cancelAnimationFrame(HB.raf);if(tab!=='hab'||!HB.list.length)return;HB.last=performance.now();
+ const f=now=>{const dt=Math.min(100,now-HB.last);HB.last=now;habStep(dt);habDraw();HB.raf=requestAnimationFrame(f)};HB.raf=requestAnimationFrame(f)}
+$('habl').addEventListener('click',e=>{const b=e.target.closest('.cr');if(!b)return;const o=HB.list[+b.dataset.i];const tip=$('habtip');
+ tip.textContent=`#${String(o.c.num).padStart(3,'0')} ${o.c.name}`;tip.style.left=(o.x/HW*100)+'%';tip.style.top=`calc(${o.y/HHt*100}% - 10%)`;tip.hidden=false;clearTimeout(HB.tt);HB.tt=setTimeout(()=>tip.hidden=true,2200);
+ o.st='idle';o.t=1800;o.face*=-1});
+$('habx').onclick=()=>{HB.seed++;HB.key=null;habBuild()};
+function setTab(t){tab=t;document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));$('tab-plan').hidden=t!=='plan';$('planhead').hidden=t!=='plan';$('tab-hab').hidden=t!=='hab';$('tab-dex').hidden=t!=='dex';
+ cancelAnimationFrame(HB.raf);if(t==='hab')habBg();renderDex();try{history.replaceState(null,'',t==='dex'?'#bestiario':t==='hab'?'#habitat':location.pathname+location.search)}catch(e){}}
 
 /* ---------- planner ---------- */
 function renderPhases(){
@@ -485,7 +671,8 @@ function renderSum(){
  $('msg').textContent=m;
  const al=[];if(ti>=2&&ti<=6)for(const h of habits(w)){const c=cells(w,h.id);if(v(h.t,p)===7&&!c[ti-1]&&!c[ti-2]&&!c[ti])al.push(h.n)}
  $('alerts').innerHTML=al.map(n=>`<div class="alert"><b>${n}</b> está há 2 dias sem marcar. Hoje vale a versão mínima.</div>`).join('');
- $('cats').innerHTML=Object.keys(ELC).map(k=>{const b=s.by[k]||{g:0,t:0},q=b.t?Math.round(b.g/b.t*100):0;return `<div style="--c:${ELC[k].a}"><p><b>${ELC[k].n}</b><span>${b.g} de ${b.t}</span></p><div class="hp"><span style="width:${q}%"></span></div></div>`}).join('');
+ const CATN={luta:'Academia',agua:'Água',planta:'Alimentação',psi:'Leitura'};
+ $('cats').innerHTML=Object.keys(ELC).map(k=>{const b=s.by[k]||{g:0,t:0},q=b.t?Math.round(b.g/b.t*100):0;return `<div style="--c:${ELC[k].a}"><p><b>${CATN[k]}</b><span>${b.g} de ${b.t}</span></p><div class="hp"><span style="width:${q}%"></span></div></div>`}).join('');
 }
 function renderGoals(){const p=ph(sel);$('gt').textContent=`Metas da fase ${p}`;$('goals').innerHTML=GOALS[p-1].map(([e,g])=>`<li style="--c:${ELC[e].a}">${g}</li>`).join('')}
 function renderBooks(){
@@ -516,22 +703,26 @@ $('bf').addEventListener('submit',e=>{e.preventDefault();const t=$('bi').value.t
 $('books').addEventListener('click',e=>{const t=e.target.closest('[data-b]'),x=e.target.closest('[data-x]');if(!(t||x))return;
  if(t){const b=S.books[+t.dataset.b];b.done=!b.done}else S.books.splice(+x.dataset.x,1);save();renderBooks()});
 document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b)setTab(b.dataset.tab)});
-$('dexf').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;dexF=b.dataset.f;renderDex()});
-window.addEventListener('hashchange',()=>setTab(location.hash==='#bestiario'?'dex':'plan'));
+window.addEventListener('hashchange',()=>setTab(location.hash==='#bestiario'?'dex':location.hash==='#habitat'?'hab':'plan'));
 document.addEventListener('keydown',e=>{if(e.target.matches('input')||tab!=='plan')return;if(e.key==='ArrowLeft')$('prev').click();if(e.key==='ArrowRight')$('next').click()});
 /* vira o dia sozinho se a página ficar aberta à meia-noite */
 let hojeAtual=fmt(today());setInterval(()=>{if(fmt(today())!==hojeAtual){hojeAtual=fmt(today());sel=curWeek();wd=null;render()}},60000);
 
+/* ---------- cenário ---------- */
+function paintWorld(){const pv=SC.panorama(SC.k);$('pano').replaceChildren(pv);
+ const tl=SC.terrace(SC.k);$('mundo').style.backgroundImage=`url(${tl.toDataURL()})`;if(tab==='hab')habBg()}
+SC.onChange(paintWorld);
 /* ---------- início ---------- */
 setStat(load()?'Salvo neste navegador · faça backup de vez em quando':'Este navegador não deixou ler os dados salvos.',false);
 sel=curWeek();
-buildRoster(defaultRoster());render();if(location.hash==='#bestiario')setTab('dex');
+buildRoster(defaultRoster());paintWorld();render();if(location.hash==='#bestiario')setTab('dex');else if(location.hash==='#habitat')setTab('hab');
 fetch('elenco.csv',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.text()}).then(t=>{const rows=csvRows(t);if(rows.length>1){buildRoster(rows);render();if(tab==='dex')renderDex()}})
  .catch(()=>{AVISOS.push('Não consegui ler o elenco.csv (abra o planner pelo link do GitHub Pages). Usando as criaturas padrão.');renderDex()});
 fetch('capsulas.csv',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.text()}).then(t=>{loadCaps(t);renderTeam();renderDex()}).catch(()=>{}).finally(probeCaps);
 }
 
 </script>
+</div>
 <script src="config-firebase.js"></script>
 <script type="module" src="sync.js"></script>
 </body>
