@@ -51,6 +51,43 @@ if (cfg && P && box) {
   }
   const push = d => { pend = d; clearTimeout(timer); timer = setTimeout(flush, 800); };
 
+
+  // ---- junção de dados de dois aparelhos ----
+  const semUpd = d => { const c = JSON.parse(JSON.stringify(d || {})); delete c.upd; return c; };
+  const rank = v => (v === 1 ? 2 : v === 2 ? 1 : 0); // feito > metade > vazio
+  function juntar(a, b) {
+    a = a || {}; b = b || {};
+    const out = { start: b.start || a.start || null, weeks: {}, books: [], upd: Math.max(+a.upd || 0, +b.upd || 0, Date.now()) };
+    if (a.start && b.start && a.start !== b.start) out.start = a.start < b.start ? a.start : b.start;
+    const wa = a.weeks || {}, wb = b.weeks || {};
+    for (const w of new Set([...Object.keys(wa), ...Object.keys(wb)])) {
+      const A = wa[w] || {}, B = wb[w] || {}, R = {};
+      for (const k of new Set([...Object.keys(A), ...Object.keys(B)])) {
+        if (k === "wl") {
+          const la = A.wl || {}, lb = B.wl || {}, wl = {};
+          for (const d of new Set([...Object.keys(la), ...Object.keys(lb)])) {
+            const x = Array.isArray(la[d]) ? la[d] : [], y = Array.isArray(lb[d]) ? lb[d] : [];
+            const sx = x.reduce((s, v) => s + v, 0), sy = y.reduce((s, v) => s + v, 0);
+            wl[d] = (sy > sx ? y : x).slice();
+          }
+          R.wl = wl;
+        } else if (Array.isArray(A[k]) || Array.isArray(B[k])) {
+          const x = A[k] || [], y = B[k] || [];
+          R[k] = Array.from({ length: 7 }, (_, i) => (rank(y[i]) > rank(x[i]) ? y[i] : x[i]) || 0);
+        }
+      }
+      out.weeks[w] = R;
+    }
+    const livros = new Map();
+    for (const l of [...(a.books || []), ...(b.books || [])]) {
+      if (!l || typeof l.t !== "string") continue;
+      const key = l.t.trim().toLowerCase(), cur = livros.get(key);
+      livros.set(key, { t: l.t, done: !!(l.done || (cur && cur.done)) });
+    }
+    out.books = [...livros.values()];
+    return out;
+  }
+
   A.getRedirectResult(auth).catch(() => {});
   A.onAuthStateChanged(auth, async u => {
     if (unsub) { unsub(); unsub = null; }
@@ -63,8 +100,13 @@ if (cfg && P && box) {
       const snap = await F.getDoc(ref);
       const local = P.get();
       const remoto = snap.exists() ? snap.data() : null;
-      if (remoto && remoto.dados && (remoto.upd || 0) >= (local.upd || 0)) P.set(remoto.dados);
-      else push(local); // nada na nuvem ainda, ou este aparelho está mais novo
+      if (remoto && remoto.dados) {
+        // junta o que está neste aparelho com o que está na conta: nenhuma marcação se perde
+        try { localStorage.setItem("planner-rotina-antes-de-sincronizar", JSON.stringify(local)); } catch (e) {}
+        const junto = juntar(local, remoto.dados);
+        P.set(junto);
+        if (JSON.stringify(semUpd(junto)) !== JSON.stringify(semUpd(remoto.dados))) push(P.get());
+      } else push(local); // nada na conta ainda: sobe o que está neste aparelho
       P.hook = push;
       unsub = F.onSnapshot(ref, s => {
         if (!s.exists() || s.metadata.hasPendingWrites) return;
