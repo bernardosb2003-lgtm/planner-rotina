@@ -45,11 +45,22 @@ button,input{font:inherit;color:inherit}button{cursor:pointer}button:disabled{op
 </head>
 <body>
 <style>
+:root{--panel:#fbf8ef;--tex:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='4' shape-rendering='crispEdges'%3E%3Crect width='4' height='4' fill='%23fbf8ef'/%3E%3Crect width='1' height='1' fill='%23f1ead8'/%3E%3Crect x='2' y='2' width='1' height='1' fill='%23f1ead8'/%3E%3C/svg%3E");--rim1:#e8dcc0;--rim2:#efe4c8;--edge:#1d1b26}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--panel:#181a20;--tex:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='4' shape-rendering='crispEdges'%3E%3Crect width='4' height='4' fill='%23181a20'/%3E%3Crect width='1' height='1' fill='%2320232b'/%3E%3Crect x='2' y='2' width='1' height='1' fill='%2320232b'/%3E%3C/svg%3E");--rim1:#2c2f38;--rim2:#24272f;--edge:#5a5e6c}}
+:root[data-theme=dark]{--edge:#5a5e6c;--panel:#181a20;--tex:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='4' shape-rendering='crispEdges'%3E%3Crect width='4' height='4' fill='%23181a20'/%3E%3Crect width='1' height='1' fill='%2320232b'/%3E%3Crect x='2' y='2' width='1' height='1' fill='%2320232b'/%3E%3C/svg%3E");--rim1:#2c2f38;--rim2:#24272f}
 #pano{line-height:0;background:#5fb24e}#pano canvas{width:100%;height:auto;max-height:380px;object-fit:cover;object-position:center bottom;image-rendering:pixelated;display:block}
 #mundo{background-color:#5fb24e;background-repeat:repeat-y;background-size:100% auto;background-position:top center;image-rendering:pixelated;padding-bottom:24px}
-#mundo .band>.wrap{background:light-dark(rgba(255,255,255,.95),rgba(18,20,24,.94));padding:clamp(14px,2.6vw,26px);box-shadow:-4px 0 0 0 #1d1b26,4px 0 0 0 #1d1b26,0 -4px 0 0 #1d1b26,0 4px 0 0 #1d1b26,inset 0 0 0 2px light-dark(#e8dcc0,#3a3846)}
+#mundo .band>.wrap{background-color:var(--panel);background-image:var(--tex);background-size:8px 8px;padding:clamp(14px,2.6vw,26px);box-shadow:-4px 0 0 0 #1d1b26,4px 0 0 0 #1d1b26,0 -4px 0 0 #1d1b26,0 4px 0 0 #1d1b26,inset 0 0 0 2px var(--rim1),inset 0 0 0 4px var(--panel),inset 0 0 0 5px var(--rim2)}
 #mundo .band{padding:clamp(18px,3.5vw,40px) max(5vw,16px)}#mundo .wrap{max-width:1000px}
 .pf{font-family:"Pixelify Sans",Archivo,sans-serif;letter-spacing:.2px}
+.tb{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:center;padding:8px max(3vw,10px);background:var(--panel);background-image:var(--tex);background-size:8px 8px;image-rendering:pixelated;box-shadow:0 -3px 0 0 #1d1b26 inset;position:relative;z-index:5}
+.tbg{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px}
+.tb .btn{min-height:34px;padding:0 10px;font-size:13px;border-radius:0;box-shadow:-2px 0 0 0 var(--edge),2px 0 0 0 var(--edge),0 -2px 0 0 var(--edge),0 2px 0 0 var(--edge);border:0;margin:2px;background:var(--pn)}
+.tb input[type=date]{height:34px;padding:0 8px;border:0;border-radius:0;background:var(--pn);font-size:16px;box-shadow:-2px 0 0 0 var(--edge),2px 0 0 0 var(--edge),0 -2px 0 0 var(--edge),0 2px 0 0 var(--edge);margin:2px}
+.seg{gap:0}.seg .btn[aria-pressed=true]{background:#ffe9a6;color:#1d1b26}
+#acct{display:flex!important;align-items:center;gap:8px}#acct[hidden]{display:none!important}#acct img{width:26px;height:26px}#acct span{font-size:13px;max-width:12em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(max-width:640px){.tb{gap:6px 10px;padding:6px 8px}.tbg>label[for]{display:none}.tb .btn{padding:0 8px;font-size:12px;min-height:32px}.tb input[type=date]{height:32px}#acct span{display:none}}
+.empty small{color:#6b5a2e;font-size:13px}.empty .btn{margin:6px 0}
 html{touch-action:manipulation;-webkit-text-size-adjust:100%}button,a,input,label,.c,.cr{touch-action:manipulation}
 button{-webkit-tap-highlight-color:transparent}
 body{padding-top:env(safe-area-inset-top)}
@@ -82,6 +93,12 @@ body{padding-top:env(safe-area-inset-top)}
  #mundo .alert{font-size:13px}
 }
 </style>
+<div class="tb" id="topbar">
+  <div class="tbg"><label for="sd">Início</label><input type="date" id="sd"><button class="btn" id="hoje">Hoje</button></div>
+  <div class="tbg"><button class="btn" id="bkx" title="Baixar um arquivo com todos os seus dados">Backup</button><label class="btn upl" title="Restaurar um backup">Restaurar<input type="file" id="bki" accept="application/json,.json"></label></div>
+  <div class="tbg seg" role="group" aria-label="Aparência"><button class="btn" data-tema="dark">Escuro</button><button class="btn" data-tema="light">Claro</button><button class="btn" data-tema="auto">Automático</button></div>
+  <div class="tbg" id="acctrow"><span id="acct" hidden></span></div>
+</div>
 <div id="pano" aria-hidden="true"></div>
 <div id="mundo">
 
@@ -108,9 +125,9 @@ h1{font-size:clamp(32px,6vw,46px);font-weight:800}
 <header class="band" style="padding-bottom:6px"><div class="wrap">
   <div class="top">
     <div><h1>Planner de rotina</h1><div class="stat" id="stat">Carregando…</div></div>
-    <div class="start"><label for="sd">Início do plano</label><input type="date" id="sd"><button class="btn" id="hoje">Começar hoje</button><button class="btn" id="bkx" title="Baixar um arquivo com todos os seus dados">Backup</button><label class="btn upl" title="Restaurar um backup">Restaurar<input type="file" id="bki" accept="application/json,.json"></label><span id="acct" hidden></span></div>
+    
   </div>
-  <div class="tabs" role="tablist"><button role="tab" data-tab="plan" aria-selected="true">Planner</button><button role="tab" data-tab="hab" aria-selected="false">Habitat <span id="tabh"></span></button><button role="tab" data-tab="dex" aria-selected="false">Pokedéx <span id="tabn"></span></button></div>
+  <div class="tabs" role="tablist"><button role="tab" data-tab="plan" aria-selected="true">Planner</button><button role="tab" data-tab="hab" aria-selected="false">Habitat <span id="tabh"></span></button><button role="tab" data-tab="dex" aria-selected="false">Bestiário <span id="tabn"></span></button></div>
   <div id="planhead">
   <div class="phases" id="phases"></div>
   <div class="nav"><button class="btn" id="prev" aria-label="Semana anterior">‹</button><h2 id="wt">Semana 1</h2><button class="btn" id="next" aria-label="Próxima semana">›</button></div>
@@ -691,7 +708,7 @@ function renderGrid(){
  const w=sel,p=ph(w),ti=todayIdx(w),a=dayDate(w,0),b=dayDate(w,6);
  $('wt').innerHTML=`Semana ${w} de 12<small>Fase ${p} · ${PH[p-1]}${a?` · ${dm(a)} a ${dm(b)}`:''}</small>`;
  $('prev').disabled=w===1;$('next').disabled=w===12;
- $('hint').innerHTML=S.start?'':'<div class="empty px">Escolha a data de início lá em cima (ou toque em <b>Começar hoje</b>) para o planner mostrar os dias da semana e começar os sorteios.</div>';
+ $('hint').innerHTML=S.start?'':'<div class="empty px">Para começar, defina o primeiro dia do plano. <button class="btn col" style="--c:var(--planta)" data-start="1">Começar hoje</button><br><small>Para escolher outra data, use o campo “Início” na barra do topo.</small></div>';
  const on=i=>wd&&wd.w===w&&wd.i===i;
  const head=`<div class="gh"><span class="sp"></span><div class="ds">${[0,1,2,3,4,5,6].map(i=>{const d=dayDate(w,i);return `<span class="dh${i===ti?' now':''}${on(i)?' on':''}">${d?DN[d.getDay()]:'Dia'}<b>${d?d.getDate():i+1}</b></span>`}).join('')}</div></div>`;
  $('grid').innerHTML=head+habits(w).map(h=>{const t=v(h.t,p),c=cells(w,h.id),n=c.filter(x=>x>0).length;
@@ -739,6 +756,7 @@ $('next').onclick=()=>{if(sel<12){sel++;render()}};
 function setStart(s){S.start=s||null;save();sel=curWeek();wd=null;render()}
 $('sd').addEventListener('change',e=>setStart(e.target.value));
 $('hoje').onclick=()=>setStart(fmt(today()));
+$('hint').addEventListener('click',e=>{if(e.target.closest('[data-start]'))setStart(fmt(today()))});
 $('bf').addEventListener('submit',e=>{e.preventDefault();const t=$('bi').value.trim();if(!t)return;S.books.push({t,done:false});$('bi').value='';save();renderBooks()});
 $('books').addEventListener('click',e=>{const t=e.target.closest('[data-b]'),x=e.target.closest('[data-x]');if(!(t||x))return;
  if(t){const b=S.books[+t.dataset.b];b.done=!b.done}else S.books.splice(+x.dataset.x,1);save();renderBooks()});
@@ -748,6 +766,11 @@ document.addEventListener('keydown',e=>{if(e.target.matches('input')||tab!=='pla
 /* vira o dia sozinho se a página ficar aberta à meia-noite */
 let hojeAtual=fmt(today());setInterval(()=>{if(fmt(today())!==hojeAtual){hojeAtual=fmt(today());sel=curWeek();wd=null;render()}},60000);
 
+/* ---------- aparência: escuro, claro ou automático ---------- */
+function setTema(v,save){const r=document.documentElement;if(v==='dark'||v==='light')r.dataset.theme=v;else r.removeAttribute('data-theme');
+ document.querySelectorAll('[data-tema]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tema===(v||'auto')));if(save)try{localStorage.setItem('planner-tema',v)}catch(e){}}
+let temaIni='auto';try{temaIni=localStorage.getItem('planner-tema')||'auto'}catch(e){}setTema(temaIni);
+$('topbar').addEventListener('click',e=>{const b=e.target.closest('[data-tema]');if(b)setTema(b.dataset.tema,true)});
 /* ---------- cenário ---------- */
 function paintWorld(){const pv=SC.panorama(SC.k);$('pano').replaceChildren(pv);
  const tl=SC.terrace(SC.k);$('mundo').style.backgroundImage=`url(${tl.toDataURL()})`;if(tab==='hab')habBg()}
