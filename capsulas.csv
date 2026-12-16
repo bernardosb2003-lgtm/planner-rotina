@@ -1,0 +1,13 @@
+numero,nome,fechada,abrindo,fechando,ms_abrir,ms_fechar
+1,01_poke_ball,artes/capsulas/poke-fechada.gif,artes/capsulas/poke-abrindo.gif,artes/capsulas/poke-fechando.gif,1200,900
+2,02_great_ball,artes/capsulas/great-fechada.gif,artes/capsulas/great-abrindo.gif,artes/capsulas/great-fechando.gif,1200,900
+3,03_safari_ball,artes/capsulas/safari-fechada.gif,artes/capsulas/safari-abrindo.gif,artes/capsulas/safari-fechando.gif,1200,900
+4,04_ultra_ball,artes/capsulas/ultra-fechada.gif,artes/capsulas/ultra-abrindo.gif,artes/capsulas/ultra-fechando.gif,1200,900
+5,05_master_ball,artes/capsulas/master-fechada.gif,artes/capsulas/master-abrindo.gif,artes/capsulas/master-fechando.gif,1200,900
+6,06_net_ball,artes/capsulas/net-fechada.gif,artes/capsulas/net-abrindo.gif,artes/capsulas/net-fechando.gif,1200,900
+7,07_dive_ball,artes/capsulas/dive-fechada.gif,artes/capsulas/dive-abrindo.gif,artes/capsulas/dive-fechando.gif,1200,900
+8,08_nest_ball,artes/capsulas/nest-fechada.gif,artes/capsulas/nest-abrindo.gif,artes/capsulas/nest-fechando.gif,1200,900
+9,09_repeat_ball,artes/capsulas/repeat-fechada.gif,artes/capsulas/repeat-abrindo.gif,artes/capsulas/repeat-fechando.gif,1200,900
+10,10_timer_ball,artes/capsulas/timer-fechada.gif,artes/capsulas/timer-abrindo.gif,artes/capsulas/timer-fechando.gif,1200,900
+11,11_luxury_ball,artes/capsulas/luxury-fechada.gif,artes/capsulas/luxury-abrindo.gif,artes/capsulas/luxury-fechando.gif,1200,900
+12,12_premier_ball,artes/capsulas/premier-fechada.gif,artes/capsulas/premier-abrindo.gif,artes/capsulas/premier-fechando.gif,1200,900

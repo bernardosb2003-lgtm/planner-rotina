@@ -1,0 +1,157 @@
+# Planner de Rotina
+
+Planner de 12 semanas para academia, água (2,8 L), fruta ou verdura e leitura, com uma coleção de criaturas que saem de cápsulas conforme você cumpre as metas.
+
+## Estrutura do repositório
+
+```
+planner-rotina/
+├── index.html                 ← o planner (não precisa mexer)
+├── config-firebase.js         ← cole aqui a configuração do Firebase (login com Google)
+├── sync.js                    ← sincronização pela conta (não precisa mexer)
+├── elenco.csv                 ← a lista das criaturas: nomes, linhas evolutivas e imagens
+├── capsulas.csv               ← as 12 cápsulas: imagens fechada/abrindo/fechando e tempos
+├── artes/
+│   ├── criaturas/             ← COLOQUE AQUI as artes das criaturas
+│   └── capsulas/              ← COLOQUE AQUI os GIFs das 12 cápsulas
+├── ferramentas/
+│   └── validar_elenco.py      ← confere o elenco e as artes
+└── .github/workflows/
+    └── validar.yml            ← roda o validador a cada envio
+```
+
+## Como adicionar suas artes
+
+### Criaturas
+
+1. Coloque as imagens em `artes/criaturas/`. Pode criar subpastas, por exemplo `artes/criaturas/fogo/`.
+2. Abra o `elenco.csv` e adicione uma linha por criatura:
+
+```
+numero,nome,linha,etapa,imagem
+19,Faisquinha,faisca,0,artes/criaturas/faisquinha.png
+20,Faiscão,faisca,1,artes/criaturas/faiscao.png
+21,Fogaréu,faisca,2,artes/criaturas/fogareu.png
+```
+
+As colunas são:
+
+- **numero**: número da criatura no Bestiário. Não pode repetir.
+- **nome**: nome que aparece no planner.
+- **linha**: um apelido igual para todas as formas da mesma linha evolutiva (sem espaços).
+- **etapa**: 0 para a forma inicial, 1 para a primeira evolução e 2 para a segunda.
+- **imagem**: o caminho da arte, começando com `artes/`. Se deixar vazio, aparece um "?". As linhas com `padrao:` usam as criaturas desenhadas que já vêm no planner. Pode apagá-las ou trocá-las pelas suas.
+
+Para as imagens:
+
+- Use **PNG com fundo transparente**, de preferência quadrado.
+- Aceita também WebP, JPG e GIF.
+- O nome do arquivo **diferencia maiúsculas e minúsculas** no GitHub: `Faisca.png` e `faisca.png` são arquivos diferentes.
+- Evite acentos e espaços no nome do arquivo.
+
+### Cápsulas (com animação)
+
+Cada uma das 12 cápsulas pode ter três GIFs: **fechada** (parada ou com animação em loop), **abrindo** e **fechando**. Coloque os arquivos em `artes/capsulas/` e preencha o `capsulas.csv`:
+
+```
+numero,nome,fechada,abrindo,fechando,ms_abrir,ms_fechar
+1,Cápsula de fogo,artes/capsulas/fogo-fechada.gif,artes/capsulas/fogo-abrindo.gif,artes/capsulas/fogo-fechando.gif,1200,900
+```
+
+- **numero:** de 1 a 12 (o sorteio escolhe um desses números por meta, todo dia).
+- **nome:** o que aparece embaixo da cápsula. Vazio = o nome da cor padrão (da 1 à 12: vermelha, azul, verde, roxa, amarela, laranja, rosa, preta, branca, turquesa, marrom e dourada)
+- **fechada:** a imagem que fica enquanto a meta não foi cumprida.
+- **abrindo:** toca uma vez quando a criatura sai. Depois a criatura aparece.
+- **fechando:** toca uma vez quando você desmarca a meta e a criatura volta para a cápsula.
+- **ms_abrir / ms_fechar:** quanto tempo, em milissegundos, cada animação dura (1000 = 1 segundo). Ponha a duração do seu GIF. Se ficar curto, a animação é cortada; se ficar longo, ela recomeça.
+
+Para descobrir a duração de um GIF, abra-o em um site como ezgif.com ("GIF info"): é a soma dos tempos dos quadros.
+
+Dica: exporte os GIFs **abrindo** e **fechando** com o loop configurado para tocar uma vez só ("loop: 1" ou "no loop"), assim eles não recomeçam se o tempo passar um pouco.
+
+Se não quiser animação, basta salvar `1.png` (ou `1.gif`) a `12.png` em `artes/capsulas/` e deixar o `capsulas.csv` como está.
+
+## Regras do sorteio
+
+Todo dia, à meia-noite, o planner sorteia uma cápsula (de 1 a 12) e uma criatura para cada meta. As 4 criaturas do dia são sempre diferentes entre si. O sorteio é fixo para cada data: abrir de novo ou em outro aparelho mostra o mesmo resultado.
+
+- **Água:** só sorteia a forma inicial de linhas com 3 etapas (0, 1 e 2). Com ¼ da meta, a criatura sai da cápsula. Com ½, aparece a etapa 1. Com a meta completa, aparece a etapa 2. Cada forma que aparece fica desbloqueada.
+- **Academia, fruta ou verdura e leitura:** podem sortear qualquer criatura ainda não desbloqueada, inclusive uma forma evoluída antes da inicial. A criatura aparece e é desbloqueada quando a meta do dia é cumprida. Na metade, a cápsula só racha.
+- **Sem repetição:** uma criatura desbloqueada não volta para o sorteio. Se a meta não for cumprida, ela pode aparecer de novo em outro dia.
+- **Linhas de 3 etapas nas outras metas:** só entram no sorteio da academia, da fruta ou verdura e da leitura depois de terem sido sorteadas para a Água sem terem sido desbloqueadas.
+
+Para ver o resultado de outro dia, toque no dia na linha "Água" da grade.
+
+**Atenção:** mudar o `elenco.csv` depois de começar pode mudar os sorteios dos dias anteriores. As marcações das metas não se perdem.
+
+## Como publicar no GitHub Pages
+
+1. Crie um repositório no GitHub e envie todos os arquivos desta pasta, incluindo a pasta `.github`.
+2. No repositório, vá em **Settings → Pages**.
+3. Em **Build and deployment**, escolha **Deploy from a branch**, a branch **main** e a pasta **/ (root)**. Depois toque em **Save**.
+4. Em um ou dois minutos o planner fica disponível em `https://SEU-USUARIO.github.io/NOME-DO-REPOSITORIO/`.
+
+Sobre a visibilidade:
+
+- No plano gratuito do GitHub, o Pages só funciona com **repositório público**. Isso significa que qualquer pessoa pode ver os arquivos, inclusive as artes.
+- Use apenas artes que são suas ou que você tem direito de publicar.
+- Para um repositório privado com Pages, é preciso um plano pago.
+
+## Salvar pela conta Google (sincroniza celular e computador)
+
+Por padrão, os dados ficam só no navegador. Para entrar com a sua conta Google e ter o mesmo progresso em qualquer aparelho, crie um projeto gratuito no Firebase. Isso é feito uma vez só e leva uns 10 minutos.
+
+1. **Criar o projeto:** acesse [console.firebase.google.com](https://console.firebase.google.com), toque em **Criar projeto**, dê um nome (por exemplo `meu-planner`) e conclua. O Google Analytics pode ficar desligado.
+2. **Ligar o login com Google:** no menu, vá em **Authentication → Começar → Sign-in method → Google**. Ative, escolha seu e-mail de suporte e salve.
+3. **Autorizar o seu site:** ainda em Authentication, abra **Settings → Domínios autorizados → Adicionar domínio** e coloque `SEU-USUARIO.github.io`, sem `https://` e sem o nome do repositório.
+4. **Criar o banco de dados:** vá em **Firestore Database → Criar banco de dados**. Escolha o local `southamerica-east1 (São Paulo)` e o **modo de produção**.
+5. **Proteger os dados:** na aba **Regras** do Firestore, apague tudo, cole o texto abaixo e toque em **Publicar**. Assim cada pessoa só lê e grava os próprios dados.
+
+```
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /usuarios/{uid} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+    }
+  }
+}
+```
+
+6. **Pegar a configuração:** toque na engrenagem → **Configurações do projeto** → em "Seus apps", toque no ícone **</>** (Web). Dê um apelido e registre. Não precisa marcar o Firebase Hosting. Copie o bloco `firebaseConfig`.
+7. **Colar a configuração:** abra o arquivo `config-firebase.js` do repositório e troque `null` pelo bloco copiado. Há um exemplo de como fica dentro do próprio arquivo. Envie para o GitHub.
+
+Depois disso aparece o botão **Entrar com Google** no topo do planner.
+
+- **Primeiro login:** se o aparelho já tinha progresso e a nuvem está vazia, o progresso sobe para a sua conta.
+- **Aparelhos seguintes:** o progresso da conta é baixado. Quando os dois têm dados, vale o mais recente.
+- **Sem internet:** as marcações ficam guardadas no aparelho e sincronizam quando a conexão voltar.
+
+Os valores do `config-firebase.js` não são senha e podem ficar públicos no GitHub. Quem protege os seus dados são as regras do passo 5. Para esse uso, o plano gratuito (Spark) do Firebase basta.
+
+## Onde ficam os seus dados
+
+Sem login, as marcações, a água, os livros e a data de início ficam salvos **no navegador** em que você usa o planner. Com a conta Google, ficam também no Firebase. Em nenhum dos casos ficam no GitHub.
+
+- Use o botão **Backup** de vez em quando para baixar um arquivo com tudo.
+- Para levar os dados para outro aparelho, use **Restaurar** nele.
+- Limpar os dados do navegador apaga o progresso. Por isso o backup é importante.
+
+O Bestiário é calculado a partir das suas marcações. Por isso, restaurar o backup traz a coleção de volta.
+
+## Validador
+
+A cada envio que mexe no `elenco.csv` ou na pasta `artes/`, o GitHub roda o validador. Ele aparece na aba **Actions**: com um ✓ verde está tudo certo, com um ✗ vermelho é preciso corrigir algo.
+
+Para rodar no seu computador:
+
+```
+python ferramentas/validar_elenco.py
+```
+
+Ele confere:
+
+- números repetidos;
+- etapas fora de ordem;
+- imagens que não existem;
+- se há linhas com 3 etapas para a Água.
