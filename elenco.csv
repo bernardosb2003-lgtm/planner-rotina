@@ -27,10 +27,10 @@ numero,nome,linha,etapa,imagem
 26,Raichu,Pikachu,1,artes/criaturas/026_raichu.gif
 27,Sandshrew,Sandshrew,0,artes/criaturas/027_sandshrew.gif
 28,Sandslash,Sandshrew,1,artes/criaturas/028_sandslash.gif
-29,Nidoran♀,Nidoran♀,0,artes/criaturas/029_nidoran_f.gif
+29,Nidoran♀,Nidoran♀,0,artes/criaturas/029_nidoranf.gif
 30,Nidorina,Nidoran♀,1,artes/criaturas/030_nidorina.gif
 31,Nidoqueen,Nidoran♀,2,artes/criaturas/031_nidoqueen.gif
-32,Nidoran♂,Nidoran♂,0,artes/criaturas/032_nidoran_m.gif
+32,Nidoran♂,Nidoran♂,0,artes/criaturas/032_nidoranm.gif
 33,Nidorino,Nidoran♂,1,artes/criaturas/033_nidorino.gif
 34,Nidoking,Nidoran♂,2,artes/criaturas/034_nidoking.gif
 35,Clefairy,Clefairy,0,artes/criaturas/035_clefairy.gif
@@ -120,7 +120,7 @@ numero,nome,linha,etapa,imagem
 119,Seaking,Goldeen,1,artes/criaturas/119_seaking.gif
 120,Staryu,Staryu,0,artes/criaturas/120_staryu.gif
 121,Starmie,Staryu,1,artes/criaturas/121_starmie.gif
-122,Mr. Mime,Mr. Mime,0,artes/criaturas/122_mr_mime.gif
+122,Mr. Mime,Mr. Mime,0,artes/criaturas/122_mrmime.gif
 123,Scyther,Scyther,0,artes/criaturas/123_scyther.gif
 124,Jynx,Jynx,0,artes/criaturas/124_jynx.gif
 125,Electabuzz,Electabuzz,0,artes/criaturas/125_electabuzz.gif
