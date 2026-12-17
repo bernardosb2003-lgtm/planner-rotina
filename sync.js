@@ -105,6 +105,22 @@ if (cfg && P && box) {
     return out;
   }
 
+  // apagar a conta: confirma a conta Google, para a sincronização e apaga tudo do servidor
+  window.PLANNER_apagarConta = async () => {
+    const u = auth.currentUser;
+    if (!u) throw { code: "sem-conta" };
+    await A.reauthenticateWithPopup(u, prov); // o Google exige um login recente para apagar
+    if (unsub) { unsub(); unsub = null; }
+    clearTimeout(timer); pend = null; P.hook = null;
+    try { // relatórios de bug enviados por esta conta
+      const q = await F.getDocs(F.query(F.collection(db, "relatorios"), F.where("uid", "==", u.uid)));
+      await Promise.all(q.docs.map(d => F.deleteDoc(d.ref)));
+    } catch (e) {}
+    await F.deleteDoc(F.doc(db, "usuarios", u.uid));
+    ref = null;
+    await A.deleteUser(u);
+  };
+
   A.getRedirectResult(auth).catch(() => {});
   A.onAuthStateChanged(auth, async u => {
     if (unsub) { unsub(); unsub = null; }

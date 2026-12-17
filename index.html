@@ -222,7 +222,7 @@ button.be{border:0;text-align:left;cursor:pointer;font:inherit;width:100%}button
 .rlp{position:absolute;left:50%;top:-14px;transform:translateX(-50%);width:0;height:0;border-left:14px solid transparent;border-right:14px solid transparent;border-top:24px solid #ff5a5a;z-index:2;filter:drop-shadow(0 2px 0 #1d1b26)}
 .rln{font-size:20px;margin:8px 0}.rlprev{line-height:0;box-shadow:0 0 0 3px #1d1b26;margin:6px 0}.rlprev canvas{width:100%;height:auto;image-rendering:pixelated}
 @media(max-width:640px){.blist2{grid-template-columns:minmax(0,1fr)}}
-div.ov{z-index:60}.fr[hidden]{display:none}
+.rodape{text-align:center;margin:28px 0 0;font-size:13px}.rodape a{color:inherit;opacity:.8}div.ov{z-index:60}.fr[hidden]{display:none}
 /* ---- v1.2 ---- */
 img{-webkit-user-drag:none;user-select:none}
 .msk{display:block;width:100%;height:100%;background:#8b919a;opacity:.8;-webkit-mask-size:contain;mask-size:contain;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:center;mask-position:center;-webkit-touch-callout:none;user-select:none}
@@ -526,7 +526,9 @@ h1{font-size:clamp(32px,6vw,46px);font-weight:800}
         <label class="sm2">dias/semana <input type="number" id="nm-sem" min="1" max="7" value="7"></label><label class="sm2">começa em <input type="date" id="nm-ini"></label></div>
         <div class="fr" id="nm-frac" hidden><label>Total <input type="number" id="nm-alvo" min="1" placeholder="120"></label><label>Unidade <input id="nm-un" maxlength="8" placeholder="min"></label><label>Botão 1 <input type="number" id="nm-b1" min="1" placeholder="30"></label><label>Botão 2 <input type="number" id="nm-b2" min="1" placeholder="60"></label></div>
         <p class="err" id="nm-err"></p><button class="btn col" style="--c:var(--planta)">Adicionar meta</button></form></div>
+    <div class="cfs"><h3>Apagar dados</h3><p class="hint2" id="cf-del-txt"></p><button class="btn dang" id="cf-del"></button></div>
   </div>
+  <p class="rodape"><a href="legal.html">Aviso legal e privacidade</a></p>
 </div></section>
 
 <style>
@@ -558,7 +560,8 @@ h1{font-size:clamp(32px,6vw,46px);font-weight:800}
    <p class="fl">Escolha seu avatar</p><div class="avs" id="en-av"></div><p class="err" id="en-err"></p>
    <button class="btn col big2" style="--c:var(--planta)">Continuar como visitante</button>
    <p class="hint2">Como visitante, tudo fica salvo neste aparelho.</p>
-   <label class="lnk upl" style="margin-top:4px">Tenho um backup: restaurar arquivo .txt<input type="file" id="en-bk" accept=".txt,.json,text/plain,application/json"></label></form>
+   <label class="lnk upl" style="margin-top:4px">Tenho um backup: restaurar arquivo .txt<input type="file" id="en-bk" accept=".txt,.json,text/plain,application/json"></label>
+   <p class="hint2" style="margin:8px 0 0"><a href="legal.html">Aviso legal e privacidade</a></p></form>
   <div class="ou"><span>ou</span></div>
   <button class="btn big2" id="gbtn">Entrar com a conta Google</button><p class="hint2">Com a conta Google, seus dados aparecem em qualquer aparelho.</p>
 </div></div>
@@ -601,6 +604,7 @@ h1{font-size:clamp(32px,6vw,46px);font-weight:800}
    <label class="fl" for="bg-txt">O que aconteceu?</label><textarea id="bg-txt" maxlength="1000" rows="6" placeholder="Conte o que você estava fazendo e o que deu errado."></textarea>
    <p class="hint2" style="text-align:right;margin-top:2px" id="bg-n">0/1000</p>
    <label class="btn upl">Adicionar uma foto<input type="file" id="bg-foto" accept="image/*"></label><div class="bgp" id="bg-prev"></div>
+   <p class="hint2" style="margin:8px 0 0">Seu nome no planner e dados técnicos do aparelho vão junto. <a href="legal.html#dados" target="_blank" rel="noopener">Saiba o que é enviado</a>.</p>
    <p class="err" id="bg-err"></p><button class="btn col big2" style="--c:var(--luta)" id="bg-ok">Enviar relatório</button></form>
   <div id="bg-done" hidden><p class="pf" style="font-size:20px;margin:8px 0">Obrigado!</p><p>Seu relatório foi enviado para o criador do planner.</p><button class="btn big2" data-fechar>Fechar</button></div></div></div>
 <nav id="bnav" aria-label="Seções">
@@ -610,6 +614,14 @@ h1{font-size:clamp(32px,6vw,46px);font-weight:800}
   <button class="bi" data-tab="amigos" aria-selected="false"><span class="ic" data-ic="namg"></span><b>Amigos</b><span class="bs">Em breve</span></button>
   <button class="bi" data-tab="perfil" aria-selected="false"><span class="ic bav" id="bn-av"></span><b>Perfil</b></button>
 </nav>
+<div class="ov" id="ov-apagar" hidden><div class="dlg2" role="dialog" aria-modal="true" aria-labelledby="ap-t">
+  <div class="dlgh"><h2 class="pf" id="ap-t">Apagar tudo?</h2><button class="btn" data-fechar aria-label="Fechar">×</button></div>
+  <p style="margin-top:0">Isto vai apagar para sempre:</p><ul id="ap-lista"></ul>
+  <p class="hint2" id="ap-google">O Google vai abrir uma janela para você confirmar a conta. É uma proteção para ninguém apagar sua conta por engano.</p>
+  <p><button class="btn" id="ap-bk">Baixar um backup antes</button></p>
+  <label class="chk"><input type="checkbox" id="ap-ok-chk"> Entendo que isso não pode ser desfeito</label>
+  <p class="err" id="ap-err"></p>
+  <div class="ebtn"><button class="btn" data-fechar>Cancelar</button><button class="btn col" style="--c:var(--luta)" id="ap-ok" disabled>Apagar para sempre</button></div></div></div>
 <div class="bal" id="bal" hidden role="status"></div>
 <script>
 const BASEPAL={k:'#1d1b26',w:'#ffffff',p:'#ff8fb1',y:'#ffd24a'};
@@ -1262,6 +1274,20 @@ $('om-form').addEventListener('submit',e=>{e.preventDefault();const n=$('om-nome
  S.metas.push(m);save();e.target.reset();$('om-ini').value='';$('om-frac').hidden=true;showMetas()});
 $('om-ok').onclick=()=>{if(!S.metas.length){$('om-err').textContent='Escolha pelo menos uma meta para começar.';return}if(!S.start){S.start=hojeS();sel=curWeek();wd=null}if(!S.habs)S.habs=novoHabs();save();$('ov-metas').hidden=true;render();renderBar();checkReveal()};
 /* ---------- sair da conta ---------- */
+/* ---------- apagar conta e dados ---------- */
+$('cf-del').onclick=()=>{const gg=S.perfil&&S.perfil.modo==='google';
+ $('ap-lista').innerHTML=(gg?['Seus dados salvos na nuvem (perfil, metas, marcações, livros, criaturas e habitats)','Os relatórios de bug que você enviou com esta conta','O acesso da sua conta Google ao planner','Os dados guardados neste aparelho']:['Seu perfil, metas e marcações','Seus livros, criaturas e habitats','Tudo o que está guardado neste aparelho']).map(x=>`<li>${x}</li>`).join('');
+ $('ap-google').hidden=!gg;$('ap-ok-chk').checked=false;$('ap-ok').disabled=true;$('ap-err').textContent='';$('ov-apagar').hidden=false};
+$('ap-ok-chk').addEventListener('change',e=>{$('ap-ok').disabled=!e.target.checked});
+$('ap-bk').onclick=exportar;
+$('ap-ok').onclick=async()=>{const gg=S.perfil&&S.perfil.modo==='google',err=$('ap-err');
+ if(gg){if(!window.PLANNER_apagarConta){err.textContent='Sem conexão com a conta agora. Confira a internet e tente de novo.';return}
+  $('ap-ok').disabled=true;err.textContent='Confirme sua conta Google na janela que abriu…';
+  try{const go=window.PLANNER_apagarConta();setTimeout(()=>{if($('ap-ok').disabled&&!$('ov-apagar').hidden)err.textContent='Apagando…'},4000);await go}
+  catch(e){$('ap-ok').disabled=false;const c=e&&e.code;
+   err.textContent=c==='auth/popup-closed-by-user'||c==='auth/cancelled-popup-request'?'Você fechou a janela do Google. Nada foi apagado.':c==='auth/popup-blocked'?'O navegador bloqueou a janela do Google. Permita pop-ups para este site e tente de novo.':c==='auth/user-mismatch'?'Escolha a mesma conta Google que está conectada ao planner.':'Não foi possível apagar agora ('+(c||'erro')+'). Tente de novo.';return}}
+ try{localStorage.removeItem('planner-rotina-antes-de-sincronizar')}catch(e){}
+ $('ov-apagar').hidden=true;limparEEntrar();setStat(gg?'Sua conta e seus dados foram apagados.':'Seus dados foram apagados deste aparelho.')};
 function limparEEntrar(){try{localStorage.removeItem(KEY)}catch(e){}apply({});S.perfil=null;S.metas=null;S.visto=null;S.rev=null;S.seed=null;S.habs=null;render();renderBar();setTab('plan');showEntrada()}
 $('tbacct').onclick=()=>{if(!S.perfil)return;const vis=S.perfil.modo!=='google';$('sa-txt').textContent=vis?`Você está como visitante: seus dados ficam só neste aparelho. Antes de sair, baixe um backup (${fileName()}.txt) para poder restaurar depois.`:'Seus dados ficam guardados na sua conta Google. Ao sair, eles são apagados só deste aparelho.';
  $('sa-bk').hidden=!vis;$('ov-sair').hidden=false};
@@ -1284,7 +1310,9 @@ function openPick(tit,list,cb){$('pk-tit').textContent=tit;$('pk-list').innerHTM
 let PICKCB=null;$('pk-list').addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(!b)return;$('ov-pick').hidden=true;PICKCB&&PICKCB(+b.dataset.n)});
 
 /* ---------- personalizar: perfil, metas, plano, dados ---------- */
-function renderCfg(){const p=S.perfil;if(!p)return;
+function renderCfg(){const p=S.perfil;if(!p)return;const gg=p.modo==='google';
+ $('cf-del-txt').textContent=gg?'Apaga sua conta do planner e todos os seus dados: os salvos na nuvem, os relatórios de bug que você enviou e os guardados neste aparelho. Não dá para desfazer.':'Apaga todos os seus dados guardados neste aparelho: perfil, metas, marcações, criaturas e habitats. Não dá para desfazer.';
+ $('cf-del').textContent=gg?'Apagar minha conta e meus dados':'Apagar meus dados deste aparelho';
  $('cf-nome').value=p.nome;$('cf-pub').checked=!!p.metasAmigos;
  const un=CR.filter(c=>ENG.un.has(c.num));
  const opts=[...(USER&&USER.photo?[{id:'g',n:'Foto do Google'}]:[]),...AVS];

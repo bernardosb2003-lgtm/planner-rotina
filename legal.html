@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Aviso legal e privacidade · Planner de rotina</title>
+<meta name="description" content="Aviso legal e política de privacidade do Planner de rotina.">
+<link rel="icon" href="icone.png">
+<style>
+:root{--bg:#f6f3ea;--pn:#fffdf7;--ink:#1d1b26;--mut:#5f5c6c;--line:#e2ddd0;--ac:#3c5bb8}
+@media(prefers-color-scheme:dark){:root{--bg:#14151b;--pn:#1c1e27;--ink:#f2f0f7;--mut:#a9a6b6;--line:#2e313d;--ac:#8fb0ff}}
+html[data-tema=claro]{--bg:#f6f3ea;--pn:#fffdf7;--ink:#1d1b26;--mut:#5f5c6c;--line:#e2ddd0;--ac:#3c5bb8}
+html[data-tema=escuro]{--bg:#14151b;--pn:#1c1e27;--ink:#f2f0f7;--mut:#a9a6b6;--line:#2e313d;--ac:#8fb0ff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:720px;margin:0 auto;padding:24px 18px 64px}
+a{color:var(--ac)}
+.volta{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--pn);color:var(--ink);text-decoration:none;font-weight:600;font-size:14px}
+h1{font-size:clamp(26px,6vw,34px);line-height:1.2;margin:22px 0 4px}
+.sub{color:var(--mut);margin:0 0 24px;font-size:14px}
+nav.ind{background:var(--pn);border:1px solid var(--line);border-radius:14px;padding:12px 16px;margin:0 0 28px}
+nav.ind b{font-size:14px}nav.ind ol{margin:6px 0 0;padding-left:20px;font-size:15px}
+h2{font-size:20px;margin:34px 0 8px;scroll-margin-top:16px}
+h3{font-size:16px;margin:18px 0 4px}
+p,li{max-width:66ch}ul{padding-left:20px}li{margin:4px 0}
+.box{background:var(--pn);border:1px solid var(--line);border-radius:14px;padding:4px 16px;margin:12px 0}
+footer{margin-top:40px;padding-top:16px;border-top:1px solid var(--line);color:var(--mut);font-size:14px}
+</style>
+<script>try{const t=localStorage.getItem('planner-tema');if(t==='claro'||t==='escuro')document.documentElement.dataset.tema=t}catch(e){}</script>
+</head>
+<body>
+<main>
+<a class="volta" href="./">← Voltar ao planner</a>
+<h1>Aviso legal e privacidade</h1>
+<p class="sub">Última atualização: 17 de dezembro de 2026</p>
+
+<nav class="ind" aria-label="Nesta página"><b>Nesta página</b>
+<ol>
+  <li><a href="#sobre">Sobre o planner</a></li>
+  <li><a href="#dados">Quais dados são guardados</a></li>
+  <li><a href="#onde">Onde os dados ficam e quem vê</a></li>
+  <li><a href="#direitos">Ver, levar ou apagar seus dados</a></li>
+  <li><a href="#conteudo">Imagens e remoção de conteúdo</a></li>
+  <li><a href="#creditos">Ferramentas e créditos</a></li>
+  <li><a href="#uso">Regras de uso</a></li>
+  <li><a href="#contato">Contato</a></li>
+</ol></nav>
+
+<h2 id="sobre">1. Sobre o planner</h2>
+<p>O Planner de rotina é um projeto pessoal, gratuito e sem fins lucrativos, que ajuda a acompanhar metas do dia a dia (água, exercícios, leitura e outras) e transforma o progresso em um jogo de colecionar criaturas. Não há anúncios, compras, assinaturas nem pedidos de doação.</p>
+<p>O planner é oferecido do jeito que está. Ele pode mudar, ganhar ou perder funções, ou sair do ar a qualquer momento. Faça backup se o seu progresso for importante para você.</p>
+
+<h2 id="dados">2. Quais dados são guardados</h2>
+<h3>Usando como visitante</h3>
+<p>Tudo fica <b>só no seu aparelho</b>, no armazenamento do navegador: o nome e o avatar que você escolheu, suas metas e marcações, livros, criaturas, habitats e preferências (como o tema claro ou escuro). Nada disso é enviado para um servidor.</p>
+<h3>Entrando com a conta Google</h3>
+<p>O login é feito pelo Firebase Authentication, um serviço do Google. O planner recebe da sua conta Google o <b>nome, o e-mail, a foto de perfil e um código de identificação</b>. Para salvar seu progresso entre aparelhos, uma cópia dos dados do planner (perfil, metas, marcações, livros, criaturas e habitats) fica guardada no Cloud Firestore, ligada a esse código.</p>
+<h3>Enviando um relatório de bug</h3>
+<p>Quando você usa o botão de inseto para reportar um problema, são enviados:</p>
+<ul>
+  <li>o nome do seu perfil no planner e se você está como visitante ou com conta Google;</li>
+  <li>o texto que você escreveu (até 1000 caracteres);</li>
+  <li>a foto, se você anexar uma (ela é reduzida antes do envio);</li>
+  <li>dados técnicos para ajudar a achar o problema: versão do planner, aba aberta, tamanho da tela e identificação do navegador e do sistema;</li>
+  <li>o código da sua conta, se você estiver com a conta Google.</li>
+</ul>
+<p>Evite colocar dados pessoais no texto ou na foto do relatório.</p>
+<h3>O que o planner não coleta</h3>
+<p>O planner não pede telefone, endereço, documento nem dados de pagamento, não usa ferramentas de análise de visitas e não tem cookies de propaganda ou rastreamento.</p>
+
+<h2 id="onde">3. Onde os dados ficam e quem vê</h2>
+<div class="box">
+<ul>
+  <li><b>Dados de visitante:</b> só no seu navegador. Ninguém mais tem acesso.</li>
+  <li><b>Dados da conta Google:</b> nos servidores do Firebase (Google). As regras do banco de dados só permitem que <b>a própria conta</b> leia e altere os seus dados.</li>
+  <li><b>Relatórios de bug:</b> nos servidores do Firebase. Só o responsável pelo planner consegue ler, e eles são usados apenas para corrigir problemas.</li>
+</ul>
+</div>
+<p>O site é hospedado no GitHub Pages. Como qualquer site, ele recebe informações técnicas da sua conexão (como o endereço IP) para conseguir entregar as páginas. As fontes de texto são carregadas do Google Fonts, que também recebe essas informações técnicas. Esses serviços seguem as próprias políticas de privacidade do GitHub e do Google.</p>
+<p>Os dados ficam guardados enquanto você usar o planner. Os relatórios de bug ficam guardados até o problema ser resolvido e o relatório ser apagado.</p>
+
+<h2 id="direitos">4. Ver, levar ou apagar seus dados</h2>
+<p>Você mesmo pode apagar tudo, a qualquer momento, em <b>Perfil → Personalizar → Apagar dados</b>:</p>
+<ul>
+  <li><b>Conta Google:</b> o botão “Apagar minha conta e meus dados” pede para você confirmar a conta no Google e então apaga, na hora, seus dados salvos na nuvem, os relatórios de bug que você enviou com essa conta, o acesso da conta ao planner e os dados deste aparelho. Não dá para desfazer.</li>
+  <li><b>Visitante:</b> o botão “Apagar meus dados deste aparelho” apaga tudo o que está guardado no navegador. Sair do perfil também apaga, depois de oferecer um backup.</li>
+  <li><b>Antes de apagar</b>, você pode baixar um backup em arquivo com todos os seus dados.</li>
+</ul>
+<p>Relatórios enviados como visitante não ficam ligados a nenhuma conta. Para apagar um deles, entre em contato (veja abaixo).</p>
+<p>Se você tem menos de 18 anos, use o planner com o conhecimento de um responsável.</p>
+
+<h2 id="conteudo">5. Imagens e remoção de conteúdo</h2>
+<p>As criaturas, cápsulas, cenários, ícones e avatares que vêm com o planner foram feitos para ele. O planner também permite que o responsável pelo site adicione outras imagens pelas pastas de artes; essas imagens continuam pertencendo aos seus autores.</p>
+<p>Se você é dono de alguma imagem, nome ou outro conteúdo exibido aqui e quer que ele seja retirado, entre em contato. O conteúdo indicado será removido assim que possível.</p>
+
+<h2 id="creditos">6. Ferramentas e créditos</h2>
+<ul>
+  <li>Login e banco de dados: <a href="https://firebase.google.com/" rel="noopener">Firebase</a> (Google).</li>
+  <li>Hospedagem: <a href="https://pages.github.com/" rel="noopener">GitHub Pages</a>.</li>
+  <li>Fontes: Pixelify Sans, Inter e Archivo, pelo <a href="https://fonts.google.com/" rel="noopener">Google Fonts</a>, sob a SIL Open Font License.</li>
+</ul>
+
+<h2 id="uso">7. Regras de uso</h2>
+<p>Use nomes de perfil sem ofensas, sem se passar por outra pessoa e sem dados pessoais. Não use o envio de relatórios para mandar spam ou conteúdo ofensivo. Relatórios assim podem ser apagados sem aviso.</p>
+
+<h2 id="contato">8. Contato</h2>
+<p>Para dúvidas, pedidos sobre seus dados ou remoção de conteúdo, use o botão <b>Reportar um bug</b> (o inseto na barra de cima do planner) e escreva no começo “Pedido de privacidade” ou “Remoção de conteúdo”. O pedido vai direto para o responsável pelo planner.</p>
+
+<footer>Planner de rotina · projeto pessoal, gratuito e sem fins lucrativos.</footer>
+</main>
+</body>
+</html>
