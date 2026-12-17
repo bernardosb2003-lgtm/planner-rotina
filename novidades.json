@@ -1,5 +1,14 @@
 [
   {
+    "id": "2026-12-17b",
+    "titulo": "Bugs e melhorias",
+    "data": "17 de dez. de 2026",
+    "itens": [
+      "O botão de inseto agora também recebe sugestões: escolha se é um bug ou uma melhoria antes de enviar",
+      "Dá para apagar sua conta e seus dados em Perfil → Personalizar"
+    ]
+  },
+  {
     "id": "2026-12-18",
     "titulo": "Versão 1.2 · Habitats e bugs",
     "data": "17 de dez. de 2026",

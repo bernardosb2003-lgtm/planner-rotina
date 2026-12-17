@@ -55,9 +55,10 @@ footer{margin-top:40px;padding-top:16px;border-top:1px solid var(--line);color:v
 <p>Tudo fica <b>só no seu aparelho</b>, no armazenamento do navegador: o nome e o avatar que você escolheu, suas metas e marcações, livros, criaturas, habitats e preferências (como o tema claro ou escuro). Nada disso é enviado para um servidor.</p>
 <h3>Entrando com a conta Google</h3>
 <p>O login é feito pelo Firebase Authentication, um serviço do Google. O planner recebe da sua conta Google o <b>nome, o e-mail, a foto de perfil e um código de identificação</b>. Para salvar seu progresso entre aparelhos, uma cópia dos dados do planner (perfil, metas, marcações, livros, criaturas e habitats) fica guardada no Cloud Firestore, ligada a esse código.</p>
-<h3>Enviando um relatório de bug</h3>
-<p>Quando você usa o botão de inseto para reportar um problema, são enviados:</p>
+<h3>Enviando um bug ou uma sugestão de melhoria</h3>
+<p>Quando você usa o botão de inseto para reportar um problema ou sugerir uma melhoria, são enviados:</p>
 <ul>
+  <li>o tipo do relatório (bug ou melhoria);</li>
   <li>o nome do seu perfil no planner e se você está como visitante ou com conta Google;</li>
   <li>o texto que você escreveu (até 1000 caracteres);</li>
   <li>a foto, se você anexar uma (ela é reduzida antes do envio);</li>

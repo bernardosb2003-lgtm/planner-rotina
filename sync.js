@@ -16,7 +16,7 @@ if (cfg && P && box) {
   const db = F.getFirestore(app);
   // relatório de bug: vai para a coleção "relatorios" (só o criador do planner consegue ler)
   window.PLANNER_enviarBug = async r => {
-    const doc = { nome: String(r.nome || "").slice(0, 40), texto: String(r.texto || "").slice(0, 1000), foto: r.foto || null,
+    const doc = { tipo: r.tipo === "melhoria" ? "melhoria" : "bug", nome: String(r.nome || "").slice(0, 40), texto: String(r.texto || "").slice(0, 1000), foto: r.foto || null,
       modo: String(r.modo || "").slice(0, 20), info: String(r.info || "").slice(0, 300),
       uid: auth.currentUser ? auth.currentUser.uid : null, em: F.serverTimestamp(), resolvido: false };
     await F.addDoc(F.collection(db, "relatorios"), doc);

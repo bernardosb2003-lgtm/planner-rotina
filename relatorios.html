@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Relatórios de bugs · Planner</title>
+<title>Bugs e melhorias · Planner</title>
 <style>
 :root{--bg:#f6f3ea;--pn:#fff;--ink:#1d1b26;--mut:#6b6878;--line:#e2ddd0;--ok:#3aae4a;--bad:#e8503a}
 @media(prefers-color-scheme:dark){:root{--bg:#14151b;--pn:#1e2029;--ink:#f2f0f7;--mut:#a3a0b0;--line:#2e313d}}
@@ -13,7 +13,7 @@ main{max-width:760px;margin:0 auto;padding:20px 16px 60px}h1{font-size:26px;marg
 .top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:16px}
 .btn{min-height:40px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--pn);color:var(--ink);font:600 14px Inter,sans-serif;cursor:pointer}
 .btn.pri{background:#3c5bb8;border-color:#3c5bb8;color:#fff}.btn.ok{color:var(--ok)}.btn.bad{color:var(--bad)}
-.fil{display:flex;gap:6px;margin:0 0 14px}.fil .btn[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.fil{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}.tg{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;color:#fff;margin-right:6px;vertical-align:2px}.tg.bug{background:#d8433a}.tg.melhoria{background:#2f9a45}.fil .btn[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .r{background:var(--pn);border:1px solid var(--line);border-radius:14px;padding:14px;margin:0 0 12px}
 .r.res{opacity:.6}.r h2{font-size:17px;margin:0}.r small{color:var(--mut);display:block}
 .r p{white-space:pre-wrap;overflow-wrap:anywhere;margin:10px 0}.r img{max-width:100%;max-height:420px;border-radius:10px;display:block;margin:8px 0;cursor:zoom-in}
@@ -23,8 +23,8 @@ main{max-width:760px;margin:0 auto;padding:20px 16px 60px}h1{font-size:26px;marg
 </head>
 <body>
 <main>
-  <div class="top"><div><h1>Relatórios de bugs</h1><small id="quem" style="color:var(--mut)"></small></div><div id="conta"></div></div>
-  <div class="fil" id="fil" hidden><button class="btn" data-f="abertos" aria-pressed="true">Abertos</button><button class="btn" data-f="todos" aria-pressed="false">Todos</button></div>
+  <div class="top"><div><h1>Bugs e melhorias</h1><small id="quem" style="color:var(--mut)"></small></div><div id="conta"></div></div>
+  <div class="fil" id="fil" hidden><button class="btn" data-f="abertos" aria-pressed="true">Abertos</button><button class="btn" data-f="bug" aria-pressed="false">Bugs</button><button class="btn" data-f="melhoria" aria-pressed="false">Melhorias</button><button class="btn" data-f="todos" aria-pressed="false">Todos</button></div>
   <div id="lista"><div class="msg">Carregando…</div></div>
 </main>
 <script src="config-firebase.js"></script>
@@ -43,14 +43,15 @@ else {
   let filtro = "abertos", docs = [], unsub = null;
   const prov = new A.GoogleAuthProvider(); prov.setCustomParameters({ prompt: "select_account" });
   function render() {
-    const L = docs.filter(d => filtro === "todos" || !d.resolvido);
+    const tipoDe = d => d.tipo === "melhoria" ? "melhoria" : "bug";
+    const L = docs.filter(d => filtro === "todos" || (filtro === "abertos" ? !d.resolvido : !d.resolvido && tipoDe(d) === filtro));
     $("lista").innerHTML = L.length ? L.map(d => {
       const em = d.em && d.em.toDate ? d.em.toDate().toLocaleString("pt-BR") : "agora";
-      return `<article class="r${d.resolvido ? " res" : ""}"><h2>${esc(d.nome)}</h2><small>${esc(em)} · ${esc(d.modo || "visitante")}${d.resolvido ? " · resolvido" : ""}</small>
+      return `<article class="r${d.resolvido ? " res" : ""}"><h2><span class="tg ${tipoDe(d)}">${tipoDe(d) === "melhoria" ? "Melhoria" : "Bug"}</span>${esc(d.nome)}</h2><small>${esc(em)} · ${esc(d.modo || "visitante")}${d.resolvido ? " · resolvido" : ""}</small>
         <p>${esc(d.texto)}</p>${d.foto && /^data:image\/(jpeg|png|webp);base64,/.test(d.foto) ? `<img alt="Foto enviada" src="${d.foto}">` : ""}
         <div class="info">${esc(d.info)}${d.uid ? " · conta " + esc(d.uid) : ""}</div>
         <div class="acts"><button class="btn ok" data-res="${esc(d.id)}">${d.resolvido ? "Reabrir" : "Marcar como resolvido"}</button><button class="btn bad" data-del="${esc(d.id)}">Apagar</button></div></article>`;
-    }).join("") : `<div class="msg">${filtro === "todos" ? "Nenhum relatório ainda." : "Nenhum relatório aberto. 🎉"}</div>`;
+    }).join("") : `<div class="msg">${filtro === "todos" ? "Nenhum relatório ainda." : filtro === "melhoria" ? "Nenhuma melhoria em aberto." : filtro === "bug" ? "Nenhum bug em aberto. 🎉" : "Nenhum relatório aberto. 🎉"}</div>`;
   }
   $("fil").onclick = e => { const b = e.target.closest("[data-f]"); if (!b) return; filtro = b.dataset.f; document.querySelectorAll("#fil .btn").forEach(x => x.setAttribute("aria-pressed", x === b)); render(); };
   $("lista").onclick = async e => {

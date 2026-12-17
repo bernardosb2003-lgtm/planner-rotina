@@ -222,7 +222,12 @@ button.be{border:0;text-align:left;cursor:pointer;font:inherit;width:100%}button
 .rlp{position:absolute;left:50%;top:-14px;transform:translateX(-50%);width:0;height:0;border-left:14px solid transparent;border-right:14px solid transparent;border-top:24px solid #ff5a5a;z-index:2;filter:drop-shadow(0 2px 0 #1d1b26)}
 .rln{font-size:20px;margin:8px 0}.rlprev{line-height:0;box-shadow:0 0 0 3px #1d1b26;margin:6px 0}.rlprev canvas{width:100%;height:auto;image-rendering:pixelated}
 @media(max-width:640px){.blist2{grid-template-columns:minmax(0,1fr)}}
-.rodape{text-align:center;margin:28px 0 0;font-size:13px}.rodape a{color:inherit;opacity:.8}div.ov{z-index:60}.fr[hidden]{display:none}
+.rodape{text-align:center;margin:28px 0 0;font-size:13px}.rodape a{color:inherit;opacity:.8}.bgtipo{border:0;padding:0;margin:0 0 12px;display:grid;grid-template-columns:1fr 1fr;gap:8px}.bgtipo legend{padding:0;margin-bottom:6px}
+.bgtipo label{display:block;cursor:pointer}.bgtipo input{position:absolute;opacity:0;width:1px;height:1px}
+.bgtipo span{display:grid;gap:2px;padding:10px 12px;border:2px solid var(--line);border-radius:12px;background:var(--pn)}.bgtipo small{font-size:12px;color:var(--mut)}
+.bgtipo input:checked+span{border-color:var(--luta);box-shadow:0 0 0 3px color-mix(in srgb,var(--luta) 25%,transparent)}
+.bgtipo input[value=melhoria]:checked+span{border-color:var(--planta);box-shadow:0 0 0 3px color-mix(in srgb,var(--planta) 25%,transparent)}
+.bgtipo input:focus-visible+span{outline:2px solid var(--ink);outline-offset:2px}div.ov{z-index:60}.fr[hidden]{display:none}
 /* ---- v1.2 ---- */
 img{-webkit-user-drag:none;user-select:none}
 .msk{display:block;width:100%;height:100%;background:#8b919a;opacity:.8;-webkit-mask-size:contain;mask-size:contain;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:center;mask-position:center;-webkit-touch-callout:none;user-select:none}
@@ -304,7 +309,7 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
   <span class="tbsp"></span>
   <button class="rb rb-y" id="tbtema" title="Aparência"><span class="ic" id="tbtemaic"></span></button>
   <button class="rb" id="tbnv" title="Novidades" aria-label="Novidades do planner"><span class="ic" data-ic="scroll"></span><span class="bd" id="tbnvb" hidden></span></button>
-  <button class="rb rb-bug" id="tbbug" title="Reportar um bug" aria-label="Reportar um bug"><span class="ic" data-ic="bug"></span><span class="bx" aria-hidden="true">!</span></button>
+  <button class="rb rb-bug" id="tbbug" title="Reportar bug ou sugerir melhoria" aria-label="Reportar bug ou sugerir melhoria"><span class="ic" data-ic="bug"></span><span class="bx" aria-hidden="true">!</span></button>
   <button class="rb rb-g" id="tbcfg" title="Configurações" aria-label="Configurações"><span class="ic" data-ic="gear"></span></button>
   <button class="tbx" id="tbacct" hidden>Sair da conta</button>
   <span id="acct" hidden></span>
@@ -599,14 +604,17 @@ h1{font-size:clamp(32px,6vw,46px);font-weight:800}
   <p class="hint2" style="margin-top:0"><b id="hp-n"></b> · Toque para colocar ou tirar. Cada criatura mora em um só habitat.</p><p class="err" id="hp-err"></p>
   <div class="pkl" id="hp-list"></div><button class="btn col big2" style="--c:var(--planta)" id="hp-ok">Pronto</button></div></div>
 <div class="ov" id="ov-bug" hidden><div class="dlg2" role="dialog" aria-modal="true" aria-labelledby="bg-t">
-  <div class="dlgh"><h2 class="pf" id="bg-t">Reportar um bug</h2><button class="btn" data-fechar aria-label="Fechar">×</button></div>
+  <div class="dlgh"><h2 class="pf" id="bg-t">Bug ou melhoria</h2><button class="btn" data-fechar aria-label="Fechar">×</button></div>
   <form id="bg-form"><p class="hint2" id="bg-quem" style="margin-top:0"></p>
-   <label class="fl" for="bg-txt">O que aconteceu?</label><textarea id="bg-txt" maxlength="1000" rows="6" placeholder="Conte o que você estava fazendo e o que deu errado."></textarea>
+   <fieldset class="bgtipo"><legend class="fl">Tipo do relatório</legend>
+    <label><input type="radio" name="bg-tipo" value="bug"><span><b>Bug</b><small>Algo deu errado</small></span></label>
+    <label><input type="radio" name="bg-tipo" value="melhoria"><span><b>Melhoria</b><small>Uma ideia ou sugestão</small></span></label></fieldset>
+   <label class="fl" for="bg-txt" id="bg-lbl">Descreva</label><textarea id="bg-txt" maxlength="1000" rows="6" placeholder="Escolha o tipo acima e escreva aqui."></textarea>
    <p class="hint2" style="text-align:right;margin-top:2px" id="bg-n">0/1000</p>
    <label class="btn upl">Adicionar uma foto<input type="file" id="bg-foto" accept="image/*"></label><div class="bgp" id="bg-prev"></div>
    <p class="hint2" style="margin:8px 0 0">Seu nome no planner e dados técnicos do aparelho vão junto. <a href="legal.html#dados" target="_blank" rel="noopener">Saiba o que é enviado</a>.</p>
    <p class="err" id="bg-err"></p><button class="btn col big2" style="--c:var(--luta)" id="bg-ok">Enviar relatório</button></form>
-  <div id="bg-done" hidden><p class="pf" style="font-size:20px;margin:8px 0">Obrigado!</p><p>Seu relatório foi enviado para o criador do planner.</p><button class="btn big2" data-fechar>Fechar</button></div></div></div>
+  <div id="bg-done" hidden><p class="pf" style="font-size:20px;margin:8px 0">Obrigado!</p><p id="bg-dtxt">Seu relatório foi enviado para o criador do planner.</p><button class="btn big2" data-fechar>Fechar</button></div></div></div>
 <nav id="bnav" aria-label="Seções">
   <button class="bi" data-tab="hab" aria-selected="false"><span class="ic" data-ic="nhab"></span><b>Habitats</b><span class="bd" id="bn-hab-b" hidden></span></button>
   <button class="bi" data-tab="dex" aria-selected="false"><span class="ic" data-ic="ndex"></span><b>Bestiário</b></button>
@@ -1352,19 +1360,23 @@ $('tbuser').onclick=()=>{if(!S.perfil)return showEntrada();goTab('perfil')};
 $('tbcfg').onclick=()=>{if(!S.perfil)return showEntrada();goTab('perfil','cfg')};
 /* ---------- reportar bug ---------- */
 let BUGFOTO=null;
-$('tbbug').onclick=()=>{$('bg-quem').textContent=`Enviando como ${S.perfil?S.perfil.nome:'Visitante'}`;$('bg-txt').value='';BUGFOTO=null;$('bg-prev').innerHTML='';$('bg-n').textContent='0/1000';$('bg-err').textContent='';$('bg-ok').disabled=false;$('bg-form').hidden=false;$('bg-done').hidden=true;$('ov-bug').hidden=false;setTimeout(()=>$('bg-txt').focus(),50)};
+const BGT={bug:{l:'O que aconteceu?',ph:'Conte o que você estava fazendo e o que deu errado.',ok:'Enviar bug',d:'Seu relato de bug foi enviado para o criador do planner.'},melhoria:{l:'Qual é a sua ideia?',ph:'Conte o que você gostaria de ver no planner e por quê.',ok:'Enviar sugestão',d:'Sua sugestão foi enviada para o criador do planner.'}};
+const bgTipo=()=>{const r=document.querySelector('input[name="bg-tipo"]:checked');return r?r.value:null};
+document.querySelectorAll('input[name="bg-tipo"]').forEach(r=>r.addEventListener('change',()=>{const k=BGT[bgTipo()];$('bg-lbl').textContent=k.l;$('bg-txt').placeholder=k.ph;$('bg-ok').textContent=k.ok;$('bg-err').textContent='';$('bg-txt').focus()}));
+$('tbbug').onclick=()=>{document.querySelectorAll('input[name="bg-tipo"]').forEach(r=>r.checked=false);$('bg-lbl').textContent='Descreva';$('bg-txt').placeholder='Escolha o tipo acima e escreva aqui.';$('bg-ok').textContent='Enviar';$('bg-quem').textContent=`Enviando como ${S.perfil?S.perfil.nome:'Visitante'}`;$('bg-txt').value='';BUGFOTO=null;$('bg-prev').innerHTML='';$('bg-n').textContent='0/1000';$('bg-err').textContent='';$('bg-ok').disabled=false;$('bg-form').hidden=false;$('bg-done').hidden=true;$('ov-bug').hidden=false};
 $('bg-txt').addEventListener('input',e=>{$('bg-n').textContent=`${e.target.value.length}/1000`;$('bg-err').textContent=''});
 function comprimir(f){return new Promise((ok,no)=>{const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{URL.revokeObjectURL(u);let sc=Math.min(1,1280/Math.max(im.width,im.height)),q=.82,d='';
  for(let k=0;k<10;k++){const c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.width*sc));c.height=Math.max(1,Math.round(im.height*sc));const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);d=c.toDataURL('image/jpeg',q);if(d.length<=650000)return ok(d);q=Math.max(.45,q-.1);sc*=.8}no()};im.onerror=()=>{URL.revokeObjectURL(u);no()};im.src=u})}
 $('bg-foto').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;if(!/^image\//.test(f.type)){$('bg-err').textContent='Escolha um arquivo de imagem.';return}
  try{BUGFOTO=await comprimir(f);$('bg-prev').innerHTML=`<img alt="Foto anexada" src="${BUGFOTO}"><button type="button" class="btn" id="bg-rm" aria-label="Tirar a foto">×</button>`}catch(er){BUGFOTO=null;$('bg-err').textContent='Não consegui ler essa imagem. Tente outra.'}});
 $('bg-prev').addEventListener('click',e=>{if(e.target.closest('#bg-rm')){BUGFOTO=null;$('bg-prev').innerHTML=''}});
-$('bg-form').addEventListener('submit',async e=>{e.preventDefault();const t=$('bg-txt').value.trim(),err=$('bg-err');
- if(t.length<5){err.textContent='Conte um pouco mais sobre o problema (pelo menos 5 letras).';return}
+$('bg-form').addEventListener('submit',async e=>{e.preventDefault();const t=$('bg-txt').value.trim(),err=$('bg-err'),tipo=bgTipo();
+ if(!tipo){err.textContent='Escolha se é um bug ou uma melhoria.';return}
+ if(t.length<5){err.textContent=tipo==='bug'?'Conte um pouco mais sobre o problema (pelo menos 5 letras).':'Conte um pouco mais sobre a sua ideia (pelo menos 5 letras).';return}
  if(!window.PLANNER_enviarBug){err.textContent='O envio ainda está carregando ou você está sem internet. Tente de novo em instantes.';return}
  $('bg-ok').disabled=true;err.textContent='Enviando…';
- try{await Promise.race([window.PLANNER_enviarBug({nome:S.perfil?S.perfil.nome:'Visitante',modo:S.perfil?S.perfil.modo||'visitante':'visitante',texto:t.slice(0,1000),foto:BUGFOTO,info:`v${VER} · aba ${tab} · ${innerWidth}x${innerHeight} · ${navigator.userAgent}`.slice(0,300)}),new Promise((_,no)=>setTimeout(no,20000))]);
-  $('bg-form').hidden=true;$('bg-done').hidden=false;err.textContent=''}
+ try{await Promise.race([window.PLANNER_enviarBug({tipo,nome:S.perfil?S.perfil.nome:'Visitante',modo:S.perfil?S.perfil.modo||'visitante':'visitante',texto:t.slice(0,1000),foto:BUGFOTO,info:`v${VER} · aba ${tab} · ${innerWidth}x${innerHeight} · ${navigator.userAgent}`.slice(0,300)}),new Promise((_,no)=>setTimeout(no,20000))]);
+  $('bg-dtxt').textContent=BGT[tipo].d;$('bg-form').hidden=true;$('bg-done').hidden=false;err.textContent=''}
  catch(er){$('bg-ok').disabled=false;err.textContent='Não foi possível enviar agora. Confira a internet e tente de novo.'}});
 
 /* ---------- novidades ---------- */
