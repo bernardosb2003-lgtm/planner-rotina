@@ -21,16 +21,10 @@ if (cfg && P && box) {
 
   const btn = (txt, cls, fn) => { const b = document.createElement("button"); b.className = "btn " + (cls || ""); b.textContent = txt; b.onclick = fn; return b; };
   function showOut() {
-    box.hidden = false; box.replaceChildren(btn("Entrar com Google", "g", entrar));
+    if (window.PLANNER_onUser) window.PLANNER_onUser(null, entrar, null);
   }
   function showIn(u) {
-    box.hidden = false;
-    const nome = document.createElement("span");
-    nome.textContent = u.displayName || u.email || "Conectado";
-    const kids = [];
-    if (u.photoURL && /^https:\/\//.test(u.photoURL)) { const im = document.createElement("img"); im.src = u.photoURL; im.alt = ""; im.referrerPolicy = "no-referrer"; kids.push(im); }
-    kids.push(nome, btn("Sair", "", () => A.signOut(auth)));
-    box.replaceChildren(...kids);
+    if (window.PLANNER_onUser) window.PLANNER_onUser({ name: u.displayName || u.email || "", photo: u.photoURL || "" }, entrar, () => A.signOut(auth));
   }
   async function entrar() {
     try { await A.signInWithPopup(auth, prov); }
@@ -55,22 +49,32 @@ if (cfg && P && box) {
   // ---- junção de dados de dois aparelhos ----
   const semUpd = d => { const c = JSON.parse(JSON.stringify(d || {})); delete c.upd; return c; };
   const rank = v => (v === 1 ? 2 : v === 2 ? 1 : 0); // feito > metade > vazio
+  // de cada dia, fica o registro com a maior quantidade
+  function juntarDias(la, lb) {
+    la = la || {}; lb = lb || {}; const out = {};
+    for (const d of new Set([...Object.keys(la), ...Object.keys(lb)])) {
+      const x = Array.isArray(la[d]) ? la[d] : [], y = Array.isArray(lb[d]) ? lb[d] : [];
+      const sx = x.reduce((s, v) => s + v, 0), sy = y.reduce((s, v) => s + v, 0);
+      out[d] = (sy > sx ? y : x).slice();
+    }
+    return out;
+  }
   function juntar(a, b) {
     a = a || {}; b = b || {};
-    const out = { start: b.start || a.start || null, weeks: {}, books: [], upd: Math.max(+a.upd || 0, +b.upd || 0, Date.now()) };
+    const out = { start: b.start || a.start || null, weeks: {}, books: [], upd: Math.max(+a.upd || 0, +b.upd || 0, Date.now()),
+      perfil: b.perfil || a.perfil || null, metas: b.metas || a.metas || null,
+      visto: [a.visto, b.visto].filter(Boolean).sort().pop() || null };
     if (a.start && b.start && a.start !== b.start) out.start = a.start < b.start ? a.start : b.start;
     const wa = a.weeks || {}, wb = b.weeks || {};
     for (const w of new Set([...Object.keys(wa), ...Object.keys(wb)])) {
       const A = wa[w] || {}, B = wb[w] || {}, R = {};
       for (const k of new Set([...Object.keys(A), ...Object.keys(B)])) {
         if (k === "wl") {
-          const la = A.wl || {}, lb = B.wl || {}, wl = {};
-          for (const d of new Set([...Object.keys(la), ...Object.keys(lb)])) {
-            const x = Array.isArray(la[d]) ? la[d] : [], y = Array.isArray(lb[d]) ? lb[d] : [];
-            const sx = x.reduce((s, v) => s + v, 0), sy = y.reduce((s, v) => s + v, 0);
-            wl[d] = (sy > sx ? y : x).slice();
-          }
-          R.wl = wl;
+          R.wl = juntarDias(A.wl, B.wl);
+        } else if (k === "fl") {
+          const fa = A.fl || {}, fb = B.fl || {}, fl = {};
+          for (const id of new Set([...Object.keys(fa), ...Object.keys(fb)])) fl[id] = juntarDias(fa[id], fb[id]);
+          R.fl = fl;
         } else if (Array.isArray(A[k]) || Array.isArray(B[k])) {
           const x = A[k] || [], y = B[k] || [];
           R[k] = Array.from({ length: 7 }, (_, i) => (rank(y[i]) > rank(x[i]) ? y[i] : x[i]) || 0);

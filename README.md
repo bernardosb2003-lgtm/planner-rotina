@@ -97,6 +97,17 @@ Sobre a visibilidade:
 - Use apenas artes que são suas ou que você tem direito de publicar.
 - Para um repositório privado com Pages, é preciso um plano pago.
 
+
+## Perfil, metas e revelação diária
+
+- **Primeira vez:** o planner pergunta seu nome e avatar (para usar como visitante) ou oferece entrar com a conta Google. Como visitante, tudo fica salvo no próprio aparelho, mesmo quando você atualiza o `index.html`.
+- **Sair da conta:** como visitante, o planner oferece baixar um backup `seu-nome.txt` antes de sair. Para voltar, use **Perfil → Personalizar → Seus dados → Restaurar backup**.
+- **Avatares:** os dois avatares ficam em `artes/avatares/avatar1.png` e `avatar2.png`. Pode trocar pelas suas imagens, mantendo os nomes.
+- **Foto de criatura:** depois de encontrar uma criatura, você pode usá-la como foto. O planner procura um ícone em `artes/criaturas_perfil/` com o número da criatura com 3 dígitos (`004.png` ou `004.gif`). Sem o ícone, usa a própria arte da criatura.
+- **Metas:** em **Perfil → Personalizar → Metas** você ativa, desativa, renomeia, muda a cor e cria metas. Unitárias são "feito ou não"; fracionadas têm total, unidade e dois botões (ex.: 60 min com +15 e +30). Cada meta ativa sorteia uma cápsula por dia. Metas fracionadas sorteiam famílias de 3 etapas, como a água.
+- **Revelação:** quando você cumpre uma meta, a criatura aparece como silhueta. Ela é conquistada quando o dia termina, e na primeira vez que você abre o planner no dia seguinte aparece a animação com as conquistas.
+- **Novidades:** o botão de pergaminho no menu lê o arquivo `novidades.json`. Para avisar sobre uma mudança, acrescente um item no começo da lista com um `id` novo (por exemplo a data `2027-01-10`); o selo vermelho mostra quantas novidades ainda não foram lidas.
+
 ## Salvar pela conta Google (sincroniza celular e computador)
 
 Por padrão, os dados ficam só no navegador. Para entrar com a sua conta Google e ter o mesmo progresso em qualquer aparelho, crie um projeto gratuito no Firebase. Isso é feito uma vez só e leva uns 10 minutos.
