@@ -52,9 +52,6 @@ else {
   const provPl = new A.GoogleAuthProvider(); provPl.addScope("https://www.googleapis.com/auth/spreadsheets");
   let tokenPl = null, tokenAte = 0, exportando = false;
   const novos = () => docs.filter(d => !d.exportado).sort((a, b) => ((a.em && a.em.toMillis ? a.em.toMillis() : 0) - (b.em && b.em.toMillis ? b.em.toMillis() : 0)));
-  const celula = s => { s = String(s ?? ""); return /^[=+\-@]/.test(s) ? "'" + s : s; }; // impede que um texto vire fórmula
-  const dataBR = d => { const t = d.em && d.em.toDate ? d.em.toDate() : new Date(), z = n => String(n).padStart(2, "0");
-    return `${z(t.getDate())}/${z(t.getMonth() + 1)}/${t.getFullYear()} ${z(t.getHours())}:${z(t.getMinutes())}`; };
   const linkDe = id => location.origin + location.pathname + "#r=" + encodeURIComponent(id);
   function renderExp() { const n = novos().length; $("ex-n").textContent = n ? `${n} ${n === 1 ? "relatório novo" : "relatórios novos"} para exportar` : "Tudo já está na planilha";
     $("ex-go").disabled = !n || exportando; }
@@ -72,12 +69,20 @@ else {
     try {
       const tk = await pegarToken();
       $("ex-st").textContent = `Enviando ${L.length} para a planilha…`;
-      const values = L.map(d => [dataBR(d), d.id, celula(d.nome), d.tipo === "melhoria" ? "Melhoria" : "Bug", celula(d.texto),
-        d.foto ? `=HYPERLINK("${linkDe(d.id)}","Ver foto")` : "Sem foto"]);
-      const url = `https://sheets.googleapis.com/v4/spreadsheets/${PLANILHA}/values/${encodeURIComponent(ABA + "!A:F")}:append?valueInputOption=USER_ENTERED&insertDataOption=INSERT_ROWS`;
-      const resp = await fetch(url, { method: "POST", headers: { Authorization: "Bearer " + tk, "Content-Type": "application/json" }, body: JSON.stringify({ values }) });
-      if (!resp.ok) { const j = await resp.json().catch(() => ({})); if (resp.status === 401) { tokenPl = null; }
-        throw new Error((j.error && j.error.message) || "erro " + resp.status); }
+      const H = { Authorization: "Bearer " + tk, "Content-Type": "application/json" }, API = `https://sheets.googleapis.com/v4/spreadsheets/${PLANILHA}`;
+      const falhou = async resp => { const j = await resp.json().catch(() => ({})); if (resp.status === 401) tokenPl = null; return new Error((j.error && j.error.message) || "erro " + resp.status); };
+      const info = await fetch(`${API}?fields=sheets.properties(sheetId,title)`, { headers: H });
+      if (!info.ok) throw await falhou(info);
+      const aba = ((await info.json()).sheets || []).map(s => s.properties).find(s => s.title === ABA);
+      if (!aba) throw new Error(`não achei a aba “${ABA}” na planilha.`);
+      // células como texto (nunca viram fórmula) e o link da foto como hiperlink: funciona em qualquer idioma da planilha
+      const txt = s => ({ userEnteredValue: { stringValue: String(s ?? "") } });
+      const quando = d => { const t = d.em && d.em.toDate ? d.em.toDate() : new Date(); // número de data do Sheets (dias desde 30/12/1899, hora local)
+        return { userEnteredValue: { numberValue: (t.getTime() - t.getTimezoneOffset() * 60000) / 864e5 + 25569 }, userEnteredFormat: { numberFormat: { type: "DATE_TIME", pattern: "dd/mm/yyyy hh:mm" } } }; };
+      const rows = L.map(d => ({ values: [quando(d), txt(d.id), txt(d.nome), txt(d.tipo === "melhoria" ? "Melhoria" : "Bug"), txt(d.texto),
+        d.foto ? { userEnteredValue: { stringValue: "Ver foto" }, textFormatRuns: [{ startIndex: 0, format: { link: { uri: linkDe(d.id) } } }] } : txt("Sem foto")] }));
+      const resp = await fetch(`${API}:batchUpdate`, { method: "POST", headers: H, body: JSON.stringify({ requests: [{ appendCells: { sheetId: aba.sheetId, rows, fields: "userEnteredValue,userEnteredFormat.numberFormat,textFormatRuns" } }] }) });
+      if (!resp.ok) throw await falhou(resp);
       const b = F.writeBatch(db); for (const d of L) b.update(F.doc(db, "relatorios", d.id), { exportado: true }); await b.commit();
       $("ex-st").textContent = `${L.length} ${L.length === 1 ? "relatório enviado" : "relatórios enviados"} para a aba “${ABA}”.`;
     } catch (er) {
