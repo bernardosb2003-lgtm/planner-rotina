@@ -110,6 +110,13 @@ Sobre a visibilidade:
 
 
 
+
+## Patch Beta 1.3
+
+- **Fotos de perfil:** as opções de foto vêm da pasta `artes/avatares`. Nomeie as imagens em sequência: `01.png`, `02.png`, `03.png`… (também vale `.gif`, `.jpg` ou `.webp`). O planner lê a partir do `01` e para no primeiro número que faltar. Imagens quadradas ficam melhores.
+- **Meta de ontem:** marcar hoje uma meta de ontem não revela a criatura na hora; ela é conquistada junto com as de hoje e aparece amanhã.
+- **Perfil:** panorama do mês (privado), coleção de criaturas e habitats, e escolha de quais metas os amigos podem ver.
+
 ## Versão 1.2
 
 - **Habitats colecionáveis:** os habitats ganhos na roleta aparecem empilhados na aba Habitats, cada um com o nome em cima. Cada habitat comporta até 30 criaturas, escolhidas em **+ Adicionar criaturas**. Uma criatura só pode morar em um habitat; para mudar, tire-a de um (no seletor ou tocando nela e em "Tirar de…") e coloque no outro. Quem já usava o planner tem as criaturas que estavam na clareira mantidas lá (até 30).

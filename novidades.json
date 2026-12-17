@@ -1,5 +1,20 @@
 [
   {
+    "id": "2026-12-17-b13",
+    "titulo": "Beta 1.3 · Layout e perfil",
+    "data": "17 de dez. de 2026",
+    "itens": [
+      "A barra superior acompanha a tela ao rolar e fica sempre acessível, inclusive no iPhone",
+      "Menos espaço entre a barra superior e o planner",
+      "A barra inferior não sai mais do lugar no iPhone",
+      "Meta de ontem alterada hoje: a criatura dela chega junto com as de hoje, à meia-noite",
+      "Perfil novo: metas maiores, panorama do mês (só você vê), coleção de criaturas e habitats e prévia do que os amigos veem",
+      "Escolha no olho quais metas aparecem para os amigos",
+      "As fotos de perfil agora vêm da pasta de avatares do planner",
+      "Corrigidos: campo de data cortado e Bestiário que não ocupava a largura da tela"
+    ]
+  },
+  {
     "id": "2026-12-17c",
     "titulo": "Aviso legal atualizado",
     "data": "17 de dez. de 2026",

@@ -72,6 +72,7 @@ if (cfg && P && box) {
       perfil: b.perfil || a.perfil || null, metas: b.metas || a.metas || null,
       visto: [a.visto, b.visto].filter(Boolean).sort().pop() || null,
       seed: b.seed || a.seed || null,
+      atr: Object.assign({}, a.atr || {}, b.atr || {}),
       rev: (a.rev || b.rev) ? [...new Set([...(a.rev || []), ...(b.rev || [])])] : null,
       habs: (a.habs || b.habs) ? {
         tem: [...new Set(["clareira", ...((a.habs && a.habs.tem) || []), ...((b.habs && b.habs.tem) || [])])],

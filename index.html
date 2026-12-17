@@ -222,6 +222,84 @@ button.be{border:0;text-align:left;cursor:pointer;font:inherit;width:100%}button
 .rlp{position:absolute;left:50%;top:-14px;transform:translateX(-50%);width:0;height:0;border-left:14px solid transparent;border-right:14px solid transparent;border-top:24px solid #ff5a5a;z-index:2;filter:drop-shadow(0 2px 0 #1d1b26)}
 .rln{font-size:20px;margin:8px 0}.rlprev{line-height:0;box-shadow:0 0 0 3px #1d1b26;margin:6px 0}.rlprev canvas{width:100%;height:auto;image-rendering:pixelated}
 @media(max-width:640px){.blist2{grid-template-columns:minmax(0,1fr)}}
+/* ---- patch 1.3 ---- */
+/* a página rola dentro de #app: as barras fixas não saem mais do lugar no iPhone */
+html,body{height:100%;overflow:hidden}body{padding:0!important;overscroll-behavior:none}
+#app{position:fixed;inset:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+#mundo{overflow-x:clip}
+.bal{position:fixed!important}
+/* barra superior fixa: desce junto com a tela e fica por cima do planner */
+.tbw{position:fixed!important;top:0;left:0;right:0;z-index:45;padding:calc(env(safe-area-inset-top) + 8px) max(2vw,8px) 0!important;pointer-events:none}
+.tbw .tb{pointer-events:auto;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+#pano canvas{max-height:clamp(150px,26vw,270px)!important}
+#pano{padding-top:calc(env(safe-area-inset-top) + 0px)!important;background:#5fb24e}
+main.band{padding-top:0!important;margin-top:-8px}
+/* barra inferior estável */
+#bnav{transform:translateZ(0);-webkit-transform:translateZ(0);will-change:transform}
+body.kb #bnav{display:none}body.kb #app{padding-bottom:0}
+/* campos de data que cortavam */
+.sm2 input[type=date]{width:auto;min-width:9.6em;-webkit-appearance:none;appearance:none;min-height:42px;line-height:42px;padding:0 8px}
+.nmr .sm2{flex:1 1 150px}
+@media(max-width:640px){
+ .nmr{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+ .nmr>input,.nmr>select{grid-column:1/-1;width:100%;min-width:0!important}
+ .nmr .sm2{display:grid;gap:4px;align-items:stretch;min-width:0}
+ .nmr .sm2 input,.nmr .sm2 input[type=date]{width:100%;min-width:0;max-width:none}
+ #om-form .nmr .sm2{grid-column:1/-1}
+}
+/* bestiário sempre dentro da tela */
+.blist2{grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr))}
+.be{min-width:0;overflow:hidden}.be>div:last-child{min-width:0}.be b,.be small{overflow-wrap:anywhere}
+.be .sil{flex:none;overflow:hidden}.be .sil img,.be .sil .img,.be .sil svg{max-width:100%;max-height:100%;object-fit:contain}
+.gls{max-width:100%;overflow:hidden}
+.cr .art img,.cr .art .img{max-width:100%;max-height:100%;object-fit:contain}
+/* barra superior numa linha só no celular */
+@media(max-width:480px){
+ .tb{flex-wrap:nowrap!important;gap:4px!important;padding:4px 6px 4px 4px!important}
+ .tb .rb,#tbacct{width:32px!important;height:32px!important;min-width:0}
+ #tbacct{padding:0!important;display:grid;place-items:center;border-radius:50%}#tbacct[hidden]{display:none!important}
+ #tbacct .lg{display:none!important}#tbacct .sm{display:grid!important}#tbacct .sm svg{width:18px;height:18px}
+ .tbc{height:30px;padding:0 6px 0 4px;gap:3px;min-width:0}.tbc b{font-size:12px}
+ .tbsp{flex:1 1 0;min-width:0}
+ #tbav{width:32px;height:32px}
+ #pano canvas{height:175px!important;max-height:none!important;object-fit:cover}
+}
+/* perfil */
+.psecs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:18px 0 0}
+.psec{min-width:0;background:var(--pn);border:2px solid var(--line);border-radius:16px;padding:16px}
+.pmetas,.ppano{grid-column:1/-1}
+.psh{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;margin-bottom:10px}.psh h3{margin:0;font-size:20px}
+.chk.sm{margin:0;font-size:13px}.ptag{font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--now);color:var(--mut)}
+.pml{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:10px}
+.pmi{display:flex;align-items:center;gap:12px;padding:12px;border-radius:12px;border:2px solid color-mix(in srgb,var(--c) 45%,var(--line));background:color-mix(in srgb,var(--c) 8%,transparent)}
+.pmd{width:14px;height:14px;border-radius:50%;background:var(--c);flex:none}.pmt{flex:1;min-width:0}.pmt b{display:block;font-size:16px}.pmt small{display:block;font-size:13px;color:var(--mut);margin:2px 0 6px}
+.pbar{display:block;height:8px;border-radius:99px;background:var(--line);overflow:hidden}.pbar>span{display:block;height:100%;background:var(--c,var(--planta));border-radius:99px}
+.pvis{display:grid;justify-items:center;gap:2px;min-width:64px;padding:6px 8px;border-radius:10px;border:2px solid var(--line);background:var(--pn);color:var(--mut);font:600 11px Inter,sans-serif;cursor:pointer}
+.pvis svg{width:20px;height:20px;opacity:.45}.pvis.on{border-color:var(--c);color:var(--ink)}.pvis.on svg{opacity:1}.pvis:disabled{opacity:.45;cursor:default}
+.pmn{display:flex;align-items:center;justify-content:center;gap:14px;margin-bottom:10px}.pmn b{font-size:20px;min-width:9em;text-align:center}.pmn .btn{width:42px;padding:0}
+.pres{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}.pres span{display:grid;text-align:center;padding:8px;border-radius:10px;background:var(--now)}.pres b{font-size:22px}.pres small{font-size:12px;color:var(--mut)}
+.pcal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;max-width:520px;margin:0 auto}
+.pdn{text-align:center;font-size:11px;font-weight:700;color:var(--mut)}
+.pd{aspect-ratio:1;display:grid;place-items:center;border-radius:8px;font:600 13px Inter,sans-serif;background:var(--line);color:var(--mut)}
+.pd.vz{background:none}.pd.out{opacity:.35}.pd.fut{background:none;border:1px dashed var(--line)}
+.pd.on{background:color-mix(in srgb,#3aae4a calc(var(--p)*100%),var(--line));color:var(--ink)}.pd.hj{box-shadow:0 0 0 2px var(--ink)}
+.pleg{display:flex;align-items:center;justify-content:center;gap:8px;font-size:11px;color:var(--mut);margin:8px 0 14px}.pleg i{width:90px;height:8px;border-radius:99px;background:linear-gradient(90deg,var(--line),#3aae4a)}
+.pms{display:grid;gap:8px;max-width:620px;margin:0 auto}.pmr{display:grid;grid-template-columns:minmax(0,9em) 1fr 3.2em;align-items:center;gap:10px;font-size:14px}.pmr>span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pmr small{text-align:right;color:var(--mut)}
+.psub{margin:0 0 8px;font-size:14px;color:var(--mut)}
+.pcg{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:6px;margin-bottom:14px}
+.pcc{aspect-ratio:1;border:2px solid var(--line);border-radius:10px;background:var(--now);padding:4px;cursor:pointer;display:grid;place-items:center;overflow:hidden;color:var(--ink)}
+.pcc img,.pcc .img,.pcc svg{width:100%;height:100%;object-fit:contain;image-rendering:pixelated}.pmais{font-weight:800}
+.phg{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+.phc{display:grid;gap:2px;text-align:left;padding:6px;border-radius:10px;border:2px solid var(--c);background:var(--pn);color:var(--ink);cursor:pointer}
+.phc .phi{display:block;line-height:0;border-radius:6px;overflow:hidden}.phc canvas{width:100%;height:auto;image-rendering:pixelated}.phc b{font-size:13px}.phc small{font-size:11px;color:var(--mut)}
+.ppv{display:flex;align-items:center;gap:12px;margin-bottom:10px}.ppa{width:56px;height:56px;border-radius:50%;overflow:hidden;flex:none;background:#2a2f4a;display:grid;place-items:center}.ppa img{width:100%;height:100%;object-fit:cover;image-rendering:pixelated}.ppv small{display:block;color:var(--mut);font-size:13px}
+.ptg{display:inline-block;padding:2px 9px;border-radius:999px;background:color-mix(in srgb,var(--c) 22%,transparent);border:1px solid var(--c);color:var(--ink);font-size:12px;font-weight:600;margin:2px 2px 0 0}
+@media(max-width:700px){.psecs{grid-template-columns:minmax(0,1fr)}.psec{padding:12px}.pmi{padding:10px}}
+/* bestiário: cada glossário ocupa a largura toda */
+#blist.blist{display:block!important;padding:8px}#blist .gls{margin:0 0 12px}
+/* escolha de avatar com muitas opções */
+#en-av,#gp-av,#cf-av{max-height:min(46vh,300px);overflow-y:auto;padding:2px}
+.avopt .avc img.avf{object-fit:contain;background:#2a2f4a}
 .rodape{text-align:center;margin:28px 0 0;font-size:13px}.rodape a{color:inherit;opacity:.8}.bgtipo{border:0;padding:0;margin:0 0 12px;display:grid;grid-template-columns:1fr 1fr;gap:8px}.bgtipo legend{padding:0;margin-bottom:6px}
 .bgtipo label{display:block;cursor:pointer}.bgtipo input{position:absolute;opacity:0;width:1px;height:1px}
 .bgtipo span{display:grid;gap:2px;padding:10px 12px;border:2px solid var(--line);border-radius:12px;background:var(--pn)}.bgtipo small{font-size:12px;color:var(--mut)}
@@ -314,6 +392,7 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
   <button class="tbx" id="tbacct" hidden>Sair da conta</button>
   <span id="acct" hidden></span>
 </div></div>
+<div id="app">
 <div id="pano" aria-hidden="true"></div>
 <div id="mundo">
 
@@ -515,6 +594,14 @@ h1{font-size:clamp(32px,6vw,46px);font-weight:800}
     <button class="pfav" id="pf-fav"></button>
     <div class="pami"><b class="pf">Amigos</b><p>Em breve: convide amigos por link para ver as metas e as criaturas de cada um.</p></div>
     <button class="btn ppers" id="pf-pers">Personalizar</button>
+  </div>
+  <div class="psecs">
+    <section class="psec pmetas"><div class="psh"><h3 class="pf">Suas metas</h3><label class="chk sm"><input type="checkbox" id="pf-pub"> Mostrar metas para amigos</label></div>
+      <p class="hint2" style="margin-top:0">Escolha no olho quais metas os amigos podem ver. Eles só veem o nome, nunca o progresso.</p>
+      <div class="pml" id="pf-mlist"></div></section>
+    <section class="psec ppano"><div class="psh"><h3 class="pf">Panorama</h3><span class="ptag">Privado · só você vê</span></div><div id="pf-pano"></div></section>
+    <section class="psec pcol"><div class="psh"><h3 class="pf">Coleção</h3><button class="btn" data-go="dex">Abrir Bestiário</button></div><div id="pf-cria"></div><div id="pf-habs"></div></section>
+    <section class="psec ppub"><div class="psh"><h3 class="pf">Como seus amigos veem</h3></div><div id="pf-pubv"></div></section>
   </div>
   <div id="cfg" class="cfg">
     <h2 class="pf">Personalizar</h2>
@@ -864,7 +951,7 @@ const CAPS=[
  {n:'Branca',a:'#f2f2f5',b:'#b9b9c6',c:'#ffffff',d:'#3d9bff',e:'#ffd24a'},{n:'Turquesa',a:'#2ec4b6',b:'#1a857b',c:'#b5f2ec',d:'#ffffff',e:'#ff8fb1'},
  {n:'Marrom',a:'#a0673a',b:'#6b3f1f',c:'#e0b58c',d:'#ffd24a',e:'#ffffff'},{n:'Dourada',a:'#f2c230',b:'#b88a0a',c:'#fff1a8',d:'#1d1b26',e:'#ff5a5a'}];
 const KEY='planner-rotina-v1';
-const S={start:null,weeks:{},books:[],upd:0,perfil:null,metas:null,visto:null,rev:null,seed:null,habs:null};
+const S={start:null,weeks:{},books:[],upd:0,perfil:null,metas:null,visto:null,rev:null,seed:null,habs:null,atr:{}};
 let sel=1,wd=null,tab='plan';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -900,7 +987,7 @@ function score(w){let g=0,t=0;const by={};for(const m of ativas()){const da=dias
 function apply(x){S.start=typeof x.start==='string'?x.start:null;S.weeks=x.weeks&&typeof x.weeks==='object'?x.weeks:{};S.books=Array.isArray(x.books)?x.books.filter(b=>b&&typeof b.t==='string'):[];S.upd=+x.upd||0;
  S.perfil=x.perfil&&typeof x.perfil==='object'&&typeof x.perfil.nome==='string'?x.perfil:null;
  S.metas=Array.isArray(x.metas)?x.metas.filter(m=>m&&typeof m.id==='string'&&typeof m.nome==='string').map(m=>({...m,alvo:+m.alvo||0,b1:+m.b1||0,b2:+m.b2||0,sem:Math.min(7,Math.max(1,+m.sem||7))})):null;
- S.visto=typeof x.visto==='string'?x.visto:null;S.rev=Array.isArray(x.rev)?x.rev.filter(n=>Number.isFinite(n)):null;S.seed=typeof x.seed==='string'?x.seed:null;
+ S.visto=typeof x.visto==='string'?x.visto:null;S.atr=x.atr&&typeof x.atr==='object'?Object.fromEntries(Object.entries(x.atr).filter(([k,v])=>/^\d+\|/.test(k)&&/^\d{4}-\d\d-\d\d$/.test(v))):{};S.rev=Array.isArray(x.rev)?x.rev.filter(n=>Number.isFinite(n)):null;S.seed=typeof x.seed==='string'?x.seed:null;
  const h=x.habs&&typeof x.habs==='object'?x.habs:null,ok=id=>SC.HABS.some(z=>z.id===id);
  const mem=h&&h.mem&&typeof h.mem==='object'?Object.fromEntries(Object.entries(h.mem).filter(([k,v])=>ok(k)&&Array.isArray(v)).map(([k,v])=>[k,v.filter(Number.isFinite).slice(0,HCAP)])):null;
  S.habs=h?{tem:[...new Set(['clareira',...(Array.isArray(h.tem)?h.tem.filter(ok):[])])],resg:h.resg&&typeof h.resg==='object'?h.resg:{},mem}:null}
@@ -978,11 +1065,11 @@ function revealed(m,w,i,num){const c=CRN[num];if(!c)return[];
  if(m.tipo==='frac'){const a=amt(w,i,m.id),ln=LINE[c.line],r=[];if(!ln||ln.length<3)return r;if(a>=m.alvo*.25)r.push(ln[0].num);if(a>=m.alvo*.5)r.push(ln[1].num);if(a>=m.alvo)r.push(ln[2].num);return r}
  return raw(w,m.id)[i]===1?[num]:[]}
 /* a criatura só é conquistada quando o dia termina; durante o dia ela aparece como silhueta */
-let ENG={draws:{},un:new Map(),cnt:{},log:[],today:-1,info:{},abertos:new Set([1])};
+let ENG={draws:{},un:new Map(),cnt:{},log:[],today:-1,info:{},abertos:new Set([1]),late:new Set()};
 /* glossário N+1 abre quando 80% do glossário N foi encontrado */
 function glossAbertos(un){const ab=new Set([GLS[0]]);for(let k=1;k<GLS.length;k++){const prev=GLS[k-1],tot=CR.filter(c=>c.g===prev),got=tot.filter(c=>un.has(c.num)).length;if(tot.length&&got/tot.length>=.8)ab.add(GLS[k]);else break}return ab}
 function engine(){
- const draws={},un=new Map(),cnt={},agua=new Set(),log=[],info={},T=ativas(),dT=days();
+ const draws={},un=new Map(),cnt={},agua=new Set(),log=[],info={},T=ativas(),dT=days(),adia={},late=new Set(),vistas=new Set(S.rev||[]);
  if(S.start&&CR.length){const last=Math.min(DIAS-1,dT);
   for(let d=0;d<=last;d++){const w=Math.floor(d/7)+1,i=d%7,r=rng((S.seed?S.seed+'|':'')+S.start+'|'+d),taken=new Set(),dr={},ab=glossAbertos(un),ds=fmt(dayDate(w,i)),Td=T.filter(m=>!m.ini||m.ini<=ds);
    for(const m of Td){
@@ -992,8 +1079,14 @@ function engine(){
     dr[m.id]={cap,num}}
    draws[d]=dr;
    if(d>=dT)continue; /* hoje ainda não acabou */
-   for(const m of Td){const x=dr[m.id];if(x.num===null)continue;for(const n of revealed(m,w,i,x.num)){if(!un.has(n)){un.set(n,dayDate(w,i));log.push({num:n,cap:x.cap,meta:m.id,d});info[n]={d:dayDate(w,i),meta:m.id}}cnt[n]=(cnt[n]||0)+1}}}}
- ENG={draws,un,cnt,log,today:dT,info,abertos:glossAbertos(un)}}
+   for(const m of Td){const x=dr[m.id];if(x.num===null)continue;
+    const at=S.atr[d+'|'+m.id],ad=at?Math.round((parse(at)-parse(S.start))/864e5):d,rv=revealed(m,w,i,x.num);
+    if(ad>d&&!rv.every(n=>vistas.has(n))){(adia[ad]=adia[ad]||[]).push({m,x,w,i,rv});if(ad>=dT)late.add(d+'|'+m.id);continue}
+    ganha(m,x,rv,d,dayDate(w,i))}
+   for(const o of adia[d]||[])ganha(o.m,o.x,o.rv,d,dayDate(w,i)) /* metas de ontem alteradas: entram junto com as deste dia */
+  }}
+ function ganha(m,x,rv,d,quando){for(const n of rv){if(!un.has(n)){un.set(n,quando);log.push({num:n,cap:x.cap,meta:m.id,d});info[n]={d:quando,meta:m.id}}cnt[n]=(cnt[n]||0)+1}}
+ ENG={draws,un,cnt,log,today:dT,info,abertos:glossAbertos(un),late}}
 
 /* ---------- equipe do dia ---------- */
 const BOW=(()=>{const H=['......oooo..........','....oohhrroo........','...ohhrrrrrro.......','..ohrrrrrrrrdo..oooo','..orrrrrrrrrrdooohkk','.ohrrrrrrrrrrddohkkk','.orrrrrrrrrrrrdokkkk','.orrrrrrrrrrrddokkkk','.odrrrrrrrrrddooddkk','..oddrrrrrddoo.oodkk','...ooddddoooddrro.od','.....oooo.odrrrro.oo','.........odrrrrdo...','........odrrrrdo....','........orrrdoo.....','........odddo.......','.........ooo........'];
@@ -1008,7 +1101,7 @@ function slotOf(m,w,i){const d=(w-1)*7+i,dr=ENG.draws[d]&&ENG.draws[d][m.id],k=a
  if(!dr)return{html:sprSVG(CAP,CAPS[(k<0?0:k)%CAPS.length]),name:'Cápsula',st:0,cap:null};
  if(dr.num===null)return{html:'<div class="ph0">★</div>',name:'Coleção completa!',st:9,cap:dr.cap};
  const rv=revealed(m,w,i,dr.num);
- if(rv.length){const c=CRN[rv[rv.length-1]],pend=d>=ENG.today;
+ if(rv.length){const c=CRN[rv[rv.length-1]],pend=d>=ENG.today||ENG.late.has(d+'|'+m.id);
   return pend?{html:`<div class="silw">${artHTML(c,true)}<span class="zz" aria-hidden="true">?</span></div>`,name:'Revela amanhã',st:rv.length+1,cap:dr.cap,pend:1}
    :{html:artHTML(c),name:c.name,st:rv.length+1,cap:dr.cap,num:c.num}}
  const half=m.tipo!=='frac'&&raw(w,m.id)[i]===2;
@@ -1104,11 +1197,13 @@ function balHTML(n,hid){const c=CRN[n],inf=ENG.info[n],m=inf&&metaById(inf.meta)
  return `<b>#${pad3(c.num)} ${esc(c.name)}</b><span>Adquirida em ${inf?dLong(inf.d):'?'}</span><span>Meta: ${m?esc(m.nome):inf?'meta removida':'?'}</span>${hid?`<button class="btn bx" data-hrem="${n}" data-hid="${hid}">Tirar de ${esc(habNome(hid))}</button>`:''}`}
 $('bal').addEventListener('click',e=>{const b=e.target.closest('[data-hrem]');if(!b)return;const H=habs(),M=memLimpo(),L=M[b.dataset.hid]||[],k=L.indexOf(+b.dataset.hrem);if(k>=0)L.splice(k,1);H.mem=M;save();$('bal').hidden=true;renderHabs(true);renderBar()});
 function showBal(n,anchor,hid){const b=$('bal');b.innerHTML=balHTML(n,hid);b.hidden=false;const r=anchor.getBoundingClientRect(),bw=b.offsetWidth,bh=b.offsetHeight;
- let x=r.left+r.width/2-bw/2+scrollX,y=r.top+scrollY-bh-14;x=Math.max(scrollX+8,Math.min(x,scrollX+innerWidth-bw-8));let below=false;if(r.top-bh-14<8){y=r.bottom+scrollY+14;below=true}
- b.style.left=x+'px';b.style.top=y+'px';b.classList.toggle('below',below);b.style.setProperty('--tx',(r.left+r.width/2+scrollX-x)+'px')}
+ let x=r.left+r.width/2-bw/2,y=r.top-bh-14;x=Math.max(8,Math.min(x,innerWidth-bw-8));let below=false;if(r.top-bh-14<70){y=r.bottom+14;below=true}
+ b.style.left=x+'px';b.style.top=y+'px';b.classList.toggle('below',below);b.style.setProperty('--tx',(r.left+r.width/2-x)+'px')}
 document.addEventListener('click',e=>{const t=e.target.closest('[data-bal]');if(t){e.stopPropagation();showBal(+t.dataset.bal,t);return}if(!e.target.closest('#bal'))$('bal').hidden=true});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')$('bal').hidden=true});
-addEventListener('scroll',()=>{$('bal').hidden=true},{passive:true});
+/* a página rola dentro de #app: assim as barras fixas não saem do lugar no iPhone */
+const APP=$('app')||document.scrollingElement;
+(APP===document.scrollingElement?window:APP).addEventListener('scroll',()=>{$('bal').hidden=true},{passive:true});
 /* ---------- habitats: escolher e roleta semanal ---------- */
 const semanasResgate=()=>{const out=[];for(let w=1;w<=12;w++){if(habs().resg[w])continue;if(score(w).p>=.8)out.push(w)}return out};
 document.addEventListener('click',e=>{const r=e.target.closest('[data-resg]');if(r)abrirRoleta(+r.dataset.resg)});
@@ -1129,7 +1224,9 @@ const TABS={plan:'',hab:'#habitat',dex:'#bestiario',amigos:'#amigos',perfil:'#pe
 function setTab(t){if(!(t in TABS))t='plan';tab=t;document.querySelectorAll('#bnav [data-tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));
  $('tab-plan').hidden=t!=='plan';$('planhead').hidden=t!=='plan';$('tab-hab').hidden=t!=='hab';$('tab-dex').hidden=t!=='dex';$('tab-amigos').hidden=t!=='amigos';$('tab-perfil').hidden=t!=='perfil';
  cancelAnimationFrame(HBraf);$('bal').hidden=true;renderDex();try{history.replaceState(null,'',TABS[t]||location.pathname+location.search)}catch(e){}}
-const goTab=(t,el)=>{setTab(t);const x=$(el||('tab-'+t));if(x)window.scrollTo({top:x.getBoundingClientRect().top+scrollY-12,behavior:'smooth'})};
+const goTab=(t,el)=>{setTab(t);const x=$(el||('tab-'+t));if(x)APP.scrollTo({top:x.getBoundingClientRect().top+APP.scrollTop-(document.querySelector('.tbw').offsetHeight||0)-8,behavior:'smooth'})};
+/* teclado aberto no celular: esconde a barra de abas para ela não flutuar no meio da tela */
+if(window.visualViewport){const kb=()=>document.body.classList.toggle('kb',visualViewport.height<innerHeight*.72);visualViewport.addEventListener('resize',kb);kb()}
 
 /* ---------- planner ---------- */
 function renderPhases(){
@@ -1173,16 +1270,18 @@ function renderBooks(){
 function refresh(){engine();renderPhases();renderTeam();renderGrid();renderSum();renderDex()}
 function render(){if(!wd||wd.w!==sel){const t=todayIdx(sel);wd={w:sel,i:t>=0&&t<=6?t:0}}refresh();renderGoals();renderBooks();if($('sd'))$('sd').value=S.start||''}
 
-function setCell(w,id,i,val){const c=wk(w)[id]||(wk(w)[id]=[0,0,0,0,0,0,0]);c[i]=val;save()}
+/* meta de ontem alterada hoje: a criatura dela só é conquistada junto com as de hoje (23:59) */
+function marcaAtraso(w,i,id){const d=(w-1)*7+i;if(S.start&&d===days()-1){S.atr[d+'|'+id]=hojeS()}}
+function setCell(w,id,i,val){const c=wk(w)[id]||(wk(w)[id]=[0,0,0,0,0,0,0]);c[i]=val;marcaAtraso(w,i,id);save()}
 $('grid').addEventListener('click',e=>{const b=e.target.closest('button.c');if(!b)return;const i=+b.dataset.i,id=b.dataset.h;
  wd={w:sel,i};if(b.dataset.lk){refresh();const m=metaById(id);setStat(faltam(m)>0?`A meta “${m.nome}” começa em ${dm(parse(m.ini))}.`:`Corte o laço de “${m.nome}” na equipe de hoje para liberar a meta.`,1);return}if(b.dataset.f||!editavel(sel,i)){refresh();if(b.dataset.f)$('equipe').scrollIntoView({behavior:'smooth',block:'start'});else setStat('Só dá para alterar as metas de hoje e de ontem.',1);return}
- setCell(sel,id,i,(raw(sel,id)[i]+1)%3);refresh();if((sel-1)*7+i<days())checkReveal()});
+ setCell(sel,id,i,(raw(sel,id)[i]+1)%3);refresh()});
 $('team').addEventListener('keydown',e=>{const c=e.target.closest('[data-cut]');if(c&&(e.key==='Enter'||e.key===' ')){e.preventDefault();cortarLaco(c.dataset.cut,c)}});
 $('team').addEventListener('click',e=>{const cut=e.target.closest('[data-cut]');if(cut){cortarLaco(cut.dataset.cut,cut);return}const b=e.target.closest('button');if(!b||!wd)return;const{w,i}=wd;if(!editavel(w,i)&&(b.dataset.add||b.dataset.undo||b.dataset.set))return;
- if(b.dataset.add){logRef(w,i,b.dataset.id).push(+b.dataset.add);save()}
- else if(b.dataset.undo){const lg=logOf(w,i,b.dataset.undo);if(!lg.length)return;logRef(w,i,b.dataset.undo).pop();save()}
+ if(b.dataset.add){logRef(w,i,b.dataset.id).push(+b.dataset.add);marcaAtraso(w,i,b.dataset.id);save()}
+ else if(b.dataset.undo){const lg=logOf(w,i,b.dataset.undo);if(!lg.length)return;logRef(w,i,b.dataset.undo).pop();marcaAtraso(w,i,b.dataset.undo);save()}
  else if(b.dataset.set){const id=b.dataset.id,n=+b.dataset.set;setCell(w,id,i,raw(w,id)[i]===n?0:n)}
- refresh();if((w-1)*7+i<days())checkReveal()});
+ refresh()});
 $('phases').addEventListener('click',e=>{const b=e.target.closest('[data-w]');if(!b)return;sel=+b.dataset.w;render()});
 $('prev').onclick=()=>{if(sel>1){sel--;render()}};
 $('next').onclick=()=>{if(sel<12){sel++;render()}};
@@ -1191,7 +1290,7 @@ $('hint').addEventListener('click',e=>{if(e.target.closest('[data-start]'))setSt
 $('bf').addEventListener('submit',e=>{e.preventDefault();const t=$('bi').value.trim();if(!t)return;S.books.push({t,done:false});$('bi').value='';save();renderBooks()});
 $('books').addEventListener('click',e=>{const t=e.target.closest('[data-b]'),x=e.target.closest('[data-x]');if(!(t||x))return;
  if(t){const b=S.books[+t.dataset.b];b.done=!b.done}else S.books.splice(+x.dataset.x,1);save();renderBooks()});
-$('bnav').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(!b)return;if(b.dataset.tab==='perfil'&&!S.perfil)return showEntrada();setTab(b.dataset.tab);window.scrollTo({top:0,behavior:RM.matches?'auto':'smooth'})});
+$('bnav').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(!b)return;if(b.dataset.tab==='perfil'&&!S.perfil)return showEntrada();setTab(b.dataset.tab);APP.scrollTo({top:0,behavior:RM.matches?'auto':'smooth'})});
 const hashTab=()=>({'#bestiario':'dex','#habitat':'hab','#amigos':'amigos','#perfil':'perfil'})[location.hash]||'plan';
 window.addEventListener('hashchange',()=>setTab(hashTab()));
 document.addEventListener('keydown',e=>{if(e.target.matches('input,select,textarea')||tab!=='plan'||document.querySelector('.ov:not([hidden])'))return;if(e.key==='ArrowLeft')$('prev').click();if(e.key==='ArrowRight')$('next').click()});
@@ -1208,6 +1307,7 @@ const ICONS={
  gear:['...ww...','.w.ww.w.','..wwww..','wwwkkwww','wwwkkwww','..wwww..','.w.ww.w.','...ww...'],
  eye:['........','..wwww..','.ww..ww.','ww.bb.ww','ww.bb.ww','.ww..ww.','..wwww..','........'],
  flag:['.r......','.rrrrr..','.rrrrrr.','.rrrrr..','.r......','.r......','.r......','.r......'],
+ door:['.kkkkk..','.kwwwk..','.kwwwkr.','.kwwwkrr','.kwywkrr','.kwwwkr.','.kwwwk..','.kkkkk..'],
  bug:['.k....k.','..k..k..','..gggg..','kgdggdgk','.gggggg.','kgdggdgk','.gggggg.','..g..g..'],
  paw:['.y.yy.y.','.y.yy.y.','........','..yyyy..','.yyyyyy.','.yyyyyy.','..y..y..','........'],
  house:['...rr...','..rrrr..','.rrrrrr.','rrrrrrrr','.tttttt.','.tlttnt.','.tttint.','.tttnnt.'],
@@ -1220,16 +1320,28 @@ function icon(n){const g=ICONS[n];let s='';g.forEach((row,y)=>[...row].forEach((
 function paintIcons(){document.querySelectorAll('[data-ic]').forEach(e=>e.innerHTML=icon(e.dataset.ic))}
 
 /* ---------- perfil, avatares e foto ---------- */
-const AVS=[{id:'a1',src:'artes/avatares/avatar1.png',n:'Exploradora'},{id:'a2',src:'artes/avatares/avatar2.png',n:'Explorador'}];
+/* fotos de perfil: os arquivos numerados da pasta artes/avatares (01.png, 02.png, 03.png… ou .gif) viram as opções de escolha */
+let AVS=[],AVOK=false;
+const avNum=av=>{if(av==='a1')return '01';if(av==='a2')return '02';const m=/^f:(\d{1,3})$/.exec(av||'');return m?m[1]:null}; /* a1/a2: perfis antigos */
+const avSrc=nn=>{const a=AVS.find(x=>x.nn===nn);return a?a.src:`artes/avatares/${nn}.png`};
+const avPad=()=>AVS.length?AVS[0].id:'f:01';
+async function carregarAvatares(){const ok=async u=>{try{const r=await fetch(u,{method:'HEAD',cache:'no-cache'});return r.ok}catch(e){return false}};
+ const out=[];let fim=false;
+ for(let n=1;n<=300&&!fim;n+=12){const lote=await Promise.all(Array.from({length:12},async(_,k)=>{const nn=String(n+k).padStart(2,'0');for(const e of['png','gif','jpg','webp'])if(await ok(`artes/avatares/${nn}.${e}`))return{nn,src:`artes/avatares/${nn}.${e}`};return null}));
+  for(const a of lote){if(!a){fim=true;break}out.push({id:'f:'+a.nn,nn:a.nn,src:a.src,n:'Avatar '+(+a.nn)})}}
+ AVS=out;AVOK=true;
+ if(!$('ov-entrada').hidden)showEntrada();if(!$('ov-google').hidden&&USER)afterProfile();if(S.perfil)renderBar();if(tab==='perfil')renderPerfil()}
+const avLista=(sel)=>AVS.length?AVS.map(a=>`<button class="avopt${a.id===sel||avNum(sel)===a.nn?' on':''}" data-av="${a.id}" aria-label="${a.n}"><span class="avc">${avHTML(a.id)}</span><small>${a.n}</small></button>`).join(''):`<p class="hint2">${AVOK?'Nenhuma imagem na pasta <code>artes/avatares</code> (use nomes 01.png, 02.png…).':'Carregando avatares…'}</p>`;
 let USER=null,LOGIN=null,LOGOUT=null;
 window.avErr=function(img){const t=(img.dataset.try||'').split('|').filter(Boolean);if(t.length){img.src=t.shift();img.dataset.try=t.join('|')}else if(img.dataset.n&&CRN[+img.dataset.n])img.outerHTML=artHTML(CRN[+img.dataset.n]);else img.outerHTML=img.dataset.fb==='u'?icon('user'):'<div class="ph0">?</div>'};
-function avHTML(av){av=av||(S.perfil&&S.perfil.av)||'a1';
+function avHTML(av){av=av||(S.perfil&&S.perfil.av)||avPad();
  if(av==='g'&&USER&&USER.photo&&/^https:\/\//.test(USER.photo))return `<img alt="" src="${esc(USER.photo)}" referrerpolicy="no-referrer" data-fb="u" onerror="avErr(this)">`;
  if(av.startsWith('c:')){const n=+av.slice(2),c=CRN[n];if(c&&ENG.un.has(n)){const tries=[`artes/criaturas_perfil/${pad3(n)}.gif`,`artes/criaturas_perfil/${n}.png`,`artes/criaturas_perfil/${n}.gif`];if(c.art&&c.art.src)tries.push(c.art.src);
    return `<img alt="" class="cp" src="artes/criaturas_perfil/${pad3(n)}.png" data-try="${esc(tries.join('|'))}" data-n="${n}" onerror="avErr(this)">`}}
- const a=AVS.find(x=>x.id===av)||AVS[0];return `<img alt="" src="${a.src}" data-fb="u" onerror="avErr(this)">`}
+ const nn=avNum(av)||(AVS[0]&&AVS[0].nn)||'01',src=avSrc(nn),alt=['gif','jpg','webp'].map(e=>`artes/avatares/${nn}.${e}`).filter(u=>u!==src);
+ return `<img alt="" class="avf" src="${esc(src)}" data-try="${esc(AVS.length?'':alt.join('|'))}" data-fb="u" onerror="avErr(this)">`}
 function renderBar(){const p=S.perfil;$('tbname').textContent=p?p.nome:'Visitante';$('tbav').innerHTML=p?avHTML():icon('user');
- const b=$('tbacct');b.hidden=!p;b.innerHTML='<span class="lg">Sair da conta</span><span class="sm">Sair</span>';
+ const b=$('tbacct');b.hidden=!p;b.innerHTML=`<span class="lg">Sair da conta</span><span class="sm ic">${icon('door')}</span>`;b.setAttribute('aria-label','Sair da conta');b.title='Sair da conta';
  $('tbnv').hidden=false;const nv=novNaoLidas();$('tbnvb').hidden=!nv;$('tbnvb').textContent=nv;
  const seen=CR.filter(c=>ENG.un.has(c.num)).length,nh=habs().tem.length;
  $('tbcrn').textContent=seen;$('tbcr').title=`Criaturas encontradas: ${seen} de ${CR.length}`;$('tbhbn').textContent=`${nh}/${SC.HABS.length}`;$('tbhb').title=`Habitats desbloqueados: ${nh} de ${SC.HABS.length}`;
@@ -1243,13 +1355,13 @@ window.PLANNER_onUser=(u,entrar,sair)=>{USER=u;LOGIN=entrar;LOGOUT=sair;
  if(u)setTimeout(afterProfile,600)};
 
 /* ---------- tela de entrada ---------- */
-let entAv='a1';
-function showEntrada(){const o=$('ov-entrada');o.hidden=false;$('en-av').innerHTML=AVS.map(a=>`<button class="avopt${a.id===entAv?' on':''}" data-av="${a.id}" aria-label="${a.n}"><span class="avc">${avHTML(a.id)}</span><small>${a.n}</small></button>`).join('');
+let entAv=null;
+function showEntrada(){const o=$('ov-entrada');o.hidden=false;if(!entAv&&AVS.length)entAv=AVS[0].id;$('en-av').innerHTML=avLista(entAv);
  $('gbtn').hidden=document.readyState==='complete'&&!window.FIREBASE_CONFIG;$('en-err').textContent=''}
 window.addEventListener('load',()=>{if(!window.FIREBASE_CONFIG)$('gbtn').hidden=true});
 $('en-av').addEventListener('click',e=>{const b=e.target.closest('[data-av]');if(!b)return;entAv=b.dataset.av;showEntrada()});
 $('en-form').addEventListener('submit',e=>{e.preventDefault();const n=$('en-nome').value.trim();if(!n){$('en-err').textContent='Digite seu nome para continuar.';$('en-nome').focus();return}
- S.perfil={nome:n.slice(0,30),av:entAv,desde:fmt(today()),fav:null,modo:'visitante',metasAmigos:false};S.seed=S.seed||novaSemente();S.metas=[];S.rev=[];S.habs=novoHabs();save();$('ov-entrada').hidden=true;render();renderBar();showMetas()});
+ S.perfil={nome:n.slice(0,30),av:entAv||avPad(),desde:fmt(today()),fav:null,modo:'visitante',metasAmigos:false};S.seed=S.seed||novaSemente();S.metas=[];S.rev=[];S.habs=novoHabs();save();$('ov-entrada').hidden=true;render();renderBar();showMetas()});
 $('en-nome').addEventListener('input',()=>$('en-err').textContent='');
 $('en-bk').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{await importar(f);if(S.perfil){$('ov-entrada').hidden=true;setStat('Backup restaurado.')}}catch(er){$('en-err').textContent='Esse arquivo não parece um backup do planner.'}e.target.value=''});
 $('gbtn').onclick=()=>{if(LOGIN)LOGIN();else $('en-err').textContent='O login com Google ainda está carregando. Tente de novo em instantes.'};
@@ -1258,7 +1370,7 @@ let gAv='g';
 function afterProfile(){if(S.perfil&&S.metas&&!S.metas.length)return showMetas();if(!USER||S.perfil&&S.perfil.modo==='google')return checkReveal();
  if(S.perfil&&S.perfil.modo==='visitante'){S.perfil.modo='google';save();renderBar();return checkReveal()}
  const o=$('ov-google');o.hidden=false;$('gp-nome').value=(USER.name||'').slice(0,30);
- const opts=[{id:'g',n:'Foto do Google'},...AVS];$('gp-av').innerHTML=opts.map(a=>`<button class="avopt${a.id===gAv?' on':''}" data-av="${a.id}"><span class="avc">${avHTML(a.id)}</span><small>${a.n}</small></button>`).join('')}
+ $('gp-av').innerHTML=`<button class="avopt${gAv==='g'?' on':''}" data-av="g"><span class="avc">${avHTML('g')}</span><small>Foto do Google</small></button>`+avLista(gAv)}
 $('gp-av').addEventListener('click',e=>{const b=e.target.closest('[data-av]');if(!b)return;gAv=b.dataset.av;afterProfile()});
 $('gp-form').addEventListener('submit',e=>{e.preventDefault();const n=$('gp-nome').value.trim()||USER&&USER.name||'Explorador';
  S.perfil={nome:n.slice(0,30),av:gAv,desde:fmt(today()),fav:null,modo:'google',metasAmigos:false};S.seed=S.seed||novaSemente();if(!S.metas||!S.metas.length){S.metas=[];S.habs=novoHabs()}if(!S.rev)S.rev=[];save();$('ov-google').hidden=true;render();renderBar();if(!S.metas.length)showMetas();else checkReveal()});
@@ -1307,10 +1419,54 @@ document.querySelectorAll('[data-fechar]').forEach(b=>b.onclick=()=>{b.closest('
 function renderPerfil(){const p=S.perfil;if(!p){$('pf-card').innerHTML='<div class="empty">Entre para criar seu perfil.</div>';return}
  const tot=CR.length,seen=CR.filter(c=>ENG.un.has(c.num)).length,fav=p.fav&&CRN[p.fav]&&ENG.un.has(p.fav)?CRN[p.fav]:null,at=ativas();
  $('pf-av').innerHTML=avHTML();$('pf-nome').textContent=p.nome;$('pf-desde').textContent=`Explorador desde ${dLong(parse(p.desde||fmt(today())))}`;
- $('pf-metas').innerHTML=`<span class="pdots">${at.slice(0,6).map(m=>`<i style="background:${m.cor}"></i>`).join('')}</span><span><b>${at.length} ${at.length===1?'meta ativa':'metas ativas'}</b><small>${p.metasAmigos?'Visíveis para amigos · ':'Só você vê · '}${at.map(m=>esc(m.nome)).join(' · ')||'nenhuma'}</small></span>`;
+ $('pf-metas').innerHTML=`<span class="pdots">${at.slice(0,6).map(m=>`<i style="background:${m.cor}"></i>`).join('')}</span><span><b>${at.length} ${at.length===1?'meta ativa':'metas ativas'}</b><small>${p.metasAmigos?`${at.filter(metaPub).length} visíveis para amigos`:'Só você vê'}</small></span>`;
  $('pf-glos').innerHTML=`<span class="ic">${icon('eye')}</span><span style="flex:1"><b>${seen}/${tot}</b><small>Bestiário</small><span class="pbar"><span style="width:${tot?seen/tot*100:0}%"></span></span></span>`;
  $('pf-fav').innerHTML=fav?`<span class="balf">${balHTML(fav.num)}</span><div class="favart">${artHTML(fav)}</div><span class="favsh"></span><small>Criatura favorita · toque para trocar</small>`:`<div class="favart empty0">${icon('scroll')}</div><b>Criatura favorita</b><small>${seen?'Toque para escolher':'Encontre criaturas para escolher uma'}</small>`;
- renderCfg()}
+ renderPfExtra();renderCfg()}
+/* ---------- perfil: metas, panorama, coleção e visão dos amigos ---------- */
+const metaPub=m=>!!(S.perfil&&S.perfil.metasAmigos)&&!((S.perfil.ocultas||[]).includes(m.id));
+let PFMES=null;
+function diaInfo(d){/* d = índice do dia no plano → {f: feitas, t: possíveis} */const w=Math.floor(d/7)+1,i=d%7,ds=fmt(dayDate(w,i));let f=0,t=0;
+ for(const m of ativas()){if(m.ini&&m.ini>ds)continue;if(m.tipo!=='frac'&&(m.sem||7)<7){const c=cells(w,m)[i];if(c){t++;f+=c===1?1:.5}continue}t++;const c=cells(w,m)[i];f+=c===1?1:c===2?.5:0}return{f,t}}
+function renderPfExtra(){const p=S.perfil;if(!p)return;const at=ativas(),w=curWeek();
+ $('pf-pub').checked=!!p.metasAmigos;
+ $('pf-mlist').innerHTML=at.length?at.map(m=>{const da=diasAtivos(w,m),act=da?da.filter(Boolean).length:7,t=Math.min(m.sem||7,act),n=cells(w,m).filter((x,i)=>x>0&&(!da||da[i])).length,pc=t?Math.min(1,n/t):0,pub=metaPub(m);
+  return `<div class="pmi" style="--c:${m.cor}"><i class="pmd"></i><div class="pmt"><b>${esc(m.nome)}</b><small>${liberada(m)?`Esta semana: ${Math.min(n,t)}/${t}`:faltam(m)>0?`Começa em ${dm(parse(m.ini))}`:'Esperando o corte do laço'}</small><span class="pbar"><span style="width:${pc*100}%"></span></span></div>
+   <button class="pvis${pub?' on':''}" data-vis="${m.id}" aria-pressed="${pub}" ${p.metasAmigos?'':'disabled'} title="${pub?'Amigos veem o nome desta meta':'Escondida dos amigos'}">${icon('eye')}<span>${pub?'Visível':'Oculta'}</span></button></div>`}).join(''):'<p class="hint2">Nenhuma meta ativa.</p>';
+ /* panorama do mês (privado) */
+ if(!S.start){$('pf-pano').innerHTML='<p class="hint2">O panorama aparece quando o plano começar.</p>';$('pf-cria').innerHTML='';$('pf-habs').innerHTML='';renderPfPub();return}
+ const ini=parse(S.start),fim=new Date(ini);fim.setDate(fim.getDate()+DIAS-1);const meses=[];for(let d=new Date(ini.getFullYear(),ini.getMonth(),1);d<=fim;d.setMonth(d.getMonth()+1))meses.push(new Date(d));
+ const hj=today();if(PFMES===null){const k=meses.findIndex(x=>x.getFullYear()===hj.getFullYear()&&x.getMonth()===hj.getMonth());PFMES=k<0?(hj<ini?0:meses.length-1):k}
+ PFMES=Math.max(0,Math.min(meses.length-1,PFMES));const M=meses[PFMES],y=M.getFullYear(),mo=M.getMonth(),nd=new Date(y,mo+1,0).getDate();
+ let cal='',perf=0,soma=0,cont=0;const pm={};for(const m of ativas())pm[m.id]={f:0,t:0};
+ for(let k=0;k<M.getDay();k++)cal+='<span class="pd vz"></span>';
+ for(let dd=1;dd<=nd;dd++){const dt=new Date(y,mo,dd),d=Math.round((dt-ini)/864e5);let cls='out',tt=`${dd}/${mo+1}: fora do plano`,lv='';
+  if(d>=0&&d<DIAS){if(dt>hj){cls='fut';tt=`${dd}/${mo+1}: ainda não chegou`}else{const r=diaInfo(d),pc=r.t?r.f/r.t:0;cls='on';lv=` style="--p:${pc.toFixed(2)}"`;tt=`${dd}/${mo+1}: ${Math.round(pc*100)}% das metas`;if(r.t&&r.f>=r.t)perf++;if(r.t){soma+=pc;cont++}
+    const w=Math.floor(d/7)+1,i=d%7,ds=fmt(dt);for(const m of ativas()){if(m.ini&&m.ini>ds)continue;const c=cells(w,m)[i];if((m.sem||7)<7&&m.tipo!=='frac'){if(c)pm[m.id].f+=c===1?1:.5;continue}pm[m.id].t++;pm[m.id].f+=c===1?1:c===2?.5:0}}}
+  cal+=`<span class="pd ${cls}${fmt(dt)===fmt(hj)?' hj':''}"${lv} title="${tt}">${dd}</span>`}
+ const NM=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+ $('pf-pano').innerHTML=`<div class="pmn"><button class="btn" data-mes="-1" ${PFMES?'':'disabled'} aria-label="Mês anterior">‹</button><b class="pf">${NM[mo]} de ${y}</b><button class="btn" data-mes="1" ${PFMES<meses.length-1?'':'disabled'} aria-label="Próximo mês">›</button></div>
+  <div class="pres"><span><b>${cont?Math.round(soma/cont*100):0}%</b><small>média do mês</small></span><span><b>${perf}</b><small>${perf===1?'dia perfeito':'dias perfeitos'}</small></span><span><b>${cont}</b><small>${cont===1?'dia contado':'dias contados'}</small></span></div>
+  <div class="pcal">${DN.map(x=>`<span class="pdn">${x[0]}</span>`).join('')}${cal}</div>
+  <div class="pleg"><span>0%</span><i></i><span>100%</span></div>
+  <div class="pms">${ativas().map(m=>{const r=pm[m.id];const sem=(m.sem||7)<7&&m.tipo!=='frac';return `<div class="pmr" style="--c:${m.cor}"><span>${esc(m.nome)}</span><span class="pbar"><span style="width:${sem?0:r.t?r.f/r.t*100:0}%"></span></span><small>${sem?`${r.f} ${r.f===1?'vez':'vezes'}`:r.t?Math.round(r.f/r.t*100)+'%':'—'}</small></div>`}).join('')}</div>`;
+ /* coleção */
+ const un=CR.filter(c=>ENG.un.has(c.num)).sort((a,b)=>ENG.un.get(b.num)-ENG.un.get(a.num)),MX=24;
+ $('pf-cria').innerHTML=un.length?`<p class="psub">${un.length} de ${CR.length} criaturas encontradas</p><div class="pcg">${un.slice(0,MX).map(c=>`<button class="pcc" data-bal="${c.num}" aria-label="${esc(c.name)}">${artHTML(c)}</button>`).join('')}${un.length>MX?`<button class="pcc pmais" data-go="dex">+${un.length-MX}</button>`:''}</div>`:'<p class="hint2">Nenhuma criatura encontrada ainda. Cumpra suas metas para conquistar a primeira!</p>';
+ const H=habs(),Mm=memLimpo();
+ $('pf-habs').innerHTML=`<p class="psub">${H.tem.length} de ${SC.HABS.length} habitats</p><div class="phg">${SC.HABS.filter(h=>H.tem.includes(h.id)).map(h=>`<button class="phc" data-go="hab" style="--c:${h.cor}"><span class="phi" data-hprev="${h.id}"></span><b>${esc(h.n)}</b><small>${(Mm[h.id]||[]).length}/${HCAP} criaturas</small></button>`).join('')}</div>`;
+ document.querySelectorAll('#pf-habs [data-hprev]').forEach(el=>el.replaceChildren(habMini(el.dataset.hprev)));
+ renderPfPub()}
+const HMINI={};function habMini(id){const k=id+'|'+SC.k;if(!HMINI[k]){const c=document.createElement('canvas'),src=SC.habitat(SC.k,id);c.width=240;c.height=135;const x=c.getContext('2d');x.imageSmoothingEnabled=false;x.drawImage(src,0,0,240,135);HMINI[k]=c}
+ const o=document.createElement('canvas');o.width=240;o.height=135;o.getContext('2d').drawImage(HMINI[k],0,0);return o}
+function renderPfPub(){const p=S.perfil,fav=p.fav&&CRN[p.fav]&&ENG.un.has(p.fav)?CRN[p.fav]:null,mp=ativas().filter(metaPub);
+ $('pf-pubv').innerHTML=`<div class="ppv"><span class="ppa">${avHTML()}</span><div><b>${esc(p.nome)}</b><small>${CR.filter(c=>ENG.un.has(c.num)).length} criaturas · ${habs().tem.length} ${habs().tem.length===1?'habitat':'habitats'}${fav?` · favorita: ${esc(fav.name)}`:''}</small></div></div>
+  <p class="psub">Metas que aparecem: ${mp.length?mp.map(m=>`<span class="ptg" style="--c:${m.cor}">${esc(m.nome)}</span>`).join(' '):'<i>nenhuma</i>'}</p>
+  <p class="hint2">Os amigos só veem o nome das metas escolhidas. O progresso, o panorama e as marcações ficam só com você.</p>`}
+$('pf-pub').addEventListener('change',e=>{S.perfil.metasAmigos=e.target.checked;save();renderPerfil()});
+$('pf-mlist').addEventListener('click',e=>{const b=e.target.closest('[data-vis]');if(!b||b.disabled)return;const p=S.perfil,o=new Set(p.ocultas||[]);o.has(b.dataset.vis)?o.delete(b.dataset.vis):o.add(b.dataset.vis);p.ocultas=[...o];save();renderPfExtra()});
+$('pf-pano').addEventListener('click',e=>{const b=e.target.closest('[data-mes]');if(!b)return;PFMES+=+b.dataset.mes;renderPfExtra()});
+document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g&&!g.closest('#bal'))goTab(g.dataset.go)});
 $('pf-fav').onclick=()=>{const un=CR.filter(c=>ENG.un.has(c.num));if(!un.length)return;openPick('Escolha sua criatura favorita',un,n=>{S.perfil.fav=n;save();renderPerfil()})};
 $('pf-pers').onclick=()=>goTab('perfil','cfg');
 $('pf-glos').onclick=()=>goTab('dex');
@@ -1323,8 +1479,7 @@ function renderCfg(){const p=S.perfil;if(!p)return;const gg=p.modo==='google';
  $('cf-del').textContent=gg?'Apagar minha conta e meus dados':'Apagar meus dados deste aparelho';
  $('cf-nome').value=p.nome;$('cf-pub').checked=!!p.metasAmigos;
  const un=CR.filter(c=>ENG.un.has(c.num));
- const opts=[...(USER&&USER.photo?[{id:'g',n:'Foto do Google'}]:[]),...AVS];
- $('cf-av').innerHTML=opts.map(a=>`<button class="avopt${p.av===a.id?' on':''}" data-av="${a.id}"><span class="avc">${avHTML(a.id)}</span><small>${a.n}</small></button>`).join('')+
+ $('cf-av').innerHTML=(USER&&USER.photo?`<button class="avopt${p.av==='g'?' on':''}" data-av="g"><span class="avc">${avHTML('g')}</span><small>Foto do Google</small></button>`:'')+avLista(p.av)+
   `<button class="avopt${p.av.startsWith('c:')?' on':''}" data-av="pick" ${un.length?'':'disabled'}><span class="avc">${p.av.startsWith('c:')?avHTML():icon('scroll')}</span><small>${un.length?'Uma criatura':'Criaturas (encontre uma)'}</small></button>`;
  $('cf-metas').innerHTML=metas().map((m,k)=>`<div class="mt1" style="--c:${m.cor}">
   <label class="sw"><input type="checkbox" data-k="${k}" data-f="on" ${m.on?'checked':''}><span></span></label>
@@ -1427,7 +1582,8 @@ setStat(load()?'Salvo neste aparelho':'Este navegador não deixou ler os dados s
 sel=curWeek();
 buildRoster(defaultRoster());paintWorld();render();setTab(hashTab());renderBar();
 if(!S.perfil&&!S.start&&!Object.keys(S.weeks).length)showEntrada();
-else if(!S.perfil){S.perfil={nome:'Explorador',av:'a1',desde:S.start||fmt(today()),fav:null,modo:'visitante'};save();renderBar()}
+else if(!S.perfil){S.perfil={nome:'Explorador',av:avPad(),desde:S.start||fmt(today()),fav:null,modo:'visitante'};save();renderBar()}
+carregarAvatares();
 fetch('elenco.csv',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.text()}).then(t=>{const rows=csvRows(t);if(rows.length>1){buildRoster(rows);render()}})
  .catch(()=>{AVISOS.push('Não consegui ler o elenco.csv (abra o planner pelo link do GitHub Pages). Usando as criaturas padrão.');renderDex()})
  .finally(()=>{migrarHabs();renderBar();if(tab==='hab')renderHabs(true);setTimeout(checkReveal,400)});
