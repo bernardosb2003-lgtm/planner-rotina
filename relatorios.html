@@ -13,6 +13,9 @@ main{max-width:760px;margin:0 auto;padding:20px 16px 60px}h1{font-size:26px;marg
 .top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:16px}
 .btn{min-height:40px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--pn);color:var(--ink);font:600 14px Inter,sans-serif;cursor:pointer}
 .btn.pri{background:#3c5bb8;border-color:#3c5bb8;color:#fff}.btn.ok{color:var(--ok)}.btn.bad{color:var(--bad)}
+.exp{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;background:var(--pn);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:0 0 14px}
+.exp small{display:block;color:var(--mut);font-size:13px}.exb{display:flex;gap:8px;flex-wrap:wrap}.exb a.btn{display:inline-flex;align-items:center;text-decoration:none}
+.tg.pl{background:#5a6acf}.r.alvo{box-shadow:0 0 0 3px #f2b233}
 .fil{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}.tg{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;color:#fff;margin-right:6px;vertical-align:2px}.tg.bug{background:#d8433a}.tg.melhoria{background:#2f9a45}.fil .btn[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .r{background:var(--pn);border:1px solid var(--line);border-radius:14px;padding:14px;margin:0 0 12px}
 .r.res{opacity:.6}.r h2{font-size:17px;margin:0}.r small{color:var(--mut);display:block}
@@ -24,6 +27,8 @@ main{max-width:760px;margin:0 auto;padding:20px 16px 60px}h1{font-size:26px;marg
 <body>
 <main>
   <div class="top"><div><h1>Bugs e melhorias</h1><small id="quem" style="color:var(--mut)"></small></div><div id="conta"></div></div>
+  <div class="exp" id="exp" hidden><div><b id="ex-n"></b><small id="ex-st">Copia os relatórios novos para a aba “Novas” da planilha.</small></div>
+    <div class="exb"><a class="btn" href="https://docs.google.com/spreadsheets/d/1brNvoQ_kI3nByce0Em4vJyPNqgriibdh7P7e-rchnAk/edit" target="_blank" rel="noopener">Abrir planilha</a><button class="btn pri" id="ex-go">Exportar para a planilha</button></div></div>
   <div class="fil" id="fil" hidden><button class="btn" data-f="abertos" aria-pressed="true">Abertos</button><button class="btn" data-f="bug" aria-pressed="false">Bugs</button><button class="btn" data-f="melhoria" aria-pressed="false">Melhorias</button><button class="btn" data-f="todos" aria-pressed="false">Todos</button></div>
   <div id="lista"><div class="msg">Carregando…</div></div>
 </main>
@@ -42,17 +47,62 @@ else {
   const app = initializeApp(cfg), auth = A.getAuth(app), db = F.getFirestore(app);
   let filtro = "abertos", docs = [], unsub = null;
   const prov = new A.GoogleAuthProvider(); prov.setCustomParameters({ prompt: "select_account" });
+  // exportação: planilha "Relatório de Bugs e Melhorias", aba "Novas" (Data, ID, Nome, Categoria, Texto escrito, Imagem)
+  const PLANILHA = "1brNvoQ_kI3nByce0Em4vJyPNqgriibdh7P7e-rchnAk", ABA = "Novas";
+  const provPl = new A.GoogleAuthProvider(); provPl.addScope("https://www.googleapis.com/auth/spreadsheets");
+  let tokenPl = null, tokenAte = 0, exportando = false;
+  const novos = () => docs.filter(d => !d.exportado).sort((a, b) => ((a.em && a.em.toMillis ? a.em.toMillis() : 0) - (b.em && b.em.toMillis ? b.em.toMillis() : 0)));
+  const celula = s => { s = String(s ?? ""); return /^[=+\-@]/.test(s) ? "'" + s : s; }; // impede que um texto vire fórmula
+  const dataBR = d => { const t = d.em && d.em.toDate ? d.em.toDate() : new Date(), z = n => String(n).padStart(2, "0");
+    return `${z(t.getDate())}/${z(t.getMonth() + 1)}/${t.getFullYear()} ${z(t.getHours())}:${z(t.getMinutes())}`; };
+  const linkDe = id => location.origin + location.pathname + "#r=" + encodeURIComponent(id);
+  function renderExp() { const n = novos().length; $("ex-n").textContent = n ? `${n} ${n === 1 ? "relatório novo" : "relatórios novos"} para exportar` : "Tudo já está na planilha";
+    $("ex-go").disabled = !n || exportando; }
+  async function pegarToken() {
+    if (tokenPl && Date.now() < tokenAte) return tokenPl;
+    provPl.setCustomParameters({ login_hint: auth.currentUser.email || "" });
+    const res = await A.reauthenticateWithPopup(auth.currentUser, provPl);
+    const cred = A.GoogleAuthProvider.credentialFromResult(res);
+    if (!cred || !cred.accessToken) throw new Error("O Google não liberou o acesso à planilha.");
+    tokenPl = cred.accessToken; tokenAte = Date.now() + 50 * 60 * 1000; return tokenPl;
+  }
+  async function exportar() {
+    const L = novos(); if (!L.length || exportando) return;
+    exportando = true; renderExp(); $("ex-st").textContent = "Confirme sua conta Google na janela que abriu…";
+    try {
+      const tk = await pegarToken();
+      $("ex-st").textContent = `Enviando ${L.length} para a planilha…`;
+      const values = L.map(d => [dataBR(d), d.id, celula(d.nome), d.tipo === "melhoria" ? "Melhoria" : "Bug", celula(d.texto),
+        d.foto ? `=HYPERLINK("${linkDe(d.id)}","Ver foto")` : "Sem foto"]);
+      const url = `https://sheets.googleapis.com/v4/spreadsheets/${PLANILHA}/values/${encodeURIComponent(ABA + "!A:F")}:append?valueInputOption=USER_ENTERED&insertDataOption=INSERT_ROWS`;
+      const resp = await fetch(url, { method: "POST", headers: { Authorization: "Bearer " + tk, "Content-Type": "application/json" }, body: JSON.stringify({ values }) });
+      if (!resp.ok) { const j = await resp.json().catch(() => ({})); if (resp.status === 401) { tokenPl = null; }
+        throw new Error((j.error && j.error.message) || "erro " + resp.status); }
+      const b = F.writeBatch(db); for (const d of L) b.update(F.doc(db, "relatorios", d.id), { exportado: true }); await b.commit();
+      $("ex-st").textContent = `${L.length} ${L.length === 1 ? "relatório enviado" : "relatórios enviados"} para a aba “${ABA}”.`;
+    } catch (er) {
+      const c = er && er.code;
+      $("ex-st").textContent = c === "auth/popup-closed-by-user" || c === "auth/cancelled-popup-request" ? "Você fechou a janela do Google. Nada foi enviado."
+        : c === "auth/popup-blocked" ? "O navegador bloqueou a janela do Google. Permita pop-ups e tente de novo."
+        : c === "auth/user-mismatch" ? "Escolha a mesma conta que está conectada nesta página."
+        : "Não foi possível exportar: " + (er.message || c || "erro");
+    }
+    exportando = false; renderExp();
+  }
+  $("ex-go").onclick = exportar;
   function render() {
     const tipoDe = d => d.tipo === "melhoria" ? "melhoria" : "bug";
     const L = docs.filter(d => filtro === "todos" || (filtro === "abertos" ? !d.resolvido : !d.resolvido && tipoDe(d) === filtro));
     $("lista").innerHTML = L.length ? L.map(d => {
       const em = d.em && d.em.toDate ? d.em.toDate().toLocaleString("pt-BR") : "agora";
-      return `<article class="r${d.resolvido ? " res" : ""}"><h2><span class="tg ${tipoDe(d)}">${tipoDe(d) === "melhoria" ? "Melhoria" : "Bug"}</span>${esc(d.nome)}</h2><small>${esc(em)} · ${esc(d.modo || "visitante")}${d.resolvido ? " · resolvido" : ""}</small>
+      return `<article class="r${d.resolvido ? " res" : ""}" id="r-${esc(d.id)}"><h2><span class="tg ${tipoDe(d)}">${tipoDe(d) === "melhoria" ? "Melhoria" : "Bug"}</span>${d.exportado ? '<span class="tg pl">Na planilha</span>' : ""}${esc(d.nome)}</h2><small>${esc(em)} · ${esc(d.modo || "visitante")}${d.resolvido ? " · resolvido" : ""}</small>
         <p>${esc(d.texto)}</p>${d.foto && /^data:image\/(jpeg|png|webp);base64,/.test(d.foto) ? `<img alt="Foto enviada" src="${d.foto}">` : ""}
         <div class="info">${esc(d.info)}${d.uid ? " · conta " + esc(d.uid) : ""}</div>
         <div class="acts"><button class="btn ok" data-res="${esc(d.id)}">${d.resolvido ? "Reabrir" : "Marcar como resolvido"}</button><button class="btn bad" data-del="${esc(d.id)}">Apagar</button></div></article>`;
     }).join("") : `<div class="msg">${filtro === "todos" ? "Nenhum relatório ainda." : filtro === "melhoria" ? "Nenhuma melhoria em aberto." : filtro === "bug" ? "Nenhum bug em aberto. 🎉" : "Nenhum relatório aberto. 🎉"}</div>`;
   }
+  let foco = (location.hash.match(/^#r=(.+)$/) || [])[1]; foco = foco ? decodeURIComponent(foco) : null;
+  function irPara() { if (!foco) return; const el = document.getElementById("r-" + foco); if (!el) return; el.classList.add("alvo"); el.scrollIntoView({ block: "center" }); foco = null; }
   $("fil").onclick = e => { const b = e.target.closest("[data-f]"); if (!b) return; filtro = b.dataset.f; document.querySelectorAll("#fil .btn").forEach(x => x.setAttribute("aria-pressed", x === b)); render(); };
   $("lista").onclick = async e => {
     const r = e.target.closest("[data-res]"), d = e.target.closest("[data-del]"), im = e.target.closest("img");
@@ -64,7 +114,7 @@ else {
   };
   A.onAuthStateChanged(auth, u => {
     if (unsub) { unsub(); unsub = null; }
-    $("conta").innerHTML = ""; $("fil").hidden = true;
+    $("conta").innerHTML = ""; $("fil").hidden = true; $("exp").hidden = true; tokenPl = null;
     if (!u) {
       $("quem").textContent = "Entre com a conta do criador do planner.";
       const b = document.createElement("button"); b.className = "btn pri"; b.textContent = "Entrar com Google";
@@ -75,7 +125,9 @@ else {
     const s = document.createElement("button"); s.className = "btn"; s.textContent = "Sair"; s.onclick = () => A.signOut(auth); $("conta").append(s);
     $("lista").innerHTML = '<div class="msg">Carregando…</div>';
     const q = F.query(F.collection(db, "relatorios"), F.orderBy("em", "desc"), F.limit(200));
-    unsub = F.onSnapshot(q, snap => { docs = snap.docs.map(x => ({ id: x.id, ...x.data() })); $("fil").hidden = false; render(); },
+    unsub = F.onSnapshot(q, snap => { docs = snap.docs.map(x => ({ id: x.id, ...x.data() })); $("fil").hidden = false; $("exp").hidden = false;
+      if (foco && docs.some(d => d.id === foco)) { filtro = "todos"; document.querySelectorAll("#fil .btn").forEach(x => x.setAttribute("aria-pressed", x.dataset.f === "todos")); }
+      render(); renderExp(); irPara(); },
       er => { $("lista").innerHTML = `<div class="msg">${er.code === "permission-denied" ? "Esta conta não tem acesso aos relatórios." : "Erro ao carregar: " + esc(er.code || er.message)}</div>`; });
   });
 }

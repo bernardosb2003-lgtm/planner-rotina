@@ -1,5 +1,13 @@
 [
   {
+    "id": "2026-12-17c",
+    "titulo": "Aviso legal atualizado",
+    "data": "17 de dez. de 2026",
+    "itens": [
+      "O aviso legal foi atualizado: os bugs e sugestões agora também são copiados para uma planilha particular de acompanhamento"
+    ]
+  },
+  {
     "id": "2026-12-17b",
     "titulo": "Bugs e melhorias",
     "data": "17 de dez. de 2026",
