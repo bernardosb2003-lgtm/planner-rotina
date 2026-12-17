@@ -14,6 +14,13 @@ if (cfg && P && box) {
   const app = initializeApp(cfg);
   const auth = A.getAuth(app);
   const db = F.getFirestore(app);
+  // relatório de bug: vai para a coleção "relatorios" (só o criador do planner consegue ler)
+  window.PLANNER_enviarBug = async r => {
+    const doc = { nome: String(r.nome || "").slice(0, 40), texto: String(r.texto || "").slice(0, 1000), foto: r.foto || null,
+      modo: String(r.modo || "").slice(0, 20), info: String(r.info || "").slice(0, 300),
+      uid: auth.currentUser ? auth.currentUser.uid : null, em: F.serverTimestamp(), resolvido: false };
+    await F.addDoc(F.collection(db, "relatorios"), doc);
+  };
   const prov = new A.GoogleAuthProvider();
   prov.setCustomParameters({ prompt: "select_account" });
 
@@ -63,7 +70,13 @@ if (cfg && P && box) {
     a = a || {}; b = b || {};
     const out = { start: b.start || a.start || null, weeks: {}, books: [], upd: Math.max(+a.upd || 0, +b.upd || 0, Date.now()),
       perfil: b.perfil || a.perfil || null, metas: b.metas || a.metas || null,
-      visto: [a.visto, b.visto].filter(Boolean).sort().pop() || null };
+      visto: [a.visto, b.visto].filter(Boolean).sort().pop() || null,
+      seed: b.seed || a.seed || null,
+      rev: (a.rev || b.rev) ? [...new Set([...(a.rev || []), ...(b.rev || [])])] : null,
+      habs: (a.habs || b.habs) ? {
+        tem: [...new Set(["clareira", ...((a.habs && a.habs.tem) || []), ...((b.habs && b.habs.tem) || [])])],
+        resg: Object.assign({}, (a.habs && a.habs.resg) || {}, (b.habs && b.habs.resg) || {}),
+        mem: (b.habs && b.habs.mem) || (a.habs && a.habs.mem) || undefined } : null };
     if (a.start && b.start && a.start !== b.start) out.start = a.start < b.start ? a.start : b.start;
     const wa = a.weeks || {}, wb = b.weeks || {};
     for (const w of new Set([...Object.keys(wa), ...Object.keys(wb)])) {

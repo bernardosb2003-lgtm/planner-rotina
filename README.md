@@ -108,6 +108,30 @@ Sobre a visibilidade:
 - **Revelação:** quando você cumpre uma meta, a criatura aparece como silhueta. Ela é conquistada quando o dia termina, e na primeira vez que você abre o planner no dia seguinte aparece a animação com as conquistas.
 - **Novidades:** o botão de pergaminho no menu lê o arquivo `novidades.json`. Para avisar sobre uma mudança, acrescente um item no começo da lista com um `id` novo (por exemplo a data `2027-01-10`); o selo vermelho mostra quantas novidades ainda não foram lidas.
 
+
+
+## Versão 1.2
+
+- **Habitats colecionáveis:** os habitats ganhos na roleta aparecem empilhados na aba Habitats, cada um com o nome em cima. Cada habitat comporta até 30 criaturas, escolhidas em **+ Adicionar criaturas**. Uma criatura só pode morar em um habitat; para mudar, tire-a de um (no seletor ou tocando nela e em "Tirar de…") e coloque no outro. Quem já usava o planner tem as criaturas que estavam na clareira mantidas lá (até 30).
+- **Data de início das metas:** ao criar uma meta (na escolha inicial ou em Perfil → Personalizar) dá para escolher quando ela começa. Ela aparece na equipe 3 dias antes, presa por um laço com contagem regressiva. No dia, o laço pulsa; toque nele para cortar e liberar a meta.
+- **Primeiro dia do plano:** é definido quando você escolhe as metas e não muda mais. O backup saiu do menu: ele é oferecido ao sair da conta (visitante) e pode ser restaurado na tela de entrada.
+- **Relatórios de bugs:** o botão de inseto no topo envia nome, texto (até 1000 letras), uma foto opcional e dados do aparelho para a coleção `relatorios` do Firestore. Para ler, abra `relatorios.html` no site (por exemplo `https://SEU-USUARIO.github.io/planner-rotina/relatorios.html`) e entre com a conta do criador. As regras do Firestore (no console do Firebase) precisam permitir o envio e a leitura pelo criador.
+
+## Versão 1.1
+
+- **Glossários:** acrescente a coluna `glossario` no `elenco.csv` (número a partir de 1). Sem a coluna, todas as criaturas ficam no Glossário 1. O Glossário 2 abre quando você encontra 80% do Glossário 1, e assim por diante; só depois disso as criaturas dele entram nos sorteios.
+
+```
+numero,nome,linha,etapa,imagem,glossario
+1,Faisquinha,faisca,0,artes/criaturas/faisquinha.gif,1
+40,Brasinha,brasa,0,artes/criaturas/brasinha.gif,2
+```
+
+- **Edição:** só as metas de hoje e de ontem podem ser alteradas. Os outros dias ficam só para consulta.
+- **Habitats:** ao bater 80% de uma semana, aparece o botão **Resgatar habitat** (no resumo da semana e na aba Habitat). A roleta sorteia um dos habitats que você ainda não tem: Bosque de outono, Vale nevado, Praia, Oásis do deserto e Caverna de cristais. Na aba Habitat você escolhe qual usar.
+- **Sorteios por perfil:** cada perfil novo ganha uma semente própria, então contas diferentes recebem criaturas diferentes. Perfis que já existiam mantêm os sorteios de antes.
+- **Metas no começo:** perfis novos começam sem metas e precisam escolher pelo menos uma.
+
 ## Salvar pela conta Google (sincroniza celular e computador)
 
 Por padrão, os dados ficam só no navegador. Para entrar com a sua conta Google e ter o mesmo progresso em qualquer aparelho, crie um projeto gratuito no Firebase. Isso é feito uma vez só e leva uns 10 minutos.

@@ -1,5 +1,34 @@
 [
   {
+    "id": "2026-12-18",
+    "titulo": "Versão 1.2 · Habitats e bugs",
+    "data": "17 de dez. de 2026",
+    "itens": [
+      "Nova barra de abas embaixo: Habitats, Bestiário, Metas, Amigos e Perfil",
+      "Habitats colecionáveis: todos aparecem um embaixo do outro, cada um com até 30 criaturas que você escolhe",
+      "Cada criatura mora em um só habitat; tire de um para colocar em outro",
+      "Metas com data de início: aparecem 3 dias antes presas por um laço; no dia, corte o laço para liberar",
+      "Botão de inseto no topo para reportar bugs, com texto e foto",
+      "Contadores de criaturas e habitats na barra superior",
+      "Corrigido: arrastar uma criatura não encontrada não revela mais a imagem",
+      "O primeiro dia do plano não pode mais ser trocado depois de definido"
+    ]
+  },
+  {
+    "id": "2026-12-17",
+    "titulo": "Versão 1.1",
+    "data": "17 de dez. de 2026",
+    "itens": [
+      "Cada perfil novo tem sorteios próprios: contas diferentes recebem criaturas diferentes",
+      "Ao criar o perfil, você escolhe suas metas (pelo menos uma)",
+      "Só dá para alterar as metas de hoje e de ontem",
+      "Glossários numerados: o próximo abre quando você encontra 80% do anterior",
+      "Bata 80% de uma semana e gire a roleta para ganhar um habitat novo",
+      "Toque numa criatura encontrada para ver nome, número, data e meta",
+      "Escolha se suas metas aparecem para os amigos"
+    ]
+  },
+  {
     "id": "2026-12-16",
     "titulo": "Perfil, metas e revelação diária",
     "data": "16 de dez. de 2026",
