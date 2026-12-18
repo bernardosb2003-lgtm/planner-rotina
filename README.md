@@ -111,6 +111,13 @@ Sobre a visibilidade:
 
 
 
+
+## Patch Beta 1.4
+
+- **Fonte Planner Pixel:** fonte em pixel art feita para o planner, já embutida no `index.html` (não precisa de arquivo extra). Os desenhos das letras ficam em `ferramentas/fonte/glifos.py`; para mudar ou criar uma letra, edite a grade dela e rode `python ferramentas/fonte/montar.py` (regular) e `python ferramentas/fonte/montar.py planner-pixel-negrito --negrito` (negrito). Depois é preciso colocar a fonte nova no `index.html` (peça ajuda se quiser).
+- **Dias futuros:** mostram uma cápsula cinza neutra.
+- **Fundo:** preenche a tela inteira, mesmo com o zoom bem afastado.
+
 ## Ajustes da auditoria (18/12/2026)
 
 - **Fotos de perfil:** no GitHub Pages, o planner pede ao GitHub a lista da pasta `artes/avatares` uma vez (guardada por 6 horas). Fora do GitHub Pages ele procura `artes/avatares/lista.json` (uma lista com os nomes dos arquivos, por exemplo `["01.png","02.png"]`) e, se não houver, testa `01.png`, `02.png`… até o primeiro que faltar.
