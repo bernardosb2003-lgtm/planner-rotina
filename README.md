@@ -111,10 +111,6 @@ Sobre a visibilidade:
 
 
 
-## Visual em pixel art (artes/ui)
-
-A pasta `artes/ui` guarda as artes da interface: `panorama-manha/dia/tarde/por-do-sol/noite.png` (480×150, um para cada hora do dia), `fundo-mundo.png`, as molduras e os padrões dos painéis, as faixas da barra superior, a barra e as abas de baixo, e os ícones (`icones/png` e `icones/svg`). Se um panorama faltar, o planner volta a usar o desenho feito pelo código. Para trocar o tema dos painéis (praia, estrelas ou simples), troque `floresta` nas URLs do bloco "artes novas" no `index.html`.
-
 ## Ajustes da auditoria (18/12/2026)
 
 - **Fotos de perfil:** no GitHub Pages, o planner pede ao GitHub a lista da pasta `artes/avatares` uma vez (guardada por 6 horas). Fora do GitHub Pages ele procura `artes/avatares/lista.json` (uma lista com os nomes dos arquivos, por exemplo `["01.png","02.png"]`) e, se não houver, testa `01.png`, `02.png`… até o primeiro que faltar.
