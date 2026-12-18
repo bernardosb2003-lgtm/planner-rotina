@@ -1,6 +1,6 @@
 # Planner de Rotina
 
-Planner de 12 semanas para academia, água (2,8 L), fruta ou verdura e leitura, com uma coleção de criaturas que saem de cápsulas conforme você cumpre as metas.
+Planner de rotina (por dia, semana e mês) para academia, água (2,8 L), fruta ou verdura e leitura, com uma coleção de criaturas que saem de cápsulas conforme você cumpre as metas.
 
 ## Estrutura do repositório
 
@@ -102,7 +102,7 @@ Sobre a visibilidade:
 - **Sair da conta:** como visitante, o planner oferece baixar um backup `seu-nome.txt` antes de sair. Para voltar, use **Perfil → Personalizar → Seus dados → Restaurar backup**.
 - **Avatares:** os dois avatares ficam em `artes/avatares/avatar1.png` e `avatar2.png`. Pode trocar pelas suas imagens, mantendo os nomes.
 - **Foto de criatura:** depois de encontrar uma criatura, você pode usá-la como foto. O planner procura um ícone em `artes/criaturas_perfil/` com o número da criatura com 3 dígitos (`004.png` ou `004.gif`). Sem o ícone, usa a própria arte da criatura.
-- **Metas:** em **Perfil → Personalizar → Metas** você ativa, desativa, renomeia, muda a cor e cria metas. Unitárias são "feito ou não"; fracionadas têm total, unidade e dois botões (ex.: 60 min com +15 e +30). Cada meta ativa sorteia uma cápsula por dia. Metas fracionadas sorteiam famílias de 3 etapas, como a água.
+- **Metas:** no botão **Editar metas** (no Perfil, em “Suas metas”, e no quadro “Suas metas” da aba Metas) você ativa, desativa, renomeia, muda a cor e cria metas. Unitárias são "feito ou não"; fracionadas têm total, unidade e dois botões (ex.: 60 min com +15 e +30). Cada meta ativa sorteia uma cápsula por dia. Metas fracionadas sorteiam famílias de 3 etapas, como a água.
 - **Revelação:** quando você cumpre uma meta, a criatura aparece como silhueta. Ela é conquistada quando o dia termina, e na primeira vez que você abre o planner no dia seguinte aparece a animação com as conquistas.
 - **Novidades:** o botão de pergaminho no menu lê o arquivo `novidades.json`. Para avisar sobre uma mudança, acrescente um item no começo da lista com um `id` novo (por exemplo a data `2027-01-10`); o selo vermelho mostra quantas novidades ainda não foram lidas.
 
@@ -111,6 +111,16 @@ Sobre a visibilidade:
 
 
 
+
+## Patch Beta 1.5
+
+- **Dia, Semana e Mês:** o plano não tem mais 12 semanas nem fases. No topo da aba Metas você escolhe ver por **Dia** (a equipe e o resumo do dia), **Semana** (a grade de 7 dias) ou **Mês** (calendário colorido pelo quanto você cumpriu; toque em um dia para ver a equipe dele). As setas andam um dia, uma semana ou um mês. Dá para olhar até 1 ano à frente. Metas novas podem começar até 1 ano a partir de hoje.
+- **Habitats:** toda semana com 80% ou mais continua liberando o resgate de um habitat, sem limite de semanas.
+- **Personalizar:** fica escondido e só abre pelo botão azul **Personalizar** do perfil (ou pela engrenagem). Tem nome, foto de perfil, metas visíveis para os amigos e apagar dados.
+- **Foto de perfil:** o botão **Trocar foto** abre uma janela com as opções (pasta `artes/avatares/`, foto do Google e criaturas).
+- **Editar metas:** janela própria, aberta pelo botão **Editar metas**.
+- **Como seus amigos veem:** mostra as criaturas desbloqueadas e os habitats com as criaturas que moram em cada um.
+- **Tela de fundo:** uma imagem única do tamanho da tela, desenhada pelo próprio planner a partir da clareira do topo (casa, lago, trilha e riacho), com a luz da hora do dia: noite, nascer do sol, meio-dia, tarde e pôr do sol.
 
 ## Patch Beta 1.4
 

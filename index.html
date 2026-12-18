@@ -12,12 +12,12 @@
 <meta name="apple-mobile-web-app-title" content="Planner">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Planner de Rotina</title>
-<meta name="description" content="Planner de hábitos de 12 semanas: água, treino, alimentação e leitura. Cumpra as metas e colecione criaturas em pixel art.">
+<meta name="description" content="Planner de hábitos por dia, semana e mês: água, treino, alimentação e leitura. Cumpra as metas e colecione criaturas em pixel art.">
 <link rel="canonical" href="https://bernardosb2003-lgtm.github.io/planner-rotina/">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="pt_BR">
 <meta property="og:title" content="Planner de rotina">
-<meta property="og:description" content="Planner de hábitos de 12 semanas. Cumpra as metas e colecione criaturas em pixel art.">
+<meta property="og:description" content="Planner de hábitos por dia, semana e mês. Cumpra as metas e colecione criaturas em pixel art.">
 <meta property="og:url" content="https://bernardosb2003-lgtm.github.io/planner-rotina/">
 <meta property="og:image" content="https://bernardosb2003-lgtm.github.io/planner-rotina/og-image.png">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
@@ -401,6 +401,7 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
   <button class="tbx" id="tbacct" hidden>Sair da conta</button>
   <span id="acct" hidden></span>
 </div></div>
+<canvas id="fundo" aria-hidden="true"></canvas>
 <div id="app" tabindex="0" aria-label="Conteúdo do planner">
 <div id="pano" aria-hidden="true"></div>
 <div id="mundo">
@@ -431,8 +432,8 @@ h1{font-size:clamp(32px,6vw,46px);font-weight:800}
     
   </div>
   <div id="planhead">
-  <div class="phases" id="phases"></div>
-  <div class="nav"><button class="btn" id="prev" aria-label="Semana anterior">‹</button><h2 id="wt">Semana 1</h2><button class="btn" id="next" aria-label="Próxima semana">›</button></div>
+  <div class="vsel" id="vsel" role="group" aria-label="Ver o planner por"><button class="btn" data-v="dia" aria-pressed="false">Dia</button><button class="btn" data-v="semana" aria-pressed="true">Semana</button><button class="btn" data-v="mes" aria-pressed="false">Mês</button></div>
+  <div class="nav"><button class="btn" id="prev" aria-label="Semana anterior">‹</button><h2 id="wt" aria-live="polite">Semana</h2><button class="btn" id="next" aria-label="Próxima semana">›</button></div>
   </div>
 </div></header>
 <main id="conteudo">
@@ -492,6 +493,10 @@ h1{font-size:clamp(32px,6vw,46px);font-weight:800}
 .empty{padding:14px;border-radius:12px;background:var(--now);margin-bottom:12px;font-size:15px}
 @media(max-width:640px){.gh,.row{grid-template-columns:minmax(0,1fr);gap:8px}.gh .sp{display:none}.ds,.cs{gap:4px}.c{border-radius:8px}}
 </style>
+<section class="band" id="mesb" style="padding-top:8px" hidden><div class="wrap">
+  <h2>Calendário do mês</h2>
+  <div id="mesv"></div>
+</div></section>
 <section class="band" id="gradeb" style="padding-top:8px"><div class="wrap">
   <h2>Grade da semana</h2>
   <div id="hint"></div>
@@ -514,7 +519,7 @@ h1{font-size:clamp(32px,6vw,46px);font-weight:800}
   <div class="sum px">
     <div><p class="mut" style="margin:0;color:var(--mut)" id="sl">Cumprido na semana</p><div class="big" id="pct">0%</div>
       <div class="bar" aria-hidden="true"><span id="pb" style="width:0"></span><i></i></div>
-      <p style="margin:0;font-size:15px;color:var(--mut)">Linha vermelha = 80%, a meta para subir de fase.</p>
+      <p style="margin:0;font-size:15px;color:var(--mut)">Linha vermelha = 80%, o ritmo ideal.</p>
       <p id="msg" style="margin:12px 0 0"></p><div id="sumres" style="margin-top:10px"></div><div id="alerts"></div></div>
     <div class="cats" id="cats"></div>
   </div>
@@ -534,7 +539,7 @@ h1{font-size:clamp(32px,6vw,46px);font-weight:800}
 @media(max-width:640px){.two,.rules{grid-template-columns:minmax(0,1fr)}}
 </style>
 <section class="band" style="padding-top:0"><div class="wrap two">
-  <div class="box px"><h2 id="gt">Metas da fase 1</h2><ul class="goals" id="goals"></ul></div>
+  <div class="box px"><div class="psh"><h2 id="gt" style="margin:0">Suas metas</h2><button class="btn" data-edmetas>Editar metas</button></div><ul class="goals" id="goals"></ul></div>
   <div class="box px" style="--c:var(--psi)"><h2>Livros</h2>
     <form class="add" id="bf"><input id="bi" placeholder="Título do livro" aria-label="Título do livro" maxlength="120"><button class="btn col">Adicionar</button></form>
     <p style="margin:0 0 6px;font-size:15px;color:var(--mut)" id="bc"></p><div id="books"></div></div>
@@ -545,7 +550,7 @@ h1{font-size:clamp(32px,6vw,46px);font-weight:800}
   <li class="px" style="background:var(--pn)"><b>Ligue o hábito a algo que já existe</b>"Depois do trabalho, vou direto pra academia." "Depois de escovar os dentes, eu leio."</li>
   <li class="px" style="background:var(--pn)"><b>Tenha uma versão mínima</b>Dia ruim? 15 min de treino ou 1 página de livro. Dois toques marcam a metade, e a criatura já sai da cápsula.</li>
   <li class="px" style="background:var(--pn)"><b>Nunca falhe 2 dias seguidos</b>Falhar um dia é normal. O planner avisa quando um hábito fica 2 dias sem marcar.</li>
-  <li class="px" style="background:var(--pn)"><b>Só suba de fase com 80%</b>Se a média da fase ficou abaixo disso, repita a fase antes de aumentar a carga.</li>
+  <li class="px" style="background:var(--pn)"><b>Mire em 80% na semana</b>Com 80% ou mais na semana você resgata um habitat novo. Abaixo disso, mantenha a carga e tente de novo.</li>
 </ul></div></section>
 </div>
 <style>
@@ -606,28 +611,22 @@ h1{font-size:clamp(32px,6vw,46px);font-weight:800}
     <button class="btn ppers" id="pf-pers">Personalizar</button>
   </div>
   <div class="psecs">
-    <section class="psec pmetas"><div class="psh"><h3 class="pf">Suas metas</h3><label class="chk sm"><input type="checkbox" id="pf-pub"> Mostrar metas para amigos</label></div>
-      <p class="hint2" style="margin-top:0">Escolha no olho quais metas os amigos podem ver. Eles só veem o nome, nunca o progresso.</p>
+    <section class="psec pmetas"><div class="psh"><h3 class="pf">Suas metas</h3><button class="btn" data-edmetas>Editar metas</button></div>
       <div class="pml" id="pf-mlist"></div></section>
     <section class="psec ppano"><div class="psh"><h3 class="pf">Panorama</h3><span class="ptag">Privado · só você vê</span></div><div id="pf-pano"></div></section>
     <section class="psec pcol"><div class="psh"><h3 class="pf">Coleção</h3><button class="btn" data-go="dex">Abrir Bestiário</button></div><div id="pf-cria"></div><div id="pf-habs"></div></section>
     <section class="psec ppub"><div class="psh"><h3 class="pf">Como seus amigos veem</h3></div><div id="pf-pubv"></div></section>
   </div>
-  <div id="cfg" class="cfg">
-    <h2 class="pf">Personalizar</h2>
-    <div class="cfs"><h3>Perfil</h3>
-      <label class="fl">Seu nome <input id="cf-nome" maxlength="30"></label>
+  <div id="cfg" class="cfg" hidden>
+    <div class="cfgh"><button class="btn" id="cfg-volta">‹ Voltar ao perfil</button><h2 class="pf" id="cfg-tit" tabindex="-1">Personalizar</h2></div>
+    <div class="cfs"><h3>Nome</h3>
+      <label class="fl">Seu nome <input id="cf-nome" maxlength="30"></label></div>
+    <div class="cfs"><h3>Foto de perfil</h3>
+      <div class="cfav"><span class="cfavi" id="cf-avatual"></span><div><b id="cf-avnome"></b><button class="btn col" style="--c:#1a66c9" id="cf-avtroca">Trocar foto</button></div></div></div>
+    <div class="cfs"><h3>Metas visíveis</h3>
       <label class="chk"><input type="checkbox" id="cf-pub"> Mostrar minhas metas para os amigos</label>
-      <p class="fl">Foto do perfil</p><div class="avs" id="cf-av"></div>
-      <p class="hint2">As criaturas que você encontrar podem virar sua foto. Os ícones ficam na pasta <code>artes/criaturas_perfil/</code>, com o mesmo número da criatura (por exemplo <code>004.png</code>); sem o ícone, usa a arte da criatura.</p></div>
-    <div class="cfs"><h3>Metas</h3><p class="hint2" id="cf-cap"></p>
-      <div id="cf-metas"></div>
-      <form class="nm" id="nm-form"><b>Nova meta</b>
-        <div class="nmr"><input id="nm-nome" placeholder="Ex.: Meditar" maxlength="30" aria-label="Nome da nova meta">
-        <select id="nm-tipo" aria-label="Tipo da meta"><option value="uni">Unitária (feito ou não)</option><option value="frac">Fracionada (com quantidade)</option></select>
-        <label class="sm2">dias/semana <input type="number" id="nm-sem" min="1" max="7" value="7"></label><label class="sm2">começa em <input type="date" id="nm-ini"></label></div>
-        <div class="fr" id="nm-frac" hidden><label>Total <input type="number" id="nm-alvo" min="1" placeholder="120"></label><label>Unidade <input id="nm-un" maxlength="8" placeholder="min"></label><label>Botão 1 <input type="number" id="nm-b1" min="1" placeholder="30"></label><label>Botão 2 <input type="number" id="nm-b2" min="1" placeholder="60"></label></div>
-        <p class="err" id="nm-err"></p><button class="btn col" style="--c:var(--planta)">Adicionar meta</button></form></div>
+      <p class="hint2">Toque no olho para escolher quais metas os amigos podem ver. Eles só veem o nome, nunca o progresso.</p>
+      <div class="pml" id="cf-vis"></div></div>
     <div class="cfs"><h3>Apagar dados</h3><p class="hint2" id="cf-del-txt"></p><button class="btn dang" id="cf-del"></button></div>
   </div>
   <p class="rodape"><a href="legal.html">Aviso legal e privacidade</a></p>
@@ -748,6 +747,43 @@ body.kb #mundo{padding-bottom:24px!important}
 .capmist{image-rendering:pixelated}
 .pd.out{opacity:1!important;background:transparent!important;border:1px dashed var(--line);color:var(--mut)!important}
 </style>
+<style>
+/* ===== Patch Beta 1.5 ===== */
+/* tela de fundo única (muda com a hora do dia) */
+#fundo{position:fixed;left:0;top:0;width:100vw;height:100vh;height:100lvh;object-fit:cover;object-position:center top;image-rendering:pixelated;z-index:0;pointer-events:none;display:block;background:#5fb24e}
+#pano,body:not(.aba-plan) #pano{height:clamp(124px,30vw,176px);background:transparent!important;line-height:0}
+@media(min-width:900px){#pano,body:not(.aba-plan) #pano{height:clamp(150px,13vw,220px)}}
+#pano canvas{display:none!important}
+#mundo{background:transparent!important;background-image:none!important}
+/* Dia · Semana · Mês */
+.vsel{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:4px 0 12px;max-width:420px}
+.vsel .btn{min-height:44px;font-weight:700;padding:0 8px}
+.vsel .btn[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+@media(min-width:900px){#cab .vsel{grid-column:1/-1;margin:14px 0 0}}
+.mcal{max-width:560px}
+.mcal button.pd{border:0;cursor:pointer;font:600 14px Inter,sans-serif;padding:0;min-height:40px}
+.mcal .pd.fut{border:1px dashed var(--line)!important}
+.mcal .pd.sel{outline:3px solid var(--ink);outline-offset:1px}
+/* Personalizar escondido */
+#tab-perfil.cfg-on .pcard,#tab-perfil.cfg-on .psecs{display:none!important}
+.cfg{margin-top:0}.cfg[hidden]{display:none}
+.cfgh{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-bottom:6px}.cfgh h2{margin:0}.cfgh h2:focus{outline:none}
+.cfav{display:flex;align-items:center;gap:14px}.cfav>div{display:grid;gap:8px;justify-items:start}
+.cfavi{width:80px;height:80px;border-radius:50%;overflow:hidden;background:#2a2f4a;display:grid;place-items:center;flex:none}
+.cfavi img{width:100%;height:100%;object-fit:cover;image-rendering:pixelated}.cfavi img.avf{object-fit:contain}.cfavi svg{width:70%;height:70%}
+#ov-av .pkl{max-height:min(56vh,460px);overflow:auto;margin:6px 0 12px}#ov-av .avopt{min-width:0}
+#ov-edmetas .nm{margin-top:14px}
+.btn.dang{color:#b3261e!important}:root[data-theme=dark] .btn.dang{color:#ff8a78!important}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .btn.dang{color:#ff8a78!important}}
+/* como os amigos veem */
+.ppt{margin:14px 0 6px;font-size:15px}
+.pcg.ro .pcc{cursor:default}
+.pphg{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:10px;margin-bottom:10px}
+.pphc{border:2px solid var(--c);border-radius:10px;padding:6px;background:var(--pn)}
+.pphc .phi{display:block;line-height:0;border-radius:6px;overflow:hidden}.pphc canvas{width:100%;height:auto;image-rendering:pixelated;display:block}
+.pphc b{display:block;font-size:14px;margin:4px 0 2px}.pphc small{font-size:12px;color:var(--mut)}
+.ppcr{display:flex;flex-wrap:wrap;gap:4px}.ppcr>span{width:32px;height:32px;display:grid;place-items:center}
+.ppcr>span img,.ppcr>span .img,.ppcr>span svg{width:100%;height:100%;object-fit:contain;image-rendering:pixelated}
+</style>
 <div id="toast" class="toast" role="status" hidden></div><div id="anuncio" class="sr-only" aria-live="polite"></div>
 <div class="ov" id="ov-entrada" hidden><div class="dlg2" role="dialog" aria-modal="true" aria-labelledby="en-t">
   <h2 class="pf" id="en-t">Bem-vindo ao Planner!</h2><p>Escolha como quer começar.</p>
@@ -766,6 +802,18 @@ body.kb #mundo{padding-bottom:24px!important}
   <button class="btn col big2" style="--c:var(--planta)">Começar</button></form></div></div>
 <div class="ov" id="ov-sair" hidden><div class="dlg2" role="dialog" aria-modal="true" aria-labelledby="sa-t"><h2 class="pf" id="sa-t">Sair da conta</h2><p id="sa-txt"></p>
   <div class="nmr"><button class="btn col" style="--c:var(--agua)" id="sa-bk">Baixar backup e sair</button><button class="btn" id="sa-ok">Sair</button><button class="btn" data-fechar>Cancelar</button></div></div></div>
+<div class="ov" id="ov-edmetas" data-semfoco hidden><div class="dlg2 wide" role="dialog" aria-modal="true" aria-labelledby="em-tit"><div class="dlgh"><h2 class="pf" id="em-tit">Editar metas</h2><button class="btn" data-fechar aria-label="Fechar">×</button></div>
+<p class="hint2" id="cf-cap"></p>
+      <div id="cf-metas"></div>
+      <form class="nm" id="nm-form"><b>Nova meta</b>
+        <div class="nmr"><input id="nm-nome" placeholder="Ex.: Meditar" maxlength="30" aria-label="Nome da nova meta">
+        <select id="nm-tipo" aria-label="Tipo da meta"><option value="uni">Unitária (feito ou não)</option><option value="frac">Fracionada (com quantidade)</option></select>
+        <label class="sm2">dias/semana <input type="number" id="nm-sem" min="1" max="7" value="7"></label><label class="sm2">começa em <input type="date" id="nm-ini"></label></div>
+        <div class="fr" id="nm-frac" hidden><label>Total <input type="number" id="nm-alvo" min="1" placeholder="120"></label><label>Unidade <input id="nm-un" maxlength="8" placeholder="min"></label><label>Botão 1 <input type="number" id="nm-b1" min="1" placeholder="30"></label><label>Botão 2 <input type="number" id="nm-b2" min="1" placeholder="60"></label></div>
+        <p class="err" id="nm-err"></p><button class="btn col" style="--c:var(--planta)">Adicionar meta</button></form>
+</div></div>
+<div class="ov" id="ov-av" data-semfoco hidden><div class="dlg2 wide" role="dialog" aria-modal="true" aria-labelledby="av-tit"><div class="dlgh"><h2 class="pf" id="av-tit">Escolha sua foto de perfil</h2><button class="btn" data-fechar aria-label="Fechar">×</button></div><div class="pkl avs" id="cf-av"></div>
+<p class="hint2">As criaturas que você encontrar podem virar sua foto. Os ícones ficam na pasta <code>artes/criaturas_perfil/</code>, com o mesmo número da criatura (por exemplo <code>004.png</code>); sem o ícone, usa a arte da criatura.</p></div></div>
 <div class="ov" id="ov-del" hidden><div class="dlg2" role="dialog" aria-modal="true"><h2 class="pf">Apagar meta</h2><p id="cd-txt"></p><div class="nmr"><button class="btn col" style="--c:var(--luta)" id="cd-ok">Apagar</button><button class="btn" data-fechar>Cancelar</button></div></div></div>
 <div class="ov" id="ov-pick" hidden><div class="dlg2 wide" role="dialog" aria-modal="true" aria-labelledby="pk-tit"><div class="dlgh"><h2 class="pf" id="pk-tit"></h2><button class="btn" data-fechar aria-label="Fechar">×</button></div><div class="pkl" id="pk-list"></div></div></div>
 <div class="ov" id="ov-nov" hidden><div class="dlg2" role="dialog" aria-modal="true"><div class="dlgh"><h2 class="pf">Novidades</h2><button class="btn" data-fechar aria-label="Fechar">×</button></div><div id="nv-list"></div></div></div>
@@ -776,7 +824,7 @@ body.kb #mundo{padding-bottom:24px!important}
   <button class="btn col big2" style="--c:var(--agua)" id="rv-next" hidden>Continuar</button><button class="btn col big2" style="--c:var(--planta)" id="rv-fim" hidden>Ver habitats</button>
 </div></div>
 <div class="ov" id="ov-metas" hidden><div class="dlg2" role="dialog" aria-modal="true" aria-labelledby="om-t">
-  <h2 class="pf" id="om-t">Suas metas</h2><p>Escolha pelo menos uma meta. Cada meta ativa sorteia uma cápsula por dia. Dá para mudar depois em Perfil → Personalizar.</p>
+  <h2 class="pf" id="om-t">Suas metas</h2><p>Escolha pelo menos uma meta. Cada meta ativa sorteia uma cápsula por dia. Dá para mudar depois no botão Editar metas, no Perfil.</p>
   <p class="fl">Sugestões</p><div class="sugs" id="om-sug"></div>
   <form class="nm" id="om-form"><b>Criar uma meta</b>
    <div class="nmr"><input id="om-nome" placeholder="Ex.: Meditar" maxlength="30" aria-label="Nome da meta"><select id="om-tipo" aria-label="Tipo da meta"><option value="uni">Unitária (feito ou não)</option><option value="frac">Fracionada (com quantidade)</option></select><label class="sm2">começa em <input type="date" id="om-ini"></label></div>
@@ -988,6 +1036,31 @@ function panorama(k){const t=terrace(k),p=P(480,150,k),{rc,px,C,d2}=p,J=136;
  p.rays(150,110);p.cabin(64,64);p.fence(6,98,6);p.pond(372,112,40,12);
  [[150,118,3],[430,118,3]].forEach(([x,y,r])=>p.rock(x,y,r));p.bush(300,118,.9);
  p.tree(10,124,1.1);p.tree(468,122,1.15);p.flies(16,90,120);return p.out()}
+/* fundo da página inteira (Patch 1.5): a mesma clareira do topo, desenhada do tamanho da tela e com a luz da hora do dia.
+   B = onde termina a faixa de cenário livre no alto da página (a casa e o lago ficam nela) */
+function fundo(k,W,H,B){const p=P(W,H,k),{rc,px,C,d2,TT}=p;
+ B=Math.max(64,Math.min(B||110,H-40));const hz=Math.max(50,Math.round(B*.6)),ew=Math.round(Math.min(70,W*.14));
+ p.sky([0,Math.round(hz*.28),Math.round(hz*.5),Math.round(hz*.72),hz]);
+ if(TT.sun){const[fx,fy,c1,c2]=TT.sun,x=Math.round(fx*W),y=Math.max(11,Math.round(fy*hz));for(let yy=-10;yy<=10;yy++)for(let xx=-10;xx<=10;xx++){const d=xx*xx+yy*yy;if(d<=25)px(x+xx,y+yy,c1);else if(d<=42)px(x+xx,y+yy,c2);else if(d<=90&&d2(x+xx,y+yy))px(x+xx,y+yy,c2)}}
+ p.moon(Math.round(W*.84),Math.max(10,Math.round(hz*.28)),hz);
+ {const n=Math.max(2,Math.round(W/120));for(let i=0;i<n;i++)p.cloud(Math.round((i+.15)*W/n+(i%2)*14),Math.max(6,Math.round(hz*(.12+(i%2)*.16))))}
+ p.hills(hz-24,hz-14,hz+2);p.grass(hz,H,Math.round(W*H/80),5);for(let x=0;x<W;x++){px(x,hz,C('#3e8a3c'));if(d2(x,hz+1))px(x,hz+1,C('#3e8a3c'))}
+ for(let y=hz+12;y<H;y++){const q=Math.min(1,(y-hz-12)/26);for(let x=0;x<ew;x++)if((x<ew-14||d2(x,y))&&rnd01(x,y)<q)px(x,y,C('#3e7a3a'));for(let x=W-ew;x<W;x++)if((x>W-ew+14||d2(x,y))&&rnd01(x,y)<q)px(x,y,C('#3e7a3a'))}
+ p.flowers(Math.round(W*H/650),hz+6,H,13);
+ const cx=Math.round(Math.max(6,W*.12)),cy=hz-20,dx=cx+29,y0=hz+16;
+ const pcx=Math.round(W*.76),prx=Math.round(Math.max(22,Math.min(44,W*.09))),pry=Math.max(8,Math.round(prx*.3)),pcy=hz+pry+10;
+ const pX=y=>{const u=Math.min(1,(y-y0)/Math.max(40,(H-y0)*.55)),e=u*u*(3-2*u);return Math.round(dx+(W*.36-dx)*e+5*Math.sin(y/37)*e)};
+ const rX=y=>{const u=Math.min(1,(y-pcy-pry)/Math.max(40,(H-pcy)*.55)),e=u*u*(3-2*u);return Math.round(pcx+(W*.64-pcx)*e+8*Math.sin(y/45+1)*e)};
+ for(let y=pcy+pry-3;y<H;y++)drawRiver(p,y,rX(y),Math.round(4+6*Math.min(1,(y-pcy-pry+3)/40)));
+ for(let y=y0;y<H;y++){drawPath(p,y,pX(y),Math.round(5+2*Math.min(1,(y-y0)/40)));if(y>y0+12){const post=(y-y0)%14===0;fenceRail(p,pX(y)-12,y,post);fenceRail(p,pX(y)+10,y,post)}}
+ p.pond(pcx,pcy,prx,pry);
+ {const a=cx+66,b=pcx-prx-12,n=Math.max(0,Math.floor((b-a)/24));for(let i=0;i<=n&&b>a;i++)p.tree(Math.round(a+(n?i*(b-a)/n:0)),hz+4-(i%2)*2,.5+(i%2)*.06)}
+ p.seed(29);for(let i=0;i<Math.round(W*H/5000);i++){const x=ew+p.rnd()*(W-2*ew)|0,y=hz+34+p.rnd()*(H-hz-44)|0;
+  if(Math.abs(x-pX(y))<24||(y>pcy-pry-6&&Math.abs(x-rX(y))<26)||(Math.abs(x-pcx)<prx+12&&Math.abs(y-pcy)<pry+12))continue;if(i%2)p.rock(x,y,2+(i%3));else p.bush(x,y,.8)}
+ for(let y=hz+30,i=0;y<H+30;y+=46,i++){p.tree(Math.round(ew*.42)+(i%2)*8,y,1+(i%3)*.08);p.tree(W-Math.round(ew*.42)-(i%2)*8,y+20,1.04+(i%2)*.06)}
+ p.rays(Math.round(W*.3),Math.round(H*.6));p.cabin(cx,cy);
+ {const n=Math.min(6,Math.floor((pcx-prx-cx-76)/8));if(n>=2)p.fence(cx+66,hz+12,n)}
+ p.flies(Math.round(W*H/3500),hz,H);return p.out()}
 function rnd01(x,y){const n=Math.sin(x*12.9898+y*78.233)*43758.5453;return n-Math.floor(n)}
 /* habitat do Bestiário: clareira fechada pela mata (480×270) */
 const HABW=480,HABH=270;
@@ -1025,11 +1098,10 @@ function habitat(k,tipo){tipo=tipo||'clareira';const p=P(HABW,HABH,k),{rc,px,C,d
 
 let K=nowK();const listeners=[];
 setInterval(()=>{const n=nowK();if(n!==K){K=n;listeners.forEach(f=>f())}},60000);
-return{panorama,terrace:k=>terrace(k).out(),habitat,HABS,get k(){return K},onChange:f=>listeners.push(f),HABW,HABH};
+return{panorama,fundo,terrace:k=>terrace(k).out(),habitat,HABS,get k(){return K},onChange:f=>listeners.push(f),HABW,HABH};
 })();
 
 {
-const PH=['Criar o hábito','Ganhar ritmo','Consolidar'];
 /* metas padrão: as 4 que já existiam (mesmos ids, para manter o que você marcou) + estudar */
 const DEFM=[
  {id:'agua',nome:'Beber água',tipo:'frac',alvo:2800,un:'ml',b1:300,b2:500,cor:'#2f8fff',on:true,sem:7,pad:true},
@@ -1039,12 +1111,8 @@ const DEFM=[
  {id:'estudo',nome:'Estudar',tipo:'uni',cor:'#f29a2e',on:false,sem:5,pad:true}];
 const DESC={agua:null,fruta:'Pelo menos uma por dia',gym:['30–40 min, carga leve, aprender os movimentos','45–60 min, subindo a carga aos poucos','Treino dividido + cardio leve'],ler:['10 min por dia, no lugar do celular','20 min por dia','30 min por dia · meta: 1 livro/mês'],estudo:'Um bloco de estudo por dia'};
 const CORES=['#2f8fff','#3aae4a','#e8503a','#9b55e0','#f29a2e','#2ec4b6','#ff7fb0','#a0673a','#5a6acf','#c2a400'];
-const GOALS=[
- ['Malhar 2× por semana, 30–40 min','Beber 2,8 L de água por dia','Uma fruta ou verdura por dia','Ler 10 min por dia antes de dormir'],
- ['Malhar 3× por semana, 45–60 min','Proteína em todas as refeições','Refri e ultraprocessados só no fim de semana','Ler 20 min por dia'],
- ['Malhar 3–4× por semana, treino dividido + cardio leve','Preparar as refeições da semana no domingo','Prato: ½ vegetais, ¼ proteína, ¼ carboidrato','Ler 30 min por dia · 1 livro por mês']];
 const DN=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'],MES=['jan.','fev.','mar.','abr.','mai.','jun.','jul.','ago.','set.','out.','nov.','dez.'];
-const DIAS=84;
+const DIAS=36500; /* sem fim: o plano segue por dias, semanas e meses */
 /* as 12 cápsulas do sorteio (trocáveis pelo capsulas.csv ou por artes/capsulas/1.png … 12.png) */
 const CAPS=[
  {n:'Vermelha',a:'#e8503a',b:'#a8301f',c:'#ffb09a',d:'#ffd24a',e:'#ffffff'},{n:'Azul',a:'#3d9bff',b:'#2263c9',c:'#b8ddff',d:'#ffffff',e:'#ffd24a'},
@@ -1058,14 +1126,13 @@ const S={start:null,weeks:{},books:[],upd:0,perfil:null,metas:null,visto:null,re
 let sel=1,wd=null,tab='plan';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const ph=w=>w<=4?1:w<=8?2:3;
 const v=(x,p)=>Array.isArray(x)?x[p-1]:x;
 const today=()=>{const d=new Date();d.setHours(0,0,0,0);return d};
 const parse=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
 const fmt=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const days=()=>S.start?Math.round((today()-parse(S.start))/864e5):-1;
 const dayDate=(w,i)=>{if(!S.start)return null;const d=parse(S.start);d.setDate(d.getDate()+(w-1)*7+i);return d};
-const curWeek=()=>{const n=days();return n<0?1:Math.min(12,Math.floor(n/7)+1)};
+const curWeek=()=>{const n=days();return n<0?1:Math.floor(n/7)+1};
 const todayIdx=w=>{if(!S.start)return -1;const n=days()-(w-1)*7;return n<0?-1:n>6?7:n};
 const dm=d=>d.getDate()+'/'+(d.getMonth()+1);
 const dLong=d=>`${d.getDate()} de ${MES[d.getMonth()]} de ${d.getFullYear()}`;
@@ -1088,7 +1155,7 @@ function cells(w,m){const c=raw(w,m.id);if(m.tipo!=='frac')return c;return c.map
 function fmtAmt(m,a){if(m.un==='ml'&&m.alvo>=1000){const L=x=>(x/1000).toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1});return `${L(a)}/${L(m.alvo)} L`}return `${a.toLocaleString('pt-BR')}/${m.alvo.toLocaleString('pt-BR')} ${esc(m.un)}`}
 /* a descrição sempre parte da meta que a pessoa escolheu (frequência e quantidade); a dica da fase entra depois */
 function metaFreq(m){if(m.tipo==='frac')return `${m.alvo.toLocaleString('pt-BR')} ${esc(m.un)} por dia`;return (m.sem||7)<7?`${m.sem}× por semana`:'Todo dia'}
-function metaDesc(m,p){const d=DESC[m.id],dica=d?v(d,p):'';return metaFreq(m)+(dica?' · '+dica:'')}
+function metaDesc(m){const d=DESC[m.id],dica=typeof d==='string'?d:'';return metaFreq(m)+(dica?' · '+dica:'')}
 /* dias seguidos cumpridos (metas de todo dia): conta de hoje (se já feito) ou de ontem para trás */
 function seqDias(m){if(!S.start||(m.tipo!=='frac'&&(m.sem||7)<7))return 0;const hoje=days();if(hoje<0)return 0;const ini=m.ini?Math.round((parse(m.ini)-parse(S.start))/864e5):0;
  const feito=d=>{const w=Math.floor(d/7)+1,i=d%7;return cells(w,m)[i]===1};let d=feito(hoje)?hoje:hoje-1,n=0;while(d>=Math.max(0,ini)&&feito(d)){n++;d--}return n}
@@ -1112,7 +1179,7 @@ const hojeS=()=>fmt(today());
 const faltam=m=>m&&m.ini?Math.round((parse(m.ini)-today())/864e5):-1;
 const liberada=m=>!m.ini||!!m.cut;
 const visivel=m=>!m.ini||faltam(m)<=3;
-const fimPlano=()=>{const d=S.start?parse(S.start):today();d.setDate(d.getDate()+DIAS-1);return fmt(d)};
+const fimPlano=()=>{const d=today();d.setDate(d.getDate()+365);return fmt(d)}; /* metas novas podem começar até 1 ano à frente */
 function diasAtivos(w,m){if(!m.ini||!S.start)return null;const r=[];for(let i=0;i<7;i++)r.push(fmt(dayDate(w,i))>=m.ini);return r}
 /* só hoje e ontem podem ser alterados */
 const editavel=(w,i)=>{if(!S.start)return false;const d=(w-1)*7+i,t=days();return d>=0&&(d===t||d===t-1)};
@@ -1224,7 +1291,7 @@ function slotOf(m,w,i){const d=(w-1)*7+i,dr=ENG.draws[d]&&ENG.draws[d][m.id],k=a
  const half=m.tipo!=='frac'&&raw(w,m.id)[i]===2;
  return{html:capHTML(dr.cap,half||(m.tipo==='frac'&&amt(w,i,m.id)>0)),name:capName(dr.cap),st:half?1:0,cap:dr.cap}}
 function renderTeam(){
- if(!wd)return;const{w,i}=wd,ti=todayIdx(w),d=dayDate(w,i),di=(w-1)*7+i,p=ph(w);
+ if(!wd)return;const{w,i}=wd,ti=todayIdx(w),d=dayDate(w,i),di=(w-1)*7+i;
  $('th').textContent=i===ti?'Equipe de hoje':`Equipe de ${d?DN[d.getDay()]+' '+dm(d):'dia '+(i+1)}`;
  {const cw=S.start?curWeek():null,tt=cw?todayIdx(cw):-1;$('voltaHoje').hidden=!S.start||tt<0||tt>6||(w===cw&&i===tt)}
  $('teamn').textContent=!S.start?'Escolha a data de início para começar os sorteios.':di>days()?'Os sorteios deste dia acontecem à meia-noite dele.':di===days()?'Cumpra a meta e a criatura aparece como silhueta. Ela é revelada amanhã, quando o dia terminar.':'Estas foram as criaturas deste dia.';
@@ -1241,7 +1308,7 @@ function renderTeam(){
   const f=faltam(m),lc=lock?`<div class="laco${f<=0?' pronto':''}"${f<=0?` data-cut="${m.id}" role="button" tabindex="0" aria-label="Cortar o laço e liberar ${esc(m.nome)}"`:''}><span class="cdn pf">${f>1?`Começa em ${f} dias`:f===1?'Começa amanhã':'Toque no laço!'}</span><span class="lb l"></span><span class="lb r"></span><span class="bow">${BOW}</span></div>`:'';
   {const q=seqDias(m);if(q>=2)st+=`<p class="seq">${q} dias seguidos</p>`}
   return `<article class="card px${lock?' trav':''}" style="--c:${m.cor}">${lc}<div class="hd hd1"><span class="tag">${esc(m.nome)}</span></div><div class="pic" id="pic-${m.id}">${c.html}</div><p class="nm">${esc(c.name)}${c.num?` <span class="no2">#${pad3(c.num)}</span>`:''}</p>${st}<div class="hp" aria-hidden="true"><span style="width:${pct}%"></span></div><div class="acts">${act}</div></article>`}).join('')
-  :'<div class="empty">Nenhuma meta para este dia. Ative ou crie metas em Perfil → Personalizar.</div>';
+  :'<div class="empty">Nenhuma meta para este dia. Ative ou crie metas no botão Editar metas.</div>';
  $('tavisos').innerHTML=CAPERR.map(a=>`<div class="alert">${esc(a)}</div>`).join('');
  for(const m of T){const sl=slotOf(m,w,i),s=sl.st,k=m.id+w+'-'+i,pv=lastStage[k];if(pv!==undefined&&pv<s){const e=$('pic-'+m.id);if(e)e.classList.add('pop')}lastStage[k]=s}
 }
@@ -1330,7 +1397,7 @@ function fecharOv(o){if(!o||OVFIXAS.has(o.id))return false;if(o.id==='ov-rol'&&R
  o.hidden=true;return true}
 const ovObs=new MutationObserver(ms=>{for(const m of ms){const o=m.target;if(!o.classList||!o.classList.contains('ov'))continue;
  if(!o.hidden){if(!OVPILHA.includes(o)){OVPILHA.push(o);o._volta=document.activeElement;setTimeout(()=>{if(o.hidden)return;const d=o.querySelector('[role=dialog]')||o;if(d.contains(document.activeElement))return;
-   const alvo=o.querySelector('input:not([type=checkbox]):not([type=radio]):not([type=file]):not([disabled]),textarea')||d.querySelector(FOCAVEL);if(!d.hasAttribute('tabindex'))d.setAttribute('tabindex','-1');(alvo||d).focus({preventScroll:true})},60)}}
+   const alvo=o.hasAttribute('data-semfoco')?null:o.querySelector('input:not([type=checkbox]):not([type=radio]):not([type=file]):not([disabled]),textarea')||d.querySelector(FOCAVEL);if(!d.hasAttribute('tabindex'))d.setAttribute('tabindex','-1');(alvo||d).focus({preventScroll:true})},60)}}
  else{const k=OVPILHA.indexOf(o);if(k>=0){OVPILHA.splice(k,1);const v=o._volta;if(v&&document.contains(v)&&!OVPILHA.length)setTimeout(()=>{try{v.focus({preventScroll:true})}catch(e){}},30)}}}
  const aberta=OVPILHA.length>0;for(const el of [$('app'),document.querySelector('.tbw'),$('bnav')])if(el){if(aberta)el.setAttribute('inert','');else el.removeAttribute('inert')}});
 document.querySelectorAll('.ov').forEach(o=>ovObs.observe(o,{attributes:true,attributeFilter:['hidden']}));
@@ -1342,7 +1409,7 @@ document.addEventListener('keydown',e=>{const o=OVPILHA[OVPILHA.length-1];if(!o|
 const APP=$('app')||document.scrollingElement;
 (APP===document.scrollingElement?window:APP).addEventListener('scroll',()=>{$('bal').hidden=true},{passive:true});
 /* ---------- habitats: escolher e roleta semanal ---------- */
-const semanasResgate=()=>{const out=[];for(let w=1;w<=12;w++){if(habs().resg[w])continue;if(score(w).p>=.8)out.push(w)}return out};
+const semanasResgate=()=>{const out=[];for(let w=1;w<=curWeek();w++){if(habs().resg[w])continue;if(score(w).p>=.8)out.push(w)}return out};
 document.addEventListener('click',e=>{const r=e.target.closest('[data-resg]');if(r)abrirRoleta(+r.dataset.resg)});
 let ROL={w:0,spinning:false,alvo:null};
 function abrirRoleta(w){const H=habs(),rest=SC.HABS.filter(h=>!H.tem.includes(h.id));ROL={w,spinning:false,alvo:null};
@@ -1361,54 +1428,87 @@ const TABS={plan:'',hab:'#habitat',dex:'#bestiario',amigos:'#amigos',perfil:'#pe
 function setTab(t){if(!(t in TABS))t='plan';tab=t;document.querySelectorAll('#bnav [data-tab]').forEach(b=>{if(b.dataset.tab===t)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
  document.body.className=document.body.className.replace(/\baba-\S+/g,'').trim()+' aba-'+t;
  $('tab-plan').hidden=t!=='plan';$('planhead').hidden=t!=='plan';$('tab-hab').hidden=t!=='hab';$('tab-dex').hidden=t!=='dex';$('tab-amigos').hidden=t!=='amigos';$('tab-perfil').hidden=t!=='perfil';
- cancelAnimationFrame(HBraf);$('bal').hidden=true;renderDex();try{history.replaceState(null,'',TABS[t]||location.pathname+location.search)}catch(e){}}
+ cancelAnimationFrame(HBraf);$('bal').hidden=true;if($('tab-perfil').classList.contains('cfg-on'))abrirCfg(false,true);renderDex();try{history.replaceState(null,'',TABS[t]||location.pathname+location.search)}catch(e){}}
 const goTab=(t,el)=>{setTab(t);const x=$(el||('tab-'+t));if(x)APP.scrollTo({top:x.getBoundingClientRect().top+APP.scrollTop-(document.querySelector('.tbw').offsetHeight||0)-8,behavior:'smooth'})};
 /* teclado aberto no celular: esconde a barra de abas para ela não flutuar no meio da tela */
 if(window.visualViewport){const kb=()=>document.body.classList.toggle('kb',visualViewport.height<innerHeight*.72);visualViewport.addEventListener('resize',kb);kb()}
 
 /* ---------- planner ---------- */
-function renderPhases(){
- const cw=S.start?curWeek():0;
- $('phases').innerHTML=PH.map((n,i)=>`<div class="ph"><p><b>Fase ${i+1}</b> · ${n}</p><div class="wk">${[1,2,3,4].map(k=>{const w=i*4+k,p=Math.round(score(w).p*100);return `<button data-w="${w}" class="${w===sel?'sel':''} ${w===cw?'cur':''}" style="--p:${p}%" aria-label="Semana ${w}, ${p}% cumprido">${w}</button>`}).join('')}</div></div>`).join('');
- /* no celular as fases rolam para o lado: mostra a fase da semana escolhida */
- const c=$('phases'),f=c.querySelector('.sel');if(f&&c.scrollWidth>c.clientWidth){const ph=f.closest('.ph');c.scrollLeft=ph.offsetLeft-c.offsetLeft-4}
-}
+/* ---------- visualização: dia, semana ou mês (Patch 1.5: sem as 12 semanas e as fases) ---------- */
+let VIEW=(()=>{try{const v=localStorage.getItem('planner-vista');return ['dia','semana','mes'].includes(v)?v:'semana'}catch(e){return 'semana'}})();
+let MV=null;
+const NMES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'],DLONGO=['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'];
+const cap1=s=>s.charAt(0).toUpperCase()+s.slice(1);
+const dSel=()=>wd?(wd.w-1)*7+wd.i:Math.max(0,days());
+const ateD=()=>Math.max(0,days())+365; /* dá para olhar até 1 ano à frente */
+function irDia(d){d=Math.max(0,Math.min(ateD(),d));sel=Math.floor(d/7)+1;wd={w:sel,i:d%7}}
+function mesDe(d){const x=S.start?dayDate(Math.floor(d/7)+1,d%7):today();return{y:x.getFullYear(),mo:x.getMonth()}}
+function setView(v){VIEW=v;try{localStorage.setItem('planner-vista',v)}catch(e){}MV=mesDe(dSel());render()}
+function renderHead(){
+ document.querySelectorAll('#vsel [data-v]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===VIEW)));
+ $('gradeb').hidden=VIEW!=='semana';$('mesb').hidden=VIEW!=='mes';if(!MV)MV=mesDe(dSel());
+ const L={dia:['Dia anterior','Próximo dia'],semana:['Semana anterior','Próxima semana'],mes:['Mês anterior','Próximo mês']}[VIEW];
+ $('prev').setAttribute('aria-label',L[0]);$('next').setAttribute('aria-label',L[1]);
+ if(!S.start){$('wt').innerHTML=`${{dia:'Dia',semana:'Semana',mes:'Mês'}[VIEW]}<small>Seu plano ainda não começou</small>`;$('prev').disabled=$('next').disabled=true;return}
+ const hoje=days();
+ if(VIEW==='dia'){const d=dSel(),x=dayDate(wd.w,wd.i),r=d===hoje?'Hoje':d===hoje-1?'Ontem':d===hoje+1?'Amanhã':String(x.getFullYear());
+  $('wt').innerHTML=`${DLONGO[x.getDay()]}, ${x.getDate()} de ${NMES[x.getMonth()]}<small>${r}</small>`;$('prev').disabled=d<=0;$('next').disabled=d>=ateD()}
+ else if(VIEW==='semana'){const w=sel,a=dayDate(w,0),b=dayDate(w,6),cw=curWeek(),r=w===cw?'Esta semana':w===cw-1?'Semana passada':w===cw+1?'Próxima semana':String(a.getFullYear());
+  $('wt').innerHTML=`Semana de ${dm(a)} a ${dm(b)}<small>${r}</small>`;$('prev').disabled=w<=1;$('next').disabled=w>=Math.floor(ateD()/7)+1}
+ else{const{y,mo}=MV,h=today(),ini=parse(S.start),lim=new Date(h);lim.setDate(lim.getDate()+365);
+  $('wt').innerHTML=`${cap1(NMES[mo])} de ${y}<small>${y===h.getFullYear()&&mo===h.getMonth()?'Este mês':y===h.getFullYear()?'Neste ano':''}</small>`;
+  $('prev').disabled=y*12+mo<=ini.getFullYear()*12+ini.getMonth();$('next').disabled=y*12+mo>=lim.getFullYear()*12+lim.getMonth()}}
+function navegar(k){if(!S.start)return;if(VIEW==='dia')irDia(dSel()+k);else if(VIEW==='semana')sel=Math.max(1,Math.min(Math.floor(ateD()/7)+1,sel+k));else{const n=MV.y*12+MV.mo+k;MV={y:Math.floor(n/12),mo:n%12}}render()}
+/* dados de um mês do calendário (usado na visão Mês e no Panorama do perfil) */
+function mesDados(y,mo){const ini=parse(S.start),hj=today(),nd=new Date(y,mo+1,0).getDate(),dias=[];let perf=0,soma=0,cont=0;const pm={};for(const m of ativas())pm[m.id]={f:0,t:0};
+ for(let dd=1;dd<=nd;dd++){const dt=new Date(y,mo,dd),d=Math.round((dt-ini)/864e5),o={dd,dt,d,cls:'out',pc:0,tt:`${dd} de ${NMES[mo]}: fora do plano`};
+  if(d>=0){if(dt>hj){o.cls='fut';o.tt=`${dd} de ${NMES[mo]}: ainda não chegou`}else{const r=diaInfo(d),pc=r.t?r.f/r.t:0;o.cls='on';o.pc=pc;o.tt=`${dd} de ${NMES[mo]}: ${Math.round(pc*100)}% das metas`;if(r.t&&r.f>=r.t)perf++;if(r.t){soma+=pc;cont++}
+    const w=Math.floor(d/7)+1,i=d%7,ds=fmt(dt);for(const m of ativas()){if(m.ini&&m.ini>ds)continue;const c=cells(w,m)[i];if((m.sem||7)<7&&m.tipo!=='frac'){if(c)pm[m.id].f+=c===1?1:.5;continue}pm[m.id].t++;pm[m.id].f+=c===1?1:c===2?.5:0}}}
+  dias.push(o)}
+ return{dias,perf,soma,cont,pm,pad:new Date(y,mo,1).getDay()}}
+function renderMes(){if(VIEW!=='mes')return;if(!S.start){$('mesv').innerHTML='';return}const{y,mo}=MV,M=mesDados(y,mo),sd=dSel(),hj=fmt(today()),lim=ateD();
+ let cal='';for(let k=0;k<M.pad;k++)cal+='<span class="pd vz"></span>';
+ for(const o of M.dias){const lv=o.cls==='on'?` style="--p:${o.pc.toFixed(2)}"`:'',cls=`pd ${o.cls}${fmt(o.dt)===hj?' hj':''}${o.d===sd?' sel':''}`;
+  cal+=o.d>=0&&o.d<=lim?`<button class="${cls}"${lv} data-dmes="${o.d}" aria-label="${o.tt}" aria-pressed="${o.d===sd}" title="${o.tt}">${o.dd}</button>`:`<span class="${cls}" title="${o.tt}">${o.dd}</span>`}
+ $('mesv').innerHTML=`<div class="pcal mcal">${DN.map(x=>`<span class="pdn" aria-hidden="true">${x[0]}</span>`).join('')}${cal}</div><div class="pleg"><span>0%</span><i></i><span>100%</span></div><p class="hint2" style="text-align:center">Toque em um dia para ver a equipe dele.</p>`}
 function renderGrid(){
- const w=sel,p=ph(w),ti=todayIdx(w),a=dayDate(w,0),b=dayDate(w,6);
- $('wt').innerHTML=`Semana ${w} de 12<small>Fase ${p} · ${PH[p-1]}${a?` · ${dm(a)} a ${dm(b)}`:''}</small>`;
- $('prev').disabled=w===1;$('next').disabled=w===12;
+ const w=sel,ti=todayIdx(w);
  $('hint').innerHTML=S.start?'':'<div class="empty px">Para começar, defina o primeiro dia do plano. <button class="btn col" style="--c:var(--planta)" data-start="1">Começar hoje</button><br><small>Depois de definido, o primeiro dia não muda mais.</small></div>';
  const on=i=>wd&&wd.w===w&&wd.i===i;
  const head=`<div class="gh"><span class="sp"></span><div class="ds">${[0,1,2,3,4,5,6].map(i=>{const d=dayDate(w,i);return `<button class="dh${i===ti?' now':''}${on(i)?' on':''}" data-dia="${i}" aria-pressed="${on(i)}" aria-label="Ver ${d?DN[d.getDay()]+' '+dm(d):'dia '+(i+1)} na equipe">${d?DN[d.getDay()]:'Dia'}<b>${d?d.getDate():i+1}</b></button>`}).join('')}</div></div>`;
  $('grid').innerHTML=head+ativas().filter(visivel).map(m=>{const da=diasAtivos(w,m),act=da?da.filter(Boolean).length:7,t=Math.min(m.sem||7,act),c=cells(w,m),n=c.filter((x,i)=>x>0&&(!da||da[i])).length,lib=liberada(m),f=faltam(m);
   const ex=!lib?(f>0?` · começa em ${dm(parse(m.ini))}`:' · corte o laço para liberar'):'';
-  return `<div class="row${lib?'':' rlk'}" style="--c:${m.cor}"><div class="hn"><i></i><div><strong>${esc(m.nome)}</strong><small>${metaDesc(m,p)}${ex}</small></div><em class="${act&&n>=t?'ok':''}">${act?`${Math.min(n,t)}/${t}`:'—'}</em></div><div class="cs">${c.map((x,i)=>{
+  return `<div class="row${lib?'':' rlk'}" style="--c:${m.cor}"><div class="hn"><i></i><div><strong>${esc(m.nome)}</strong><small>${metaDesc(m)}${ex}</small></div><em class="${act&&n>=t?'ok':''}">${act?`${Math.min(n,t)}/${t}`:'—'}</em></div><div class="cs">${c.map((x,i)=>{
    if(da&&!da[i])return '<span class="c pre" aria-hidden="true"></span>';
    if(m.tipo==='frac'){const q=amt(w,i,m.id);return `<button class="c cw${q>=m.alvo?' full':''}${i===ti?' now':''}${on(i)?' on':''}" data-h="${m.id}" data-f="1" data-i="${i}" style="--q:${Math.min(100,q/m.alvo*100)}%" aria-label="${esc(m.nome)}, dia ${i+1}: ${q} de ${m.alvo} ${esc(m.un)}"></button>`}
    return `<button class="c s${x}${i===ti?' now':''}${on(i)?' on':''}${editavel(w,i)&&lib?'':' ro'}" data-h="${m.id}" data-i="${i}"${lib?'':' data-lk="1"'} aria-label="${esc(m.nome)}, dia ${i+1}: ${['não marcado','feito','metade'][x]}${editavel(w,i)?'':' (só leitura)'}"></button>`}).join('')}</div></div>`}).join('');
 }
 function renderSum(){
- const w=sel,s=score(w),pc=Math.round(s.p*100),p=ph(w),ti=todayIdx(w);
- $('pct').textContent=pc+'%';$('pb').style.width=pc+'%';$('sl').textContent=`Cumprido na semana ${w}`;
- const avg=Math.round([1,2,3,4].reduce((x,k)=>x+score((p-1)*4+k).p,0)/4*100);
- let m;
- if(w%4===0&&w<12)m=avg>=80?`Média da fase ${p}: ${avg}%. Você pode subir para a fase ${p+1}!`:`Média da fase ${p}: ${avg}%. Se terminar abaixo de 80%, repita esta fase antes de aumentar a carga.`;
- else if(pc>=80)m='Semana no ritmo certo. Continue assim!';
- else if(ti===-1&&S.start)m='Esta semana ainda não começou.';
- else m=`Faltam ${Math.max(0,80-pc)} pontos para bater os 80% desta semana.`;
- $('msg').textContent=m;$('sumres').innerHTML=score(w).p>=.8&&!habs().resg[w]?`<button class="btn col" style="--c:#f29a2e" data-resg="${w}">Resgatar habitat</button>`:habs().resg[w]?`<p class="hint2">Habitat desta semana: ${esc((SC.HABS.find(h=>h.id===habs().resg[w])||{}).n||'')}</p>`:'';
- const al=[];if(ti>=2&&ti<=6)for(const x of ativas()){const c=cells(w,x);if((x.sem||7)===7&&liberada(x)&&(!x.ini||fmt(dayDate(w,ti-2))>=x.ini)&&!c[ti-1]&&!c[ti-2]&&!c[ti])al.push(x.nome)}
+ const ti=todayIdx(sel);let pc,m,cats,res='';
+ if(VIEW==='dia'&&S.start&&wd){const d=dSel(),{w,i}=wd,ds=fmt(dayDate(w,i));$('sl').textContent='Cumprido no dia';
+  if(d>days()){pc=0;m='Este dia ainda não chegou.'}else{const r=diaInfo(d);pc=r.t?Math.round(r.f/r.t*100):0;m=r.t&&r.f>=r.t?'Dia perfeito! Todas as metas cumpridas.':d===days()?'Ainda dá tempo: cumpra as metas que faltam hoje.':`Neste dia você cumpriu ${pc}% das metas.`}
+  cats=ativas().filter(x=>!x.ini||x.ini<=ds).map(x=>{const c=cells(w,x)[i],a=x.tipo==='frac'?amt(w,i,x.id):0,q=x.tipo==='frac'?Math.min(100,Math.round(a/x.alvo*100)):c===1?100:c===2?50:0;
+   return `<div style="--c:${x.cor}"><p><b>${esc(x.nome)}</b><span>${x.tipo==='frac'?fmtAmt(x,a):c===1?'Feito':c===2?'Metade':'—'}</span></p><div class="hp"><span style="width:${q}%"></span></div></div>`}).join('')}
+ else if(VIEW==='mes'&&S.start){const M=mesDados(MV.y,MV.mo);pc=M.cont?Math.round(M.soma/M.cont*100):0;$('sl').textContent=`Média de ${NMES[MV.mo]}`;
+  m=M.cont?`${M.perf} ${M.perf===1?'dia perfeito':'dias perfeitos'} em ${M.cont} ${M.cont===1?'dia contado':'dias contados'}.`:'Nenhum dia deste mês foi contado ainda.';
+  cats=ativas().map(x=>{const r=M.pm[x.id],sem=(x.sem||7)<7&&x.tipo!=='frac',q=sem?Math.min(100,Math.round(r.f/Math.max(1,(x.sem||7)*M.cont/7)*100)):r.t?Math.round(r.f/r.t*100):0;
+   return `<div style="--c:${x.cor}"><p><b>${esc(x.nome)}</b><span>${sem?`${r.f} ${r.f===1?'vez':'vezes'}`:r.t?q+'%':'—'}</span></p><div class="hp"><span style="width:${q}%"></span></div></div>`}).join('')}
+ else{const w=sel,s=score(w);pc=Math.round(s.p*100);$('sl').textContent='Cumprido na semana';
+  m=pc>=80?'Semana no ritmo certo. Continue assim!':ti===-1&&S.start?'Esta semana ainda não começou.':`Faltam ${Math.max(0,80-pc)} pontos para bater os 80% desta semana.`;
+  res=s.p>=.8&&!habs().resg[w]?`<button class="btn col" style="--c:#f29a2e" data-resg="${w}">Resgatar habitat</button>`:habs().resg[w]?`<p class="hint2">Habitat desta semana: ${esc((SC.HABS.find(h=>h.id===habs().resg[w])||{}).n||'')}</p>`:'';
+  cats=ativas().filter(x=>s.by[x.id]).map(x=>{const b=s.by[x.id]||{g:0,t:0},q=b.t?Math.round(b.g/b.t*100):0;return `<div style="--c:${x.cor}"><p><b>${esc(x.nome)}</b><span>${b.g} de ${b.t}</span></p><div class="hp"><span style="width:${q}%"></span></div></div>`}).join('')}
+ $('pct').textContent=pc+'%';$('pb').style.width=Math.min(100,pc)+'%';$('msg').textContent=m;$('sumres').innerHTML=res;$('cats').innerHTML=cats;
+ const al=[];if(ti>=2&&ti<=6)for(const x of ativas()){const c=cells(sel,x);if((x.sem||7)===7&&liberada(x)&&(!x.ini||fmt(dayDate(sel,ti-2))>=x.ini)&&!c[ti-1]&&!c[ti-2]&&!c[ti])al.push(x.nome)}
  $('alerts').innerHTML=al.map(n=>`<div class="alert"><b>${esc(n)}</b> está há 2 dias sem marcar. Hoje vale a versão mínima.</div>`).join('');
- $('cats').innerHTML=ativas().filter(x=>s.by[x.id]).map(x=>{const b=s.by[x.id]||{g:0,t:0},q=b.t?Math.round(b.g/b.t*100):0;return `<div style="--c:${x.cor}"><p><b>${esc(x.nome)}</b><span>${b.g} de ${b.t}</span></p><div class="hp"><span style="width:${q}%"></span></div></div>`}).join('');
 }
-function renderGoals(){const p=ph(sel);$('gt').textContent=`Suas metas na fase ${p}`;const L=ativas().filter(visivel);$('goals').innerHTML=L.length?L.map(m=>`<li style="--c:${m.cor}"><b>${esc(m.nome)}</b> · ${metaDesc(m,p)}${liberada(m)?'':m.ini>hojeS()?` · começa em ${dm(parse(m.ini))}`:' · corte o laço'}</li>`).join(''):'<li>Nenhuma meta ativa. Crie ou ative metas em Perfil → Personalizar.</li>'}
+function renderGoals(){const L=ativas().filter(visivel);$('goals').innerHTML=L.length?L.map(m=>`<li style="--c:${m.cor}"><b>${esc(m.nome)}</b> · ${metaDesc(m)}${liberada(m)?'':m.ini>hojeS()?` · começa em ${dm(parse(m.ini))}`:' · corte o laço'}</li>`).join(''):'<li>Nenhuma meta ativa. Crie ou ative metas em Perfil → Personalizar.</li>'}
 function renderBooks(){
  const d=S.books.filter(b=>b.done).length;
- $('bc').textContent=S.books.length?`${d} ${d===1?'livro terminado':'livros terminados'} · meta na fase 3: 1 por mês`:'Nenhum livro ainda. Adicione o que você está lendo.';
+ $('bc').textContent=S.books.length?`${d} ${d===1?'livro terminado':'livros terminados'}`:'Nenhum livro ainda. Adicione o que você está lendo.';
  $('books').innerHTML=S.books.map((b,i)=>`<div class="bk${b.done?' done':''}"><span>${esc(b.t)}</span><button class="btn tg" data-b="${i}" aria-pressed="${!!b.done}">${b.done?'Lido':'Lendo'}</button><button class="btn" data-x="${i}" aria-label="Remover ${esc(b.t)}">×</button></div>`).join('');
 }
-function refresh(){engine();renderPhases();renderTeam();renderGrid();renderSum();renderDex()}
-$('voltaHoje').onclick=()=>{sel=curWeek();const t=todayIdx(sel);wd={w:sel,i:t};render();anunciar('Mostrando a equipe de hoje')};
+function refresh(){engine();renderHead();renderTeam();renderGrid();renderMes();renderSum();renderDex()}
+$('voltaHoje').onclick=()=>{sel=curWeek();const t=todayIdx(sel);wd={w:sel,i:t};MV=mesDe(days());render();anunciar('Mostrando a equipe de hoje')};
 function render(){if(!wd||wd.w!==sel){const t=todayIdx(sel);wd={w:sel,i:t>=0&&t<=6?t:0}}refresh();renderGoals();renderBooks();if($('sd'))$('sd').value=S.start||''}
 
 /* meta de ontem alterada hoje: a criatura dela só é conquistada junto com as de hoje (23:59) */
@@ -1423,9 +1523,10 @@ $('team').addEventListener('click',e=>{const cut=e.target.closest('[data-cut]');
  else if(b.dataset.undo){const lg=logOf(w,i,b.dataset.undo);if(!lg.length)return;logRef(w,i,b.dataset.undo).pop();marcaAtraso(w,i,b.dataset.undo);save()}
  else if(b.dataset.set){const id=b.dataset.id,n=+b.dataset.set;setCell(w,id,i,raw(w,id)[i]===n?0:n)}
  refresh()});
-$('phases').addEventListener('click',e=>{const b=e.target.closest('[data-w]');if(!b)return;sel=+b.dataset.w;render()});
-$('prev').onclick=()=>{if(sel>1){sel--;render()}};
-$('next').onclick=()=>{if(sel<12){sel++;render()}};
+$('vsel').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(b&&b.dataset.v!==VIEW)setView(b.dataset.v)});
+$('mesv').addEventListener('click',e=>{const b=e.target.closest('[data-dmes]');if(!b)return;irDia(+b.dataset.dmes);refresh();$('th').scrollIntoView({behavior:RM.matches?'auto':'smooth',block:'center'})});
+$('prev').onclick=()=>navegar(-1);
+$('next').onclick=()=>navegar(1);
 function setStart(s){S.start=s||null;save();sel=curWeek();wd=null;render();if(tab==='perfil')renderPerfil()}
 $('hint').addEventListener('click',e=>{if(e.target.closest('[data-start]'))setStart(fmt(today()))});
 $('bf').addEventListener('submit',e=>{e.preventDefault();const t=$('bi').value.trim();if(!t)return;S.books.push({t,done:false});$('bi').value='';save();renderBooks()});
@@ -1524,7 +1625,7 @@ $('gp-form').addEventListener('submit',e=>{e.preventDefault();const n=$('gp-nome
 
 /* ---------- escolha das metas (obrigatória, mínimo 1) ---------- */
 function iniLim(el){el.min=hojeS();el.max=fimPlano();if(!el.value)el.value=hojeS()}
-function iniOk(v,err){if(!v)return hojeS();if(v<hojeS()){err.textContent='A data de início não pode ser no passado.';return null}if(v>fimPlano()){err.textContent=`Escolha uma data dentro das 12 semanas do plano (até ${dm(parse(fimPlano()))}).`;return null}return v}
+function iniOk(v,err){if(!v)return hojeS();if(v<hojeS()){err.textContent='A data de início não pode ser no passado.';return null}if(v>fimPlano()){err.textContent=`Escolha uma data de até 1 ano a partir de hoje (até ${dLong(parse(fimPlano()))}).`;return null}return v}
 function showMetas(){const o=$('ov-metas');o.hidden=false;iniLim($('om-ini'));const tem=id=>S.metas.some(m=>m.id===id);
  $('om-sug').innerHTML=DEFM.map(d=>`<button class="sug${tem(d.id)?' on':''}" data-sug="${d.id}" style="--c:${d.cor}"><i></i>${esc(d.nome)}<small>${d.tipo==='frac'?`${d.alvo} ${d.un} por dia`:d.sem<7?`${d.sem}× por semana`:'todo dia'}</small></button>`).join('');
  $('om-list').innerHTML=S.metas.length?S.metas.map((m,k)=>`<span class="omc" style="--c:${m.cor}">${esc(m.nome)}${m.ini&&m.ini>hojeS()?` · ${dm(parse(m.ini))}`:''}<button data-omdel="${k}" aria-label="Tirar ${esc(m.nome)}">×</button></span>`).join(''):'<span class="hint2">Nenhuma meta escolhida ainda.</span>';
@@ -1576,21 +1677,15 @@ let PFMES=null;
 function diaInfo(d){/* d = índice do dia no plano → {f: feitas, t: possíveis} */const w=Math.floor(d/7)+1,i=d%7,ds=fmt(dayDate(w,i));let f=0,t=0;
  for(const m of ativas()){if(m.ini&&m.ini>ds)continue;if(m.tipo!=='frac'&&(m.sem||7)<7){const c=cells(w,m)[i];if(c){t++;f+=c===1?1:.5}continue}t++;const c=cells(w,m)[i];f+=c===1?1:c===2?.5:0}return{f,t}}
 function renderPfExtra(){const p=S.perfil;if(!p)return;const at=ativas(),w=curWeek();
- $('pf-pub').checked=!!p.metasAmigos;
- $('pf-mlist').innerHTML=at.length?at.map(m=>{const da=diasAtivos(w,m),act=da?da.filter(Boolean).length:7,t=Math.min(m.sem||7,act),n=cells(w,m).filter((x,i)=>x>0&&(!da||da[i])).length,pc=t?Math.min(1,n/t):0,pub=metaPub(m);
-  return `<div class="pmi" style="--c:${m.cor}"><i class="pmd"></i><div class="pmt"><b>${esc(m.nome)}</b><small>${liberada(m)?`Esta semana: ${Math.min(n,t)}/${t}`:faltam(m)>0?`Começa em ${dm(parse(m.ini))}`:'Esperando o corte do laço'}</small><span class="pbar"><span style="width:${pc*100}%"></span></span></div>
-   <button class="pvis${pub?' on':''}" data-vis="${m.id}" aria-pressed="${pub}" ${p.metasAmigos?'':'disabled'} title="${pub?'Amigos veem o nome desta meta':'Escondida dos amigos'}">${icon('eye')}<span>${pub?'Visível':'Oculta'}</span></button></div>`}).join(''):'<p class="hint2">Nenhuma meta ativa.</p>';
+ $('pf-mlist').innerHTML=at.length?at.map(m=>{const da=diasAtivos(w,m),act=da?da.filter(Boolean).length:7,t=Math.min(m.sem||7,act),n=cells(w,m).filter((x,i)=>x>0&&(!da||da[i])).length,pc=t?Math.min(1,n/t):0;
+  return `<div class="pmi" style="--c:${m.cor}"><i class="pmd"></i><div class="pmt"><b>${esc(m.nome)}</b><small>${liberada(m)?`Esta semana: ${Math.min(n,t)}/${t}`:faltam(m)>0?`Começa em ${dm(parse(m.ini))}`:'Esperando o corte do laço'} · ${metaPub(m)?'amigos veem':'só você vê'}</small><span class="pbar"><span style="width:${pc*100}%"></span></span></div></div>`}).join(''):'<p class="hint2">Nenhuma meta ativa.</p>';
  /* panorama do mês (privado) */
  if(!S.start){$('pf-pano').innerHTML='<p class="hint2">O panorama aparece quando o plano começar.</p>';$('pf-cria').innerHTML='';$('pf-habs').innerHTML='';renderPfPub();return}
- const ini=parse(S.start),fim=new Date(ini);fim.setDate(fim.getDate()+DIAS-1);const meses=[];for(let d=new Date(ini.getFullYear(),ini.getMonth(),1);d<=fim;d.setMonth(d.getMonth()+1))meses.push(new Date(d));
- const hj=today();if(PFMES===null){const k=meses.findIndex(x=>x.getFullYear()===hj.getFullYear()&&x.getMonth()===hj.getMonth());PFMES=k<0?(hj<ini?0:meses.length-1):k}
- PFMES=Math.max(0,Math.min(meses.length-1,PFMES));const M=meses[PFMES],y=M.getFullYear(),mo=M.getMonth(),nd=new Date(y,mo+1,0).getDate();
- let cal='',perf=0,soma=0,cont=0;const pm={};for(const m of ativas())pm[m.id]={f:0,t:0};
- for(let k=0;k<M.getDay();k++)cal+='<span class="pd vz"></span>';
- for(let dd=1;dd<=nd;dd++){const dt=new Date(y,mo,dd),d=Math.round((dt-ini)/864e5);let cls='out',tt=`${dd}/${mo+1}: fora do plano`,lv='';
-  if(d>=0&&d<DIAS){if(dt>hj){cls='fut';tt=`${dd}/${mo+1}: ainda não chegou`}else{const r=diaInfo(d),pc=r.t?r.f/r.t:0;cls='on';lv=` style="--p:${pc.toFixed(2)}"`;tt=`${dd}/${mo+1}: ${Math.round(pc*100)}% das metas`;if(r.t&&r.f>=r.t)perf++;if(r.t){soma+=pc;cont++}
-    const w=Math.floor(d/7)+1,i=d%7,ds=fmt(dt);for(const m of ativas()){if(m.ini&&m.ini>ds)continue;const c=cells(w,m)[i];if((m.sem||7)<7&&m.tipo!=='frac'){if(c)pm[m.id].f+=c===1?1:.5;continue}pm[m.id].t++;pm[m.id].f+=c===1?1:c===2?.5:0}}}
-  cal+=`<span class="pd ${cls}${fmt(dt)===fmt(hj)?' hj':''}"${lv} title="${tt}">${dd}</span>`}
+ const ini=parse(S.start),hj=today(),fim=hj>ini?hj:ini,meses=[];for(let d=new Date(ini.getFullYear(),ini.getMonth(),1);d<=fim;d.setMonth(d.getMonth()+1))meses.push(new Date(d));
+ if(PFMES===null)PFMES=meses.length-1;
+ PFMES=Math.max(0,Math.min(meses.length-1,PFMES));const M=meses[PFMES],y=M.getFullYear(),mo=M.getMonth(),MD=mesDados(y,mo),{perf,soma,cont,pm}=MD;
+ let cal='';for(let k=0;k<MD.pad;k++)cal+='<span class="pd vz"></span>';
+ for(const o of MD.dias)cal+=`<span class="pd ${o.cls}${fmt(o.dt)===fmt(hj)?' hj':''}"${o.cls==='on'?` style="--p:${o.pc.toFixed(2)}"`:''} title="${o.tt}">${o.dd}</span>`;
  const NM=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
  $('pf-pano').innerHTML=`<div class="pmn"><button class="btn" data-mes="-1" ${PFMES?'':'disabled'} aria-label="Mês anterior">‹</button><b class="pf">${NM[mo]} de ${y}</b><button class="btn" data-mes="1" ${PFMES<meses.length-1?'':'disabled'} aria-label="Próximo mês">›</button></div>
   <div class="pres"><span><b>${cont?Math.round(soma/cont*100):0}%</b><small>média do mês</small></span><span><b>${perf}</b><small>${perf===1?'dia perfeito':'dias perfeitos'}</small></span><span><b>${cont}</b><small>${cont===1?'dia contado':'dias contados'}</small></span></div>
@@ -1606,16 +1701,24 @@ function renderPfExtra(){const p=S.perfil;if(!p)return;const at=ativas(),w=curWe
  renderPfPub()}
 const HMINI={};function habMini(id){const k=id+'|'+SC.k;if(!HMINI[k]){const c=document.createElement('canvas'),src=SC.habitat(SC.k,id);c.width=240;c.height=135;const x=c.getContext('2d');x.imageSmoothingEnabled=false;x.drawImage(src,0,0,240,135);HMINI[k]=c}
  const o=document.createElement('canvas');o.width=240;o.height=135;o.getContext('2d').drawImage(HMINI[k],0,0);return o}
-function renderPfPub(){const p=S.perfil,fav=p.fav&&CRN[p.fav]&&ENG.un.has(p.fav)?CRN[p.fav]:null,mp=ativas().filter(metaPub);
- $('pf-pubv').innerHTML=`<div class="ppv"><span class="ppa">${avHTML()}</span><div><b>${esc(p.nome)}</b><small>${CR.filter(c=>ENG.un.has(c.num)).length} criaturas · ${habs().tem.length} ${habs().tem.length===1?'habitat':'habitats'}${fav?` · favorita: ${esc(fav.name)}`:''}</small></div></div>
+function renderPfPub(){const p=S.perfil,fav=p.fav&&CRN[p.fav]&&ENG.un.has(p.fav)?CRN[p.fav]:null,mp=ativas().filter(metaPub),un=CR.filter(c=>ENG.un.has(c.num)).sort((a,b)=>a.num-b.num),H=habs(),Mm=memLimpo(),MX=48;
+ const hb=SC.HABS.filter(h=>H.tem.includes(h.id));
+ $('pf-pubv').innerHTML=`<div class="ppv"><span class="ppa">${avHTML()}</span><div><b>${esc(p.nome)}</b><small>${un.length} ${un.length===1?'criatura':'criaturas'} · ${hb.length} ${hb.length===1?'habitat':'habitats'}${fav?` · favorita: ${esc(fav.name)}`:''}</small></div></div>
   <p class="psub">Metas que aparecem: ${mp.length?mp.map(m=>`<span class="ptg" style="--c:${m.cor}">${esc(m.nome)}</span>`).join(' '):'<i>nenhuma</i>'}</p>
-  <p class="hint2">Os amigos só veem o nome das metas escolhidas. O progresso, o panorama e as marcações ficam só com você.</p>`}
-$('pf-pub').addEventListener('change',e=>{S.perfil.metasAmigos=e.target.checked;save();renderPerfil()});
-$('pf-mlist').addEventListener('click',e=>{const b=e.target.closest('[data-vis]');if(!b||b.disabled)return;const p=S.perfil,o=new Set(p.ocultas||[]);o.has(b.dataset.vis)?o.delete(b.dataset.vis):o.add(b.dataset.vis);p.ocultas=[...o];save();renderPfExtra()});
+  <h4 class="ppt">Criaturas desbloqueadas</h4>${un.length?`<div class="pcg ro">${un.slice(0,MX).map(c=>`<span class="pcc" title="${esc(c.name)}"><span class="sr-only">${esc(c.name)}</span>${artHTML(c)}</span>`).join('')}${un.length>MX?`<span class="pcc pmais">+${un.length-MX}</span>`:''}</div>`:'<p class="hint2">Nenhuma criatura ainda.</p>'}
+  <h4 class="ppt">Habitats desbloqueados</h4><div class="pphg">${hb.map(h=>{const L=(Mm[h.id]||[]).map(n=>CRN[n]).filter(Boolean);return `<div class="pphc" style="--c:${h.cor}"><span class="phi" data-hpub="${h.id}"></span><b>${esc(h.n)}</b>${L.length?`<div class="ppcr">${L.map(c=>`<span title="${esc(c.name)}"><span class="sr-only">${esc(c.name)}</span>${artHTML(c)}</span>`).join('')}</div>`:'<small>Nenhuma criatura morando aqui.</small>'}</div>`}).join('')}</div>
+  <p class="hint2">Os amigos veem suas criaturas, seus habitats e o nome das metas que você escolher. O progresso, o panorama e as marcações ficam só com você.</p>`;
+ document.querySelectorAll('#pf-pubv [data-hpub]').forEach(el=>el.replaceChildren(habMini(el.dataset.hpub)))}
+$('cf-vis').addEventListener('click',e=>{const b=e.target.closest('[data-vis]');if(!b||b.disabled)return;const p=S.perfil,o=new Set(p.ocultas||[]);o.has(b.dataset.vis)?o.delete(b.dataset.vis):o.add(b.dataset.vis);p.ocultas=[...o];save();renderPerfil()});
 $('pf-pano').addEventListener('click',e=>{const b=e.target.closest('[data-mes]');if(!b)return;PFMES+=+b.dataset.mes;renderPfExtra()});
 document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g&&!g.closest('#bal'))goTab(g.dataset.go)});
 $('pf-fav').onclick=()=>{const un=CR.filter(c=>ENG.un.has(c.num));if(!un.length)return;openPick('Escolha sua criatura favorita',un,n=>{S.perfil.fav=n;save();renderPerfil()})};
-$('pf-pers').onclick=()=>goTab('perfil','cfg');
+$('pf-pers').onclick=()=>abrirCfg(true);
+$('cfg-volta').onclick=()=>abrirCfg(false);
+/* Personalizar fica escondido e só abre pelo botão azul (Patch 1.5) */
+function abrirCfg(on,quieto){const tp=$('tab-perfil'),era=tp.classList.contains('cfg-on');tp.classList.toggle('cfg-on',on);$('cfg').hidden=!on;if(quieto)return;
+ if(on){renderCfg();APP.scrollTo({top:0,behavior:'auto'});setTimeout(()=>$('cfg-tit').focus({preventScroll:true}),30)}else if(era){APP.scrollTo({top:0,behavior:'auto'});setTimeout(()=>$('pf-pers').focus({preventScroll:true}),30)}}
+document.addEventListener('click',e=>{if(!e.target.closest('[data-edmetas]'))return;if(!S.perfil)return showEntrada();renderCfg();$('ov-edmetas').hidden=false});
 $('pf-glos').onclick=()=>goTab('dex');
 function openPick(tit,list,cb){$('pk-tit').textContent=tit;$('pk-list').innerHTML=list.map(c=>`<button class="pkc" data-n="${c.num}"><span class="sil">${artHTML(c)}</span><small>#${pad3(c.num)} ${esc(c.name)}</small></button>`).join('');$('ov-pick').hidden=false;PICKCB=cb}
 let PICKCB=null;$('pk-list').addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(!b)return;$('ov-pick').hidden=true;PICKCB&&PICKCB(+b.dataset.n)});
@@ -1626,8 +1729,10 @@ function renderCfg(){const p=S.perfil;if(!p)return;const gg=p.modo==='google';
  $('cf-del').textContent=gg?'Apagar minha conta e meus dados':'Apagar meus dados deste aparelho';
  $('cf-nome').value=p.nome;$('cf-pub').checked=!!p.metasAmigos;
  const un=CR.filter(c=>ENG.un.has(c.num));
- $('cf-av').innerHTML=(USER&&USER.photo?`<button class="avopt${p.av==='g'?' on':''}" data-av="g"><span class="avc">${avHTML('g')}</span><small>Foto do Google</small></button>`:'')+avLista(p.av)+
-  `<button class="avopt${p.av.startsWith('c:')?' on':''}" data-av="pick" ${un.length?'':'disabled'}><span class="avc">${p.av.startsWith('c:')?avHTML():icon('scroll')}</span><small>${un.length?'Uma criatura':'Criaturas (encontre uma)'}</small></button>`;
+ $('cf-avatual').innerHTML=avHTML();$('cf-avnome').textContent=avNome(p.av);
+ $('cf-vis').innerHTML=ativas().map(m=>{const pub=metaPub(m);return `<div class="pmi" style="--c:${m.cor}"><i class="pmd"></i><div class="pmt"><b>${esc(m.nome)}</b><small>${pub?'Amigos veem o nome':'Escondida dos amigos'}</small></div>
+   <button class="pvis${pub?' on':''}" data-vis="${m.id}" aria-pressed="${pub}" aria-label="${esc(m.nome)}: ${pub?'visível para amigos':'oculta'}" ${p.metasAmigos?'':'disabled'}>${icon('eye')}<span>${pub?'Visível':'Oculta'}</span></button></div>`}).join('')||'<p class="hint2">Nenhuma meta ativa.</p>';
+ renderAvOpts();
  $('cf-metas').innerHTML=metas().map((m,k)=>`<div class="mt1" style="--c:${m.cor}">
   <label class="sw"><input type="checkbox" data-k="${k}" data-f="on" aria-label="Meta ${esc(m.nome)} ativa" ${m.on?'checked':''}><span></span></label>
   <div class="mtx"><input class="mn" data-k="${k}" data-f="nome" value="${esc(m.nome)}" maxlength="30" aria-label="Nome da meta"><small>${m.tipo==='frac'?'Fracionada':'Unitária'} · <label>dias/semana <input type="number" min="1" max="7" data-k="${k}" data-f="sem" value="${m.sem||7}"></label>${!m.ini?'':faltam(m)>0?` · <label>começa em <input type="date" data-k="${k}" data-f="ini" value="${m.ini}" min="${hojeS()}" max="${fimPlano()}"></label>`:` · começou em ${dm(parse(m.ini))}${m.cut?'':' (corte o laço!)'}`}</small>
@@ -1635,9 +1740,15 @@ function renderCfg(){const p=S.perfil;if(!p)return;const gg=p.modo==='google';
   <div class="mtb"><input type="color" data-k="${k}" data-f="cor" value="${m.cor}" aria-label="Cor da meta">${m.pad?'':`<button class="btn" data-del="${k}" aria-label="Apagar meta">×</button>`}</div></div>`).join('');
  $('cf-cap').textContent=`${ativas().length} ${ativas().length===1?'meta ativa':'metas ativas'} = ${ativas().length} ${ativas().length===1?'cápsula sorteada':'cápsulas sorteadas'} por dia. Metas com data futura aparecem na equipe 3 dias antes, presas por um laço.`;
  iniLim($('nm-ini'))}
+function renderAvOpts(){const p=S.perfil;if(!p)return;const un=CR.filter(c=>ENG.un.has(c.num));
+ $('cf-av').innerHTML=(USER&&USER.photo?`<button class="avopt${p.av==='g'?' on':''}" data-av="g"><span class="avc">${avHTML('g')}</span><small>Foto do Google</small></button>`:'')+avLista(p.av)+
+  `<button class="avopt${p.av.startsWith('c:')?' on':''}" data-av="pick" ${un.length?'':'disabled'}><span class="avc">${p.av.startsWith('c:')?avHTML():icon('scroll')}</span><small>${un.length?'Uma criatura':'Criaturas (encontre uma)'}</small></button>`;}
+function avNome(av){if(av==='g')return 'Foto do Google';if(av&&av.startsWith('c:')){const c=CRN[+av.slice(2)];return c?`Criatura: ${c.name}`:'Uma criatura'}const a=AVS.find(x=>x.id===av||x.nn===avNum(av));return a?a.n:'Avatar'}
+$('cf-avtroca').onclick=()=>{renderAvOpts();$('ov-av').hidden=false};
 $('cf-pub').addEventListener('change',e=>{S.perfil.metasAmigos=e.target.checked;save();renderPerfil()});
 $('cf-nome').addEventListener('change',e=>{const n=e.target.value.trim();if(!n)return;S.perfil.nome=n.slice(0,30);save();renderBar();renderPerfil()});
 $('cf-av').addEventListener('click',e=>{const b=e.target.closest('[data-av]');if(!b||b.disabled)return;
+ $('ov-av').hidden=true;
  if(b.dataset.av==='pick'){openPick('Use uma criatura como foto',CR.filter(c=>ENG.un.has(c.num)),n=>{S.perfil.av='c:'+n;save();renderBar();renderPerfil()});return}
  S.perfil.av=b.dataset.av;save();renderBar();renderPerfil()});
 function ensureMetas(){if(!S.metas)S.metas=DEFM.map(m=>({...m}))}
@@ -1659,7 +1770,7 @@ $('nm-form').addEventListener('submit',e=>{e.preventDefault();ensureMetas();cons
  setStat(ini===hojeS()?`Meta “${m.nome}” criada! Corte o laço na equipe de hoje.`:`Meta “${m.nome}” criada! Ela aparece na equipe 3 dias antes de ${dm(parse(ini))}.`)});
 $('nm-form').addEventListener('input',()=>$('nm-err').textContent='');
 $('tbuser').onclick=()=>{if(!S.perfil)return showEntrada();goTab('perfil')};
-$('tbcfg').onclick=()=>{if(!S.perfil)return showEntrada();goTab('perfil','cfg')};
+$('tbcfg').onclick=()=>{if(!S.perfil)return showEntrada();setTab('perfil');abrirCfg(true)};
 /* ---------- reportar bug ---------- */
 let BUGFOTO=null;
 const BGT={bug:{l:'O que aconteceu?',ph:'Conte o que você estava fazendo e o que deu errado.',ok:'Enviar bug',d:'Seu relato de bug foi enviado para o criador do planner.'},melhoria:{l:'Qual é a sua ideia?',ph:'Conte o que você gostaria de ver no planner e por quê.',ok:'Enviar sugestão',d:'Sua sugestão foi enviada para o criador do planner.'}};
@@ -1722,7 +1833,14 @@ let temaIni='auto';try{temaIni=localStorage.getItem('planner-tema')||'auto'}catc
 $('tbtema').onclick=()=>{setTema(TEMA==='light'?'dark':TEMA==='dark'?'auto':'light',true);const i=$('tbtemaic');i.classList.remove('spin');void i.offsetWidth;i.classList.add('spin')};
 paintIcons();setTema(temaIni);
 /* ---------- cenário ---------- */
-function paintWorld(){$('pano').replaceChildren(SC.panorama(SC.k));$('mundo').style.backgroundImage=`url(${SC.terrace(SC.k).toDataURL()})`;HKEY=null;if(tab==='hab')renderHabs()}
+/* tela de fundo única do tamanho da tela, com a luz da hora do dia (Patch 1.5) */
+let FUNDO={k:'',W:0,H:0},tFundo=0;
+function paintFundo(force){const cv=$('fundo');if(!cv)return;const vw=document.documentElement.clientWidth||innerWidth,vh=Math.max(innerHeight,document.documentElement.clientHeight),s=Math.max(1.5,vw/640),W=Math.round(vw/s),H=Math.round(vh/s);
+ if(!force&&FUNDO.k===SC.k&&FUNDO.W===W&&Math.abs(FUNDO.H-H)<=FUNDO.H*.15)return;
+ const B=Math.round(($('pano').getBoundingClientRect().bottom-APP.getBoundingClientRect().top+APP.scrollTop)/s);
+ const src=SC.fundo(SC.k,W,H,B);cv.width=W;cv.height=H;cv.getContext('2d').drawImage(src,0,0);FUNDO={k:SC.k,W,H}}
+addEventListener('resize',()=>{clearTimeout(tFundo);tFundo=setTimeout(()=>paintFundo(),250)});
+function paintWorld(){paintFundo(true);HKEY=null;if(tab==='hab')renderHabs()}
 SC.onChange(paintWorld);
 /* ---------- início ---------- */
 setStat(load()?'Salvo neste aparelho':'Este navegador não deixou ler os dados salvos.',false);
