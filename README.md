@@ -16,8 +16,6 @@ planner-rotina/
 │   └── capsulas/              ← COLOQUE AQUI os GIFs das 12 cápsulas
 ├── ferramentas/
 │   └── validar_elenco.py      ← confere o elenco e as artes
-└── .github/workflows/
-    └── validar.yml            ← roda o validador a cada envio
 ```
 
 ## Como adicionar suas artes
@@ -111,6 +109,13 @@ Sobre a visibilidade:
 
 
 
+
+## Ajustes da auditoria (18/12/2026)
+
+- **Fotos de perfil:** no GitHub Pages, o planner pede ao GitHub a lista da pasta `artes/avatares` uma vez (guardada por 6 horas). Fora do GitHub Pages ele procura `artes/avatares/lista.json` (uma lista com os nomes dos arquivos, por exemplo `["01.png","02.png"]`) e, se não houver, testa `01.png`, `02.png`… até o primeiro que faltar.
+- **Cápsulas:** com o `capsulas.csv` preenchido, o planner não procura mais `artes/capsulas/1.png … 12.png` (isso gerava erros 404 a cada abertura).
+- **Prévia ao compartilhar o link:** a imagem é o `og-image.png` na raiz.
+
 ## Patch Beta 1.3
 
 - **Fotos de perfil:** as opções de foto vêm da pasta `artes/avatares`. Nomeie as imagens em sequência: `01.png`, `02.png`, `03.png`… (também vale `.gif`, `.jpg` ou `.webp`). O planner lê a partir do `01` e para no primeiro número que faltar. Imagens quadradas ficam melhores.
@@ -183,7 +188,7 @@ O Bestiário é calculado a partir das suas marcações. Por isso, restaurar o b
 
 ## Validador
 
-A cada envio que mexe no `elenco.csv` ou na pasta `artes/`, o GitHub roda o validador. Ele aparece na aba **Actions**: com um ✓ verde está tudo certo, com um ✗ vermelho é preciso corrigir algo.
+O validador roda no computador (`python ferramentas/validar_elenco.py`). Ele não roda sozinho no GitHub: para isso seria preciso criar o arquivo `.github/workflows/validar.yml` pelo botão **Add file → Create new file** do GitHub (a pasta `.github` não vai junto quando se arrasta arquivos pelo site).
 
 Para rodar no seu computador:
 

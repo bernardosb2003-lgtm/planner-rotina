@@ -1,5 +1,21 @@
 [
   {
+    "id": "2026-12-18-aud",
+    "titulo": "Beta 1.3.1 · Ajustes de acessibilidade e leitura",
+    "data": "18 de dez. de 2026",
+    "itens": [
+      "As janelas abrem por cima da barra superior, recebem o foco, fecham com Esc e não deixam o Tab escapar",
+      "Todas as abas da barra inferior mostram o nome",
+      "Menos cenário e cabeçalho antes do conteúdo: a equipe do dia aparece mais cedo",
+      "“Suas metas na fase” mostra as metas que você escolheu, com a frequência certa",
+      "Toque no dia (Seg, Ter…) no topo da grade para ver a equipe daquele dia, e use “Voltar para hoje”",
+      "Contador de dias seguidos nas metas diárias",
+      "Cores e letras com mais contraste e tamanho mínimo de 12 px",
+      "Carrega mais rápido: menos pedidos para descobrir avatares e cápsulas",
+      "Link compartilhado agora mostra uma prévia com imagem"
+    ]
+  },
+  {
     "id": "2026-12-17-b13",
     "titulo": "Beta 1.3 · Layout e perfil",
     "data": "17 de dez. de 2026",

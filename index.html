@@ -12,7 +12,16 @@
 <meta name="apple-mobile-web-app-title" content="Planner">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Planner de Rotina</title>
-<meta name="description" content="Planner de rotina de 12 semanas para academia, água, alimentação e leitura. Cada meta tem um elemento (Luta, Água, Planta e Psíquico): o dia começa com uma cápsula em pixel art, uma criatura original sai na metade da meta e evolui quando ela é cumprida. Tem grade semanal de hábitos, um bestiário com as criaturas desbloqueadas (elenco e artes definidos pelo usuário), contador de água com copo e garrafa, barras de progresso, lista de livros e espaços para imagens personalizadas.">
+<meta name="description" content="Planner de hábitos de 12 semanas: água, treino, alimentação e leitura. Cumpra as metas e colecione criaturas em pixel art.">
+<link rel="canonical" href="https://bernardosb2003-lgtm.github.io/planner-rotina/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:title" content="Planner de rotina">
+<meta property="og:description" content="Planner de hábitos de 12 semanas. Cumpra as metas e colecione criaturas em pixel art.">
+<meta property="og:url" content="https://bernardosb2003-lgtm.github.io/planner-rotina/">
+<meta property="og:image" content="https://bernardosb2003-lgtm.github.io/planner-rotina/og-image.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Inter:wght@400;500;600&family=Pixelify+Sans:wght@500;700&display=swap" rel="stylesheet">
 <style>
@@ -233,7 +242,7 @@ html,body{height:100%;overflow:hidden}body{padding:0!important;overscroll-behavi
 .tbw .tb{pointer-events:auto;box-shadow:0 6px 18px rgba(0,0,0,.25)}
 #pano canvas{max-height:clamp(150px,26vw,270px)!important}
 #pano{padding-top:calc(env(safe-area-inset-top) + 0px)!important;background:#5fb24e}
-main.band{padding-top:0!important;margin-top:-8px}
+#gradeb{padding-top:0!important;margin-top:-8px}
 /* barra inferior estável */
 #bnav{transform:translateZ(0);-webkit-transform:translateZ(0);will-change:transform}
 body.kb #bnav{display:none}body.kb #app{padding-bottom:0}
@@ -380,19 +389,19 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
 
 </style>
 <div class="tbw"><div class="tb" id="topbar">
-  <button class="tbu" id="tbuser" title="Perfil"><span class="av" id="tbav"></span><b id="tbname">Visitante</b></button>
+  <button class="tbu" id="tbuser" title="Perfil" aria-label="Abrir o perfil"><span class="av" id="tbav"></span><b id="tbname">Visitante</b></button>
   <span class="tbsep" aria-hidden="true"></span>
   <span class="tbc" id="tbcr" title="Criaturas encontradas"><span class="ic" data-ic="paw"></span><b id="tbcrn">0</b></span>
   <span class="tbc" id="tbhb" title="Habitats desbloqueados"><span class="ic" data-ic="house"></span><b id="tbhbn">1/6</b></span>
   <span class="tbsp"></span>
   <button class="rb rb-y" id="tbtema" title="Aparência"><span class="ic" id="tbtemaic"></span></button>
-  <button class="rb" id="tbnv" title="Novidades" aria-label="Novidades do planner"><span class="ic" data-ic="scroll"></span><span class="bd" id="tbnvb" hidden></span></button>
-  <button class="rb rb-bug" id="tbbug" title="Reportar bug ou sugerir melhoria" aria-label="Reportar bug ou sugerir melhoria"><span class="ic" data-ic="bug"></span><span class="bx" aria-hidden="true">!</span></button>
+  <button class="rb" id="tbnv" title="Novidades" aria-label="Novidades"><span class="ic" data-ic="scroll"></span><span class="bd" id="tbnvb" aria-hidden="true" hidden></span></button>
+  <button class="rb rb-bug" id="tbbug" title="Reportar bug ou sugerir melhoria" aria-label="Reportar bug ou sugerir melhoria"><span class="ic" data-ic="bug"></span></button>
   <button class="rb rb-g" id="tbcfg" title="Configurações" aria-label="Configurações"><span class="ic" data-ic="gear"></span></button>
   <button class="tbx" id="tbacct" hidden>Sair da conta</button>
   <span id="acct" hidden></span>
 </div></div>
-<div id="app">
+<div id="app" tabindex="0" aria-label="Conteúdo do planner">
 <div id="pano" aria-hidden="true"></div>
 <div id="mundo">
 
@@ -416,7 +425,7 @@ h1{font-size:clamp(32px,6vw,46px);font-weight:800}
 .tabs button[aria-selected=true]{color:var(--ink);border-color:var(--ink)}
 #tabn{font-size:12px;font-weight:600;background:var(--pn);border-radius:999px;padding:2px 7px;margin-left:2px}
 </style>
-<header class="band" style="padding-bottom:6px"><div class="wrap">
+<header class="band" id="cab" style="padding-bottom:6px"><div class="wrap">
   <div class="top">
     <div><h1>Planner de rotina</h1><div class="stat" id="stat">Carregando…</div></div>
     
@@ -426,6 +435,7 @@ h1{font-size:clamp(32px,6vw,46px);font-weight:800}
   <div class="nav"><button class="btn" id="prev" aria-label="Semana anterior">‹</button><h2 id="wt">Semana 1</h2><button class="btn" id="next" aria-label="Próxima semana">›</button></div>
   </div>
 </div></header>
+<main id="conteudo">
 <div id="tab-plan">
 
 <style>
@@ -453,7 +463,7 @@ h1{font-size:clamp(32px,6vw,46px);font-weight:800}
 @media(max-width:380px){.acts .btn{padding:0 8px;font-size:13px}}
 </style>
 <section class="band" style="padding-top:22px" id="equipe"><div class="wrap">
-  <div class="teamh"><h2 id="th">Equipe de hoje</h2><p id="teamn"></p></div>
+  <div class="teamh"><div class="thl"><h2 id="th">Equipe de hoje</h2><button class="btn hoje" id="voltaHoje" hidden>Voltar para hoje</button></div><p id="teamn"></p></div>
   <div class="team" id="team"></div>
   <div id="tavisos"></div>
 </div></section>
@@ -482,12 +492,12 @@ h1{font-size:clamp(32px,6vw,46px);font-weight:800}
 .empty{padding:14px;border-radius:12px;background:var(--now);margin-bottom:12px;font-size:15px}
 @media(max-width:640px){.gh,.row{grid-template-columns:minmax(0,1fr);gap:8px}.gh .sp{display:none}.ds,.cs{gap:4px}.c{border-radius:8px}}
 </style>
-<main class="band" style="padding-top:8px"><div class="wrap">
+<section class="band" id="gradeb" style="padding-top:8px"><div class="wrap">
   <h2>Grade da semana</h2>
   <div id="hint"></div>
   <div id="grid"></div>
   <div class="legend"><span><i></i>1 toque: feito</span><span><i class="f"></i>Feito (evolui)</span><span><i class="h"></i>2 toques: metade / versão mínima (sai da cápsula)</span><span>Na linha Água, o toque só escolhe o dia</span></div>
-</div></main>
+</div></section>
 
 <style>
 .sum{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:24px 40px;padding:clamp(18px,3vw,32px)}
@@ -592,7 +602,7 @@ h1{font-size:clamp(32px,6vw,46px);font-weight:800}
       <div class="prow"><div class="pill2" id="pf-metas"></div><button class="pill2 pg2" id="pf-glos" title="Abrir o Bestiário"></button></div>
       <p class="pdesde" id="pf-desde"></p></div>
     <button class="pfav" id="pf-fav"></button>
-    <div class="pami"><b class="pf">Amigos</b><p>Em breve: convide amigos por link para ver as metas e as criaturas de cada um.</p></div>
+    <p class="pami1">Amigos: em breve você vai poder convidar amigos por link.</p>
     <button class="btn ppers" id="pf-pers">Personalizar</button>
   </div>
   <div class="psecs">
@@ -646,6 +656,81 @@ h1{font-size:clamp(32px,6vw,46px);font-weight:800}
 .img.sil{filter:brightness(0) invert(.55);opacity:.75}
 .fil .new{border-style:dashed}
 </style>
+</main>
+</div><!-- /mundo -->
+</div><!-- /app -->
+<style>
+/* ===== auditoria (18/12): acessibilidade, legibilidade e primeira dobra ===== */
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+/* navegadores sem light-dark(): cores fixas */
+@supports not (color:light-dark(#fff,#000)){
+ :root{--bg:#ffffff;--ink:#15181c;--mut:#5c636d;--line:#e3e6ea;--pn:#f4f5f7;--now:#fff1b8}
+ :root[data-theme=dark]{--bg:#121417;--ink:#eef0f2;--mut:#9aa3ad;--line:#2a2f36;--pn:#1b1f25;--now:#3b3416}
+ @media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#121417;--ink:#eef0f2;--mut:#9aa3ad;--line:#2a2f36;--pn:#1b1f25;--now:#3b3416}}
+}
+/* janelas fora do #app: campos com 16 px (sem zoom no iPhone) */
+.ov input,.ov select,.ov textarea{font-size:16px}
+.ov [role=dialog]:focus{outline:none}
+/* aviso flutuante */
+.toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:70;max-width:min(92vw,460px);padding:10px 16px;border-radius:12px;background:#1d1b26;color:#fff;font:600 14px/1.4 Inter,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.3);text-align:center}
+.toast.warn{background:#7a2416}.toast[hidden]{display:none}
+/* primeira dobra: cabeçalho só na aba Metas e cenário menor */
+body:not(.aba-plan) #cab{display:none}
+#pano canvas{max-height:clamp(96px,18vw,180px)!important;height:auto!important;object-fit:cover;object-position:center 60%}
+body:not(.aba-plan) #pano canvas{height:96px!important;max-height:96px!important;width:100%}
+@media(max-width:480px){#pano canvas{height:clamp(110px,30vw,140px)!important}body:not(.aba-plan) #pano canvas{height:96px!important}}
+#cab h1{font-size:clamp(26px,3.4vw,32px)!important}
+/* abas inferiores: nome visível em todas */
+#bnav .bi b{display:block!important;position:static!important;font:600 12px Inter,sans-serif;letter-spacing:0;margin-top:2px;text-shadow:0 1px 0 #0b1030}
+#bnav .bi b::before,#bnav .bi b::after{content:none!important}
+#bnav .bi .ic svg,#bnav .bav{width:28px!important;height:28px!important}
+#bnav .bi{height:64px!important;max-width:150px;justify-content:center}
+#bnav .bi[aria-current=page]{flex-grow:1.3;background:linear-gradient(#6f8fe6,#3c5bb8);box-shadow:inset 0 3px 0 #a9c1ff,inset 0 -4px 0 #26387a}
+#bnav .bi[aria-current=page] .ic{transform:translateY(-2px) scale(1.12)}
+#bnav .bi[aria-current=page] b{font-weight:800}
+#bnav .bi .bs{font:700 12px Inter,sans-serif;top:2px;padding:0 5px}
+#bnav .bi[aria-current=page] .bs{display:none}
+#app{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+/* contraste: cor da meta escurecida quando vira fundo de texto branco */
+.tag,.btn.col,.omc,.hsel.on,.pmd+.pmt .ptag{background-color:color-mix(in srgb,var(--c) 60%,#000)!important}
+.btn.col{border-color:color-mix(in srgb,var(--c) 60%,#000)}
+.ppers{background:#1a66c9!important;color:#fff!important}
+.be.lk b,.be.lk small{color:#6b5a3e!important}.glh span{color:#6b5a3e!important}
+/* tipografia: títulos em Archivo; Pixelify só em nomes do jogo; números em Inter */
+h2.pf,.dexh h2,.psh h3,.glh b,#cab h1,.dlg2 h2.pf,.sum h2{font-family:Archivo,Inter,sans-serif!important;font-weight:800!important;letter-spacing:-.01em}
+.habc,.glh span,.tbc b,.pres b,.pmn b,#hp-n,.hablk b,.laco .cdn,.rl-n,.bd,.pdn,.pd{font-family:Inter,sans-serif!important}
+/* texto mínimo: 12 px (13 px em rótulos interativos) */
+.tag,#mundo .tag,.de .tag{font-size:12px!important}
+#mundo .dh,.dh{font-size:12px!important}
+.pdn,.pleg,.phc small,.hpc em,.pkc small,.bd{font-size:12px!important}
+.pvis{font-size:13px!important}.pmr small,.ppv small,.pmt small,.psub,.phc small{font-size:12px!important}
+/* cabeçalho de dia vira botão para escolher o dia */
+button.dh{border:0;background:none;color:inherit;font:inherit;cursor:pointer;border-radius:8px;padding:2px 0;width:100%}
+button.dh:hover{background:var(--now)}
+.c.now{box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--ink) 25%,transparent)}
+.thl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}.thl h2{margin:0}
+.btn.hoje{min-height:36px;font-size:13px;font-weight:700}
+.seq{margin:2px 0 0;font:700 12px Inter,sans-serif;color:color-mix(in srgb,var(--c) 65%,var(--ink))}
+/* alvos de toque */
+@media(max-width:400px){#mundo .phases{display:flex!important;overflow-x:auto;scroll-snap-type:x mandatory;gap:10px;padding-bottom:4px;scrollbar-width:thin}#mundo .phases>.ph{flex:0 0 80%;scroll-snap-align:start}#mundo .wk button{height:42px!important;font-size:14px!important}}
+.chk{min-height:44px}.chk input{width:22px;height:22px}
+.rodape a,.hint2 a[href="legal.html"]{display:inline-block;padding:10px 4px}
+/* barra superior mais limpa: uma cor de borda só */
+.tb .rb{border-color:rgba(255,255,255,.22)!important}
+.pami1{margin:10px 0 0;font-size:13px;color:var(--mut)}
+#app:focus{outline:none}
+/* aba Metas no computador: título e semana na mesma linha, cenário mais baixo */
+@media(min-width:900px){
+ #pano canvas{max-height:clamp(96px,11vw,150px)!important}
+ #cab .wrap{display:grid;grid-template-columns:auto 1fr;column-gap:28px;align-items:center}
+ #cab .top{margin:0}#planhead{display:contents}
+ #cab .nav{grid-column:2;grid-row:1;margin:0;justify-self:end;min-width:min(100%,460px)}
+ #cab .nav h2{font-size:24px!important}
+ #phases{grid-column:1/-1;margin:14px 0 0!important}
+ #equipe{padding-top:10px!important}
+}
+</style>
+<div id="toast" class="toast" role="status" hidden></div><div id="anuncio" class="sr-only" aria-live="polite"></div>
 <div class="ov" id="ov-entrada" hidden><div class="dlg2" role="dialog" aria-modal="true" aria-labelledby="en-t">
   <h2 class="pf" id="en-t">Bem-vindo ao Planner!</h2><p>Escolha como quer começar.</p>
   <form id="en-form"><label class="fl">Seu nome <input id="en-nome" maxlength="30" autocomplete="nickname" placeholder="Como quer ser chamado"></label>
@@ -703,11 +788,11 @@ h1{font-size:clamp(32px,6vw,46px);font-weight:800}
    <p class="err" id="bg-err"></p><button class="btn col big2" style="--c:var(--luta)" id="bg-ok">Enviar relatório</button></form>
   <div id="bg-done" hidden><p class="pf" style="font-size:20px;margin:8px 0">Obrigado!</p><p id="bg-dtxt">Seu relatório foi enviado para o criador do planner.</p><button class="btn big2" data-fechar>Fechar</button></div></div></div>
 <nav id="bnav" aria-label="Seções">
-  <button class="bi" data-tab="hab" aria-selected="false"><span class="ic" data-ic="nhab"></span><b>Habitats</b><span class="bd" id="bn-hab-b" hidden></span></button>
-  <button class="bi" data-tab="dex" aria-selected="false"><span class="ic" data-ic="ndex"></span><b>Bestiário</b></button>
-  <button class="bi" data-tab="plan" aria-selected="true"><span class="ic" data-ic="nmet"></span><b>Metas</b><span class="bd" id="bn-plan-b" hidden></span></button>
-  <button class="bi" data-tab="amigos" aria-selected="false"><span class="ic" data-ic="namg"></span><b>Amigos</b><span class="bs">Em breve</span></button>
-  <button class="bi" data-tab="perfil" aria-selected="false"><span class="ic bav" id="bn-av"></span><b>Perfil</b></button>
+  <button class="bi" data-tab="hab"><span class="ic" data-ic="nhab"></span><b>Habitats</b><span class="bd" id="bn-hab-b" hidden></span></button>
+  <button class="bi" data-tab="dex"><span class="ic" data-ic="ndex"></span><b>Bestiário</b></button>
+  <button class="bi" data-tab="plan" aria-current="page"><span class="ic" data-ic="nmet"></span><b>Metas</b><span class="bd" id="bn-plan-b" hidden></span></button>
+  <button class="bi" data-tab="amigos"><span class="ic" data-ic="namg"></span><b>Amigos</b><span class="bs">Em breve</span></button>
+  <button class="bi" data-tab="perfil"><span class="ic bav" id="bn-av"></span><b>Perfil</b></button>
 </nav>
 <div class="ov" id="ov-apagar" hidden><div class="dlg2" role="dialog" aria-modal="true" aria-labelledby="ap-t">
   <div class="dlgh"><h2 class="pf" id="ap-t">Apagar tudo?</h2><button class="btn" data-fechar aria-label="Fechar">×</button></div>
@@ -967,7 +1052,10 @@ const todayIdx=w=>{if(!S.start)return -1;const n=days()-(w-1)*7;return n<0?-1:n>
 const dm=d=>d.getDate()+'/'+(d.getMonth()+1);
 const dLong=d=>`${d.getDate()} de ${MES[d.getMonth()]} de ${d.getFullYear()}`;
 const pad3=n=>String(n).padStart(3,'0');
-function setStat(m,warn){const e=$('stat');e.textContent=m;e.classList.toggle('warn',!!warn)}
+let TOASTT=0;
+function setStat(m,warn){const e=$('stat');e.textContent=m;e.classList.toggle('warn',!!warn);
+ if(/^(Salvo|Sincronizando|Conectando|Atualizado|Carregando)/.test(m))return;anunciar(m);const t=$('toast');if(!t)return;t.textContent=m;t.classList.toggle('warn',!!warn);t.hidden=false;clearTimeout(TOASTT);TOASTT=setTimeout(()=>t.hidden=true,3800)}
+const anunciar=m=>{const a=$('anuncio');if(a){a.textContent='';setTimeout(()=>a.textContent=m,30)}};
 
 /* ---------- metas ---------- */
 const metas=()=>S.metas||DEFM;
@@ -980,7 +1068,12 @@ function logRef(w,i,id){const W=wk(w);if(id==='agua'){const wl=W.wl||(W.wl={});r
 const amt=(w,i,id)=>logOf(w,i,id).reduce((a,b)=>a+b,0);
 function cells(w,m){const c=raw(w,m.id);if(m.tipo!=='frac')return c;return c.map((x,i)=>{const a=amt(w,i,m.id);return a>=m.alvo?1:a>=m.alvo/2?2:x})}
 function fmtAmt(m,a){if(m.un==='ml'&&m.alvo>=1000){const L=x=>(x/1000).toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1});return `${L(a)}/${L(m.alvo)} L`}return `${a.toLocaleString('pt-BR')}/${m.alvo.toLocaleString('pt-BR')} ${esc(m.un)}`}
-function metaDesc(m,p){if(m.tipo==='frac')return m.id==='agua'?'Toque no dia para registrar':`${m.alvo.toLocaleString('pt-BR')} ${esc(m.un)} por dia`;const d=DESC[m.id];return d?v(d,p):m.sem<7?`${m.sem}× por semana`:'Uma vez por dia'}
+/* a descrição sempre parte da meta que a pessoa escolheu (frequência e quantidade); a dica da fase entra depois */
+function metaFreq(m){if(m.tipo==='frac')return `${m.alvo.toLocaleString('pt-BR')} ${esc(m.un)} por dia`;return (m.sem||7)<7?`${m.sem}× por semana`:'Todo dia'}
+function metaDesc(m,p){const d=DESC[m.id],dica=d?v(d,p):'';return metaFreq(m)+(dica?' · '+dica:'')}
+/* dias seguidos cumpridos (metas de todo dia): conta de hoje (se já feito) ou de ontem para trás */
+function seqDias(m){if(!S.start||(m.tipo!=='frac'&&(m.sem||7)<7))return 0;const hoje=days();if(hoje<0)return 0;const ini=m.ini?Math.round((parse(m.ini)-parse(S.start))/864e5):0;
+ const feito=d=>{const w=Math.floor(d/7)+1,i=d%7;return cells(w,m)[i]===1};let d=feito(hoje)?hoje:hoje-1,n=0;while(d>=Math.max(0,ini)&&feito(d)){n++;d--}return n}
 function score(w){let g=0,t=0;const by={};for(const m of ativas()){const da=diasAtivos(w,m),act=da?da.filter(Boolean).length:7;if(!act)continue;const tt=Math.min(m.sem||7,act),n=Math.min(tt,cells(w,m).filter((x,i)=>x>0&&(!da||da[i])).length);g+=n;t+=tt;by[m.id]={g:n,t:tt}}return{p:t?g/t:0,by}}
 
 /* ---------- salvar no navegador + backup ---------- */
@@ -1048,7 +1141,9 @@ function artHTML(c,gray){const a=c&&c.art;
  if(a&&a.f)return sprSVG(a.f,gray?GRAY:a.pal);return '<div class="ph0">?</div>'}
 function capHTML(n,cracked){const c=CAPCFG[n],src=(c&&c.fechada)||CAPIMG[n];return src?`<img class="img" alt="" src="${esc(src)}">`:sprSVG(CAP,CAPS[n-1],cracked?CRACK:null)}
 const capName=n=>(CAPCFG[n]&&CAPCFG[n].nome)||`Cápsula ${CAPS[n-1].n.toLowerCase()}`;
-function probeCaps(){for(let n=1;n<=CAPS.length;n++)for(const ext of ['png','gif']){const im=new Image(),src=`artes/capsulas/${n}.${ext}`;im.onload=()=>{if(!CAPIMG[n]){CAPIMG[n]=src;renderTeam()}};im.src=src}}
+let CAPCSV=false;
+function probeCaps(){if(CAPCSV)return;/* sem capsulas.csv: tenta artes/capsulas/1.png … 12.png, um por vez, e para no primeiro que faltar */
+ let n=1;const prox=()=>{if(n>CAPS.length)return;const k=n,im=new Image(),src=`artes/capsulas/${k}.png`;im.onload=()=>{CAPIMG[k]=src;renderTeam();n++;prox()};im.onerror=()=>{};im.src=src};prox()}
 function loadCaps(txt){const rows=csvRows(txt);if(rows.length<2)return;const head=rows.shift().map(h=>h.toLowerCase());const g=(r,k)=>{const i=head.indexOf(k);return i<0?'':(r[i]||'')};
  const path=(x,n,k)=>{if(!x)return null;if(okPath(x))return x;AVISOS.push(`capsulas.csv, cápsula ${n}: “${x}” ignorado (${k}); use um caminho dentro de artes/.`);return null};
  for(const r of rows){const n=parseInt(g(r,'numero'),10);if(!(n>=1&&n<=CAPS.length))continue;
@@ -1109,6 +1204,7 @@ function slotOf(m,w,i){const d=(w-1)*7+i,dr=ENG.draws[d]&&ENG.draws[d][m.id],k=a
 function renderTeam(){
  if(!wd)return;const{w,i}=wd,ti=todayIdx(w),d=dayDate(w,i),di=(w-1)*7+i,p=ph(w);
  $('th').textContent=i===ti?'Equipe de hoje':`Equipe de ${d?DN[d.getDay()]+' '+dm(d):'dia '+(i+1)}`;
+ {const cw=S.start?curWeek():null,tt=cw?todayIdx(cw):-1;$('voltaHoje').hidden=!S.start||tt<0||tt>6||(w===cw&&i===tt)}
  $('teamn').textContent=!S.start?'Escolha a data de início para começar os sorteios.':di>days()?'Os sorteios deste dia acontecem à meia-noite dele.':di===days()?'Cumpra a meta e a criatura aparece como silhueta. Ela é revelada amanhã, quando o dia terminar.':'Estas foram as criaturas deste dia.';
  const ds=d?fmt(d):null,isHoje=i===ti,ed=editavel(w,i);
  const T=ativas().filter(m=>!m.ini||!ds||m.ini<=ds||(isHoje&&faltam(m)>=1&&faltam(m)<=3));
@@ -1121,6 +1217,7 @@ function renderTeam(){
    st=`<p class="st">${x===1?'Meta completa!':x===2?'Metade: a cápsula rachou':'Ainda não começou'}</p>`;
    act=`<button class="btn ${x===2?'col':''}" data-set="2" data-id="${m.id}" aria-pressed="${x===2}"${dis}>Metade</button><button class="btn ${x===1?'col':''}" data-set="1" data-id="${m.id}" aria-pressed="${x===1}"${dis}>Completa</button>`}
   const f=faltam(m),lc=lock?`<div class="laco${f<=0?' pronto':''}"${f<=0?` data-cut="${m.id}" role="button" tabindex="0" aria-label="Cortar o laço e liberar ${esc(m.nome)}"`:''}><span class="cdn pf">${f>1?`Começa em ${f} dias`:f===1?'Começa amanhã':'Toque no laço!'}</span><span class="lb l"></span><span class="lb r"></span><span class="bow">${BOW}</span></div>`:'';
+  {const q=seqDias(m);if(q>=2)st+=`<p class="seq">${q} dias seguidos</p>`}
   return `<article class="card px${lock?' trav':''}" style="--c:${m.cor}">${lc}<div class="hd hd1"><span class="tag">${esc(m.nome)}</span></div><div class="pic" id="pic-${m.id}">${c.html}</div><p class="nm">${esc(c.name)}${c.num?` <span class="no2">#${pad3(c.num)}</span>`:''}</p>${st}<div class="hp" aria-hidden="true"><span style="width:${pct}%"></span></div><div class="acts">${act}</div></article>`}).join('')
   :'<div class="empty">Nenhuma meta para este dia. Ative ou crie metas em Perfil → Personalizar.</div>';
  $('tavisos').innerHTML=CAPERR.map(a=>`<div class="alert">${esc(a)}</div>`).join('');
@@ -1201,6 +1298,24 @@ function showBal(n,anchor,hid){const b=$('bal');b.innerHTML=balHTML(n,hid);b.hid
  b.style.left=x+'px';b.style.top=y+'px';b.classList.toggle('below',below);b.style.setProperty('--tx',(r.left+r.width/2-x)+'px')}
 document.addEventListener('click',e=>{const t=e.target.closest('[data-bal]');if(t){e.stopPropagation();showBal(+t.dataset.bal,t);return}if(!e.target.closest('#bal'))$('bal').hidden=true});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')$('bal').hidden=true});
+/* ---------- janelas: foco, Esc e fundo bloqueado ---------- */
+const OVFIXAS=new Set(['ov-entrada','ov-metas','ov-google']); /* precisam ser respondidas */
+const FOCAVEL='button:not([disabled]),[href],input:not([disabled]):not([type=hidden]),select,textarea,[tabindex]:not([tabindex="-1"])';
+const OVPILHA=[];
+function ovAberta(){return [...document.querySelectorAll('.ov')].filter(o=>!o.hidden)}
+function fecharOv(o){if(!o||OVFIXAS.has(o.id))return false;if(o.id==='ov-rol'&&ROL.spinning)return false;
+ if(o.id==='ov-hpick'){fecharHPick();return true}if(o.id==='ov-rev'){const f=$('rv-fim');if(!f.hidden){f.click();return true}const n=$('rv-next');if(!n.hidden){n.click();return true}return false}
+ o.hidden=true;return true}
+const ovObs=new MutationObserver(ms=>{for(const m of ms){const o=m.target;if(!o.classList||!o.classList.contains('ov'))continue;
+ if(!o.hidden){if(!OVPILHA.includes(o)){OVPILHA.push(o);o._volta=document.activeElement;setTimeout(()=>{if(o.hidden)return;const d=o.querySelector('[role=dialog]')||o;if(d.contains(document.activeElement))return;
+   const alvo=o.querySelector('input:not([type=checkbox]):not([type=radio]):not([type=file]):not([disabled]),textarea')||d.querySelector(FOCAVEL);if(!d.hasAttribute('tabindex'))d.setAttribute('tabindex','-1');(alvo||d).focus({preventScroll:true})},60)}}
+ else{const k=OVPILHA.indexOf(o);if(k>=0){OVPILHA.splice(k,1);const v=o._volta;if(v&&document.contains(v)&&!OVPILHA.length)setTimeout(()=>{try{v.focus({preventScroll:true})}catch(e){}},30)}}}
+ const aberta=OVPILHA.length>0;for(const el of [$('app'),document.querySelector('.tbw'),$('bnav')])if(el){if(aberta)el.setAttribute('inert','');else el.removeAttribute('inert')}});
+document.querySelectorAll('.ov').forEach(o=>ovObs.observe(o,{attributes:true,attributeFilter:['hidden']}));
+document.addEventListener('keydown',e=>{const o=OVPILHA[OVPILHA.length-1];if(!o||o.hidden)return;
+ if(e.key==='Escape'){if(fecharOv(o))e.preventDefault();return}
+ if(e.key==='Tab'){const L=[...o.querySelectorAll(FOCAVEL)].filter(x=>x.offsetParent!==null);if(!L.length)return;const a=L[0],z=L[L.length-1];
+  if(e.shiftKey&&(document.activeElement===a||!o.contains(document.activeElement))){e.preventDefault();z.focus()}else if(!e.shiftKey&&(document.activeElement===z||!o.contains(document.activeElement))){e.preventDefault();a.focus()}}});
 /* a página rola dentro de #app: assim as barras fixas não saem do lugar no iPhone */
 const APP=$('app')||document.scrollingElement;
 (APP===document.scrollingElement?window:APP).addEventListener('scroll',()=>{$('bal').hidden=true},{passive:true});
@@ -1221,7 +1336,8 @@ $('rl-go').onclick=()=>{if(ROL.spinning||!ROL.rest)return;ROL.spinning=true;$('r
   $('rl-res').hidden=false;$('rl-nome').textContent=h.n;$('rl-prev').replaceChildren(SC.habitat(SC.k,h.id));ROL.spinning=false;HKEY=null;if(tab==='hab')renderHabs(true);renderSum();renderBar()},RM.matches?400:4400)};
 $('rl-fim').onclick=()=>{$('ov-rol').hidden=true;const id=ROL.alvo&&ROL.alvo.id;goTab('hab',id?'hw-'+id:null)};
 const TABS={plan:'',hab:'#habitat',dex:'#bestiario',amigos:'#amigos',perfil:'#perfil'};
-function setTab(t){if(!(t in TABS))t='plan';tab=t;document.querySelectorAll('#bnav [data-tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));
+function setTab(t){if(!(t in TABS))t='plan';tab=t;document.querySelectorAll('#bnav [data-tab]').forEach(b=>{if(b.dataset.tab===t)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
+ document.body.className=document.body.className.replace(/\baba-\S+/g,'').trim()+' aba-'+t;
  $('tab-plan').hidden=t!=='plan';$('planhead').hidden=t!=='plan';$('tab-hab').hidden=t!=='hab';$('tab-dex').hidden=t!=='dex';$('tab-amigos').hidden=t!=='amigos';$('tab-perfil').hidden=t!=='perfil';
  cancelAnimationFrame(HBraf);$('bal').hidden=true;renderDex();try{history.replaceState(null,'',TABS[t]||location.pathname+location.search)}catch(e){}}
 const goTab=(t,el)=>{setTab(t);const x=$(el||('tab-'+t));if(x)APP.scrollTo({top:x.getBoundingClientRect().top+APP.scrollTop-(document.querySelector('.tbw').offsetHeight||0)-8,behavior:'smooth'})};
@@ -1232,6 +1348,8 @@ if(window.visualViewport){const kb=()=>document.body.classList.toggle('kb',visua
 function renderPhases(){
  const cw=S.start?curWeek():0;
  $('phases').innerHTML=PH.map((n,i)=>`<div class="ph"><p><b>Fase ${i+1}</b> · ${n}</p><div class="wk">${[1,2,3,4].map(k=>{const w=i*4+k,p=Math.round(score(w).p*100);return `<button data-w="${w}" class="${w===sel?'sel':''} ${w===cw?'cur':''}" style="--p:${p}%" aria-label="Semana ${w}, ${p}% cumprido">${w}</button>`}).join('')}</div></div>`).join('');
+ /* no celular as fases rolam para o lado: mostra a fase da semana escolhida */
+ const c=$('phases'),f=c.querySelector('.sel');if(f&&c.scrollWidth>c.clientWidth){const ph=f.closest('.ph');c.scrollLeft=ph.offsetLeft-c.offsetLeft-4}
 }
 function renderGrid(){
  const w=sel,p=ph(w),ti=todayIdx(w),a=dayDate(w,0),b=dayDate(w,6);
@@ -1239,7 +1357,7 @@ function renderGrid(){
  $('prev').disabled=w===1;$('next').disabled=w===12;
  $('hint').innerHTML=S.start?'':'<div class="empty px">Para começar, defina o primeiro dia do plano. <button class="btn col" style="--c:var(--planta)" data-start="1">Começar hoje</button><br><small>Depois de definido, o primeiro dia não muda mais.</small></div>';
  const on=i=>wd&&wd.w===w&&wd.i===i;
- const head=`<div class="gh"><span class="sp"></span><div class="ds">${[0,1,2,3,4,5,6].map(i=>{const d=dayDate(w,i);return `<span class="dh${i===ti?' now':''}${on(i)?' on':''}">${d?DN[d.getDay()]:'Dia'}<b>${d?d.getDate():i+1}</b></span>`}).join('')}</div></div>`;
+ const head=`<div class="gh"><span class="sp"></span><div class="ds">${[0,1,2,3,4,5,6].map(i=>{const d=dayDate(w,i);return `<button class="dh${i===ti?' now':''}${on(i)?' on':''}" data-dia="${i}" aria-pressed="${on(i)}" aria-label="Ver ${d?DN[d.getDay()]+' '+dm(d):'dia '+(i+1)} na equipe">${d?DN[d.getDay()]:'Dia'}<b>${d?d.getDate():i+1}</b></button>`}).join('')}</div></div>`;
  $('grid').innerHTML=head+ativas().filter(visivel).map(m=>{const da=diasAtivos(w,m),act=da?da.filter(Boolean).length:7,t=Math.min(m.sem||7,act),c=cells(w,m),n=c.filter((x,i)=>x>0&&(!da||da[i])).length,lib=liberada(m),f=faltam(m);
   const ex=!lib?(f>0?` · começa em ${dm(parse(m.ini))}`:' · corte o laço para liberar'):'';
   return `<div class="row${lib?'':' rlk'}" style="--c:${m.cor}"><div class="hn"><i></i><div><strong>${esc(m.nome)}</strong><small>${metaDesc(m,p)}${ex}</small></div><em class="${act&&n>=t?'ok':''}">${act?`${Math.min(n,t)}/${t}`:'—'}</em></div><div class="cs">${c.map((x,i)=>{
@@ -1261,21 +1379,22 @@ function renderSum(){
  $('alerts').innerHTML=al.map(n=>`<div class="alert"><b>${esc(n)}</b> está há 2 dias sem marcar. Hoje vale a versão mínima.</div>`).join('');
  $('cats').innerHTML=ativas().filter(x=>s.by[x.id]).map(x=>{const b=s.by[x.id]||{g:0,t:0},q=b.t?Math.round(b.g/b.t*100):0;return `<div style="--c:${x.cor}"><p><b>${esc(x.nome)}</b><span>${b.g} de ${b.t}</span></p><div class="hp"><span style="width:${q}%"></span></div></div>`}).join('');
 }
-function renderGoals(){const p=ph(sel);$('gt').textContent=`Metas da fase ${p}`;$('goals').innerHTML=GOALS[p-1].map((g,k)=>`<li style="--c:${['#e8503a','#2f8fff','#3aae4a','#9b55e0'][k]}">${g}</li>`).join('')}
+function renderGoals(){const p=ph(sel);$('gt').textContent=`Suas metas na fase ${p}`;const L=ativas().filter(visivel);$('goals').innerHTML=L.length?L.map(m=>`<li style="--c:${m.cor}"><b>${esc(m.nome)}</b> · ${metaDesc(m,p)}${liberada(m)?'':m.ini>hojeS()?` · começa em ${dm(parse(m.ini))}`:' · corte o laço'}</li>`).join(''):'<li>Nenhuma meta ativa. Crie ou ative metas em Perfil → Personalizar.</li>'}
 function renderBooks(){
  const d=S.books.filter(b=>b.done).length;
  $('bc').textContent=S.books.length?`${d} ${d===1?'livro terminado':'livros terminados'} · meta na fase 3: 1 por mês`:'Nenhum livro ainda. Adicione o que você está lendo.';
  $('books').innerHTML=S.books.map((b,i)=>`<div class="bk${b.done?' done':''}"><span>${esc(b.t)}</span><button class="btn tg" data-b="${i}" aria-pressed="${!!b.done}">${b.done?'Lido':'Lendo'}</button><button class="btn" data-x="${i}" aria-label="Remover ${esc(b.t)}">×</button></div>`).join('');
 }
 function refresh(){engine();renderPhases();renderTeam();renderGrid();renderSum();renderDex()}
+$('voltaHoje').onclick=()=>{sel=curWeek();const t=todayIdx(sel);wd={w:sel,i:t};render();anunciar('Mostrando a equipe de hoje')};
 function render(){if(!wd||wd.w!==sel){const t=todayIdx(sel);wd={w:sel,i:t>=0&&t<=6?t:0}}refresh();renderGoals();renderBooks();if($('sd'))$('sd').value=S.start||''}
 
 /* meta de ontem alterada hoje: a criatura dela só é conquistada junto com as de hoje (23:59) */
 function marcaAtraso(w,i,id){const d=(w-1)*7+i;if(S.start&&d===days()-1){S.atr[d+'|'+id]=hojeS()}}
 function setCell(w,id,i,val){const c=wk(w)[id]||(wk(w)[id]=[0,0,0,0,0,0,0]);c[i]=val;marcaAtraso(w,i,id);save()}
-$('grid').addEventListener('click',e=>{const b=e.target.closest('button.c');if(!b)return;const i=+b.dataset.i,id=b.dataset.h;
- wd={w:sel,i};if(b.dataset.lk){refresh();const m=metaById(id);setStat(faltam(m)>0?`A meta “${m.nome}” começa em ${dm(parse(m.ini))}.`:`Corte o laço de “${m.nome}” na equipe de hoje para liberar a meta.`,1);return}if(b.dataset.f||!editavel(sel,i)){refresh();if(b.dataset.f)$('equipe').scrollIntoView({behavior:'smooth',block:'start'});else setStat('Só dá para alterar as metas de hoje e de ontem.',1);return}
- setCell(sel,id,i,(raw(sel,id)[i]+1)%3);refresh()});
+$('grid').addEventListener('click',e=>{const h=e.target.closest('[data-dia]');if(h){wd={w:sel,i:+h.dataset.dia};refresh();$('th').scrollIntoView({behavior:RM.matches?'auto':'smooth',block:'center'});return}const b=e.target.closest('button.c');if(!b)return;const i=+b.dataset.i,id=b.dataset.h;
+ wd={w:sel,i};if(b.dataset.lk){refresh();const m=metaById(id);setStat(faltam(m)>0?`A meta “${m.nome}” começa em ${dm(parse(m.ini))}.`:`Corte o laço de “${m.nome}” na equipe de hoje para liberar a meta.`,1);return}if(b.dataset.f||!editavel(sel,i)){refresh();if(!editavel(sel,i))setStat(b.dataset.f?'Esse dia só pode ser consultado: registre a quantidade hoje ou ontem.':'Só dá para alterar as metas de hoje e de ontem.',1);if(b.dataset.f)$('th').scrollIntoView({behavior:RM.matches?'auto':'smooth',block:'center'});return}
+ const nv=(raw(sel,id)[i]+1)%3;setCell(sel,id,i,nv);refresh();{const m=metaById(id),r=score(sel).by[id];anunciar(`${m.nome}: ${['desmarcado','feito','metade'][nv]}${r?`, ${r.g} de ${r.t} nesta semana`:''}`)}});
 $('team').addEventListener('keydown',e=>{const c=e.target.closest('[data-cut]');if(c&&(e.key==='Enter'||e.key===' ')){e.preventDefault();cortarLaco(c.dataset.cut,c)}});
 $('team').addEventListener('click',e=>{const cut=e.target.closest('[data-cut]');if(cut){cortarLaco(cut.dataset.cut,cut);return}const b=e.target.closest('button');if(!b||!wd)return;const{w,i}=wd;if(!editavel(w,i)&&(b.dataset.add||b.dataset.undo||b.dataset.set))return;
  if(b.dataset.add){logRef(w,i,b.dataset.id).push(+b.dataset.add);marcaAtraso(w,i,b.dataset.id);save()}
@@ -1325,11 +1444,16 @@ let AVS=[],AVOK=false;
 const avNum=av=>{if(av==='a1')return '01';if(av==='a2')return '02';const m=/^f:(\d{1,3})$/.exec(av||'');return m?m[1]:null}; /* a1/a2: perfis antigos */
 const avSrc=nn=>{const a=AVS.find(x=>x.nn===nn);return a?a.src:`artes/avatares/${nn}.png`};
 const avPad=()=>AVS.length?AVS[0].id:'f:01';
-async function carregarAvatares(){const ok=async u=>{try{const r=await fetch(u,{method:'HEAD',cache:'no-cache'});return r.ok}catch(e){return false}};
- const out=[];let fim=false;
- for(let n=1;n<=300&&!fim;n+=12){const lote=await Promise.all(Array.from({length:12},async(_,k)=>{const nn=String(n+k).padStart(2,'0');for(const e of['png','gif','jpg','webp'])if(await ok(`artes/avatares/${nn}.${e}`))return{nn,src:`artes/avatares/${nn}.${e}`};return null}));
-  for(const a of lote){if(!a){fim=true;break}out.push({id:'f:'+a.nn,nn:a.nn,src:a.src,n:'Avatar '+(+a.nn)})}}
- AVS=out;AVOK=true;
+async function carregarAvatares(){const IMG=/\.(png|gif|jpe?g|webp)$/i,num=f=>parseInt(f,10),porNum=(a,b)=>num(a)-num(b)||a.localeCompare(b);
+ const monta=nomes=>nomes.filter(f=>IMG.test(f)&&/^\d{1,3}\./.test(f)).sort(porNum).map(f=>{const nn=f.split('.')[0];return{id:'f:'+nn,nn,src:'artes/avatares/'+f,n:'Avatar '+num(f)}});
+ let nomes=null;const CK='planner-avatares',m=/^([^.]+)\.github\.io$/i.exec(location.hostname),repo=location.pathname.split('/').filter(Boolean)[0];
+ try{const c=JSON.parse(localStorage.getItem(CK)||'null');if(c&&Date.now()-c.t<6*3600e3)nomes=c.n}catch(e){}
+ if(!nomes&&m&&repo){try{const r=await fetch(`https://api.github.com/repos/${m[1]}/${repo}/contents/artes/avatares`);if(r.ok){const j=await r.json();if(Array.isArray(j))nomes=j.filter(x=>x.type==='file').map(x=>x.name)}}catch(e){}}
+ if(!nomes){try{const r=await fetch('artes/avatares/lista.json',{cache:'no-cache'});if(r.ok){const j=await r.json();if(Array.isArray(j))nomes=j.map(String)}}catch(e){}}
+ if(nomes){try{localStorage.setItem(CK,JSON.stringify({t:Date.now(),n:nomes}))}catch(e){}AVS=monta(nomes)}
+ else{/* sem lista: testa 01.png, 02.png… e para no primeiro que faltar */const ok=async u=>{try{return(await fetch(u,{method:'HEAD',cache:'no-cache'})).ok}catch(e){return false}};const out=[];
+  for(let n=1;n<=300;n++){const nn=String(n).padStart(2,'0');if(!(await ok(`artes/avatares/${nn}.png`)))break;out.push(nn+'.png')}AVS=monta(out)}
+ AVOK=true;
  if(!$('ov-entrada').hidden)showEntrada();if(!$('ov-google').hidden&&USER)afterProfile();if(S.perfil)renderBar();if(tab==='perfil')renderPerfil()}
 const avLista=(sel)=>AVS.length?AVS.map(a=>`<button class="avopt${a.id===sel||avNum(sel)===a.nn?' on':''}" data-av="${a.id}" aria-label="${a.n}"><span class="avc">${avHTML(a.id)}</span><small>${a.n}</small></button>`).join(''):`<p class="hint2">${AVOK?'Nenhuma imagem na pasta <code>artes/avatares</code> (use nomes 01.png, 02.png…).':'Carregando avatares…'}</p>`;
 let USER=null,LOGIN=null,LOGOUT=null;
@@ -1482,7 +1606,7 @@ function renderCfg(){const p=S.perfil;if(!p)return;const gg=p.modo==='google';
  $('cf-av').innerHTML=(USER&&USER.photo?`<button class="avopt${p.av==='g'?' on':''}" data-av="g"><span class="avc">${avHTML('g')}</span><small>Foto do Google</small></button>`:'')+avLista(p.av)+
   `<button class="avopt${p.av.startsWith('c:')?' on':''}" data-av="pick" ${un.length?'':'disabled'}><span class="avc">${p.av.startsWith('c:')?avHTML():icon('scroll')}</span><small>${un.length?'Uma criatura':'Criaturas (encontre uma)'}</small></button>`;
  $('cf-metas').innerHTML=metas().map((m,k)=>`<div class="mt1" style="--c:${m.cor}">
-  <label class="sw"><input type="checkbox" data-k="${k}" data-f="on" ${m.on?'checked':''}><span></span></label>
+  <label class="sw"><input type="checkbox" data-k="${k}" data-f="on" aria-label="Meta ${esc(m.nome)} ativa" ${m.on?'checked':''}><span></span></label>
   <div class="mtx"><input class="mn" data-k="${k}" data-f="nome" value="${esc(m.nome)}" maxlength="30" aria-label="Nome da meta"><small>${m.tipo==='frac'?'Fracionada':'Unitária'} · <label>dias/semana <input type="number" min="1" max="7" data-k="${k}" data-f="sem" value="${m.sem||7}"></label>${!m.ini?'':faltam(m)>0?` · <label>começa em <input type="date" data-k="${k}" data-f="ini" value="${m.ini}" min="${hojeS()}" max="${fimPlano()}"></label>`:` · começou em ${dm(parse(m.ini))}${m.cut?'':' (corte o laço!)'}`}</small>
   ${m.tipo==='frac'?`<div class="fr"><label>Total <input type="number" min="1" data-k="${k}" data-f="alvo" value="${m.alvo}"></label><label>Unidade <input data-k="${k}" data-f="un" value="${esc(m.un)}" maxlength="8"></label><label>Botão 1 <input type="number" min="1" data-k="${k}" data-f="b1" value="${m.b1}"></label><label>Botão 2 <input type="number" min="1" data-k="${k}" data-f="b2" value="${m.b2}"></label></div>`:''}</div>
   <div class="mtb"><input type="color" data-k="${k}" data-f="cor" value="${m.cor}" aria-label="Cor da meta">${m.pad?'':`<button class="btn" data-del="${k}" aria-label="Apagar meta">×</button>`}</div></div>`).join('');
@@ -1587,7 +1711,7 @@ carregarAvatares();
 fetch('elenco.csv',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.text()}).then(t=>{const rows=csvRows(t);if(rows.length>1){buildRoster(rows);render()}})
  .catch(()=>{AVISOS.push('Não consegui ler o elenco.csv (abra o planner pelo link do GitHub Pages). Usando as criaturas padrão.');renderDex()})
  .finally(()=>{migrarHabs();renderBar();if(tab==='hab')renderHabs(true);setTimeout(checkReveal,400)});
-fetch('capsulas.csv',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.text()}).then(t=>{loadCaps(t);renderTeam();renderDex()}).catch(()=>{}).finally(probeCaps);
+fetch('capsulas.csv',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.text()}).then(t=>{loadCaps(t);CAPCSV=Object.keys(CAPCFG).length>0;renderTeam();renderDex()}).catch(()=>{}).finally(probeCaps);
 }
 </script>
 </div>
