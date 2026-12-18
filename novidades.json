@@ -1,5 +1,16 @@
 [
   {
+    "id": "2026-12-18-artes",
+    "titulo": "Visual novo em pixel art",
+    "data": "18 de dez. de 2026",
+    "itens": [
+      "Novo panorama para cada hora do dia, fundo do mundo e painéis com moldura de floresta (e de mar no tema escuro)",
+      "Barras superior e inferior com faixas e abas desenhadas",
+      "Ícones novos em 16×16",
+      "Fontes novas: Pixelify Sans nos títulos e DotGothic16 no texto"
+    ]
+  },
+  {
     "id": "2026-12-18-aud",
     "titulo": "Beta 1.3.1 · Ajustes de acessibilidade e leitura",
     "data": "18 de dez. de 2026",

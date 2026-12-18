@@ -23,7 +23,7 @@
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Inter:wght@400;500;600&family=Pixelify+Sans:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=DotGothic16&family=Inter:wght@400;500;600&family=Pixelify+Sans:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: encorajador e prático, como um caderno de treino bem organizado.
    IDEA: a página de habit tracker de um bullet journal, com uma pequena equipe de criaturas que cresce com você.
@@ -697,7 +697,6 @@ body:not(.aba-plan) #pano canvas{height:96px!important;max-height:96px!important
 .ppers{background:#1a66c9!important;color:#fff!important}
 .be.lk b,.be.lk small{color:#6b5a3e!important}.glh span{color:#6b5a3e!important}
 /* tipografia: títulos em Archivo; Pixelify só em nomes do jogo; números em Inter */
-h2.pf,.dexh h2,.psh h3,.glh b,#cab h1,.dlg2 h2.pf,.sum h2{font-family:Archivo,Inter,sans-serif!important;font-weight:800!important;letter-spacing:-.01em}
 .habc,.glh span,.tbc b,.pres b,.pmn b,#hp-n,.hablk b,.laco .cdn,.rl-n,.bd,.pdn,.pd{font-family:Inter,sans-serif!important}
 /* texto mínimo: 12 px (13 px em rótulos interativos) */
 .tag,#mundo .tag,.de .tag{font-size:12px!important}
@@ -729,6 +728,35 @@ button.dh:hover{background:var(--now)}
  #phases{grid-column:1/-1;margin:14px 0 0!important}
  #equipe{padding-top:10px!important}
 }
+</style>
+<style>
+/* ===== artes novas (estilo GBA) — artes/ui ===== */
+body{font-family:"DotGothic16",Inter,system-ui,sans-serif}
+h1,h2,h3,.pf{font-family:"Pixelify Sans",Archivo,sans-serif!important}
+#mundo{background:#73cea5 url(artes/ui/fundo-mundo@3x.png) center top/768px repeat!important;image-rendering:pixelated}
+#pano{background:#73cea5!important}#pano canvas{image-rendering:pixelated}
+#mundo .band>.wrap,.dlg2{border:24px solid transparent;border-image:url(artes/ui/molduras/moldura-floresta@3x.png) 24 stretch;background:#9cce63 url(artes/ui/padroes/padrao-floresta@3x.png) repeat;background-clip:padding-box;box-shadow:none}
+:root[data-theme=dark] #mundo .band>.wrap,:root[data-theme=dark] .dlg2{border-image-source:url(artes/ui/molduras/moldura-mar@3x.png);background:#00317b url(artes/ui/padroes/padrao-mar@3x.png) repeat;background-clip:padding-box}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) #mundo .band>.wrap,:root:not([data-theme=light]) .dlg2{border-image-source:url(artes/ui/molduras/moldura-mar@3x.png);background:#00317b url(artes/ui/padroes/padrao-mar@3x.png) repeat;background-clip:padding-box}}
+.tb{border:8px solid transparent!important;border-image:url(artes/ui/molduras/moldura-faixa-simples.png) 4 / 8px stretch;background:url(artes/ui/faixas/faixa-floresta@3x.png) left center/auto 100% repeat-x;background-clip:padding-box;border-radius:0;backdrop-filter:none;-webkit-backdrop-filter:none;image-rendering:pixelated}
+.rb{background:#c6e4ff;border:2px solid #2a2438!important;box-shadow:inset 0 -3px 0 #0003,inset 0 2px 0 #fff8}
+.rb.rb-y{background:#ffe9a0}.rb.rb-bug{background:#c9f0b0}.rb.rb-g{background:#e2dcf0}
+.rb .ic svg{width:22px;height:22px}
+.tbc{background:#fffbe8;border:2px solid #2a2438;border-radius:0}
+.tbc b{color:#2a2438;text-shadow:none}
+#bnav{background:url(artes/ui/barras/barra-inferior.png) left top/64px 68px repeat-x;border-top:0;box-shadow:none;image-rendering:pixelated}
+#bnav .bi{border:8px solid transparent;border-image:url(artes/ui/barras/aba.png) 4 / 8px stretch;background:#2a3a7b;background-clip:padding-box;box-shadow:none;image-rendering:pixelated}
+#bnav .bi[aria-current=page]{border-image-source:url(artes/ui/barras/aba-ativa.png);background:#3a5bc7;background-clip:padding-box;box-shadow:none}
+/* leitura sobre os painéis de floresta e de mar */
+#mundo .band>.wrap,.dlg2{--mut:#2f4a24}
+:root[data-theme=dark] .dlg2{--mut:#b9cdf5}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .dlg2{--mut:#b9cdf5}}
+/* nome do usuário legível sobre a faixa da barra superior */
+.tbu b{background:#fffbe8;color:#2a2438!important;border:2px solid #2a2438;padding:2px 8px;text-shadow:none!important}
+:root[data-theme=dark] #mundo .band>.wrap{--mut:#b9cdf5}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) #mundo .band>.wrap{--mut:#b9cdf5}}
+.amt{color:color-mix(in srgb,var(--agua) 68%,#000)!important}
+:root[data-theme=dark] .amt{color:color-mix(in srgb,var(--agua) 70%,#fff)!important}
 </style>
 <div id="toast" class="toast" role="status" hidden></div><div id="anuncio" class="sr-only" aria-live="polite"></div>
 <div class="ov" id="ov-entrada" hidden><div class="dlg2" role="dialog" aria-modal="true" aria-labelledby="en-t">
@@ -1416,25 +1444,26 @@ document.addEventListener('keydown',e=>{if(e.target.matches('input,select,textar
 let hojeAtual=fmt(today());setInterval(()=>{if(fmt(today())!==hojeAtual){hojeAtual=fmt(today());sel=curWeek();wd=null;render();checkReveal()}},60000);
 
 /* ---------- ícones em pixel art ---------- */
+/* ícones em pixel art 16x16 (artes/ui/icones) */
 const ICONS={
- dark:['..yyy...','.yy.....','yy......','yy......','yy......','.yy...y.','..yyyy..','........'],
- light:['...y....','y..y..y.','..yyy...','yyyyyyy.','..yyy...','y..y..y.','...y....','........'],
- auto:['..yyww..','.yyy.ww.','yyyy..ww','yyyy..ww','yyyy..ww','.yyy.ww.','..yyww..','........'],
- user:['..wwww..','.wwwwww.','.wwwwww.','..wwww..','........','.wwwwww.','wwwwwwww','wwwwwwww'],
- scroll:['.wwwwww.','w.kkkk.w','w......w','w.kkk..w','w......w','w.kkkk.w','w......w','.wwwwww.'],
- friends:['.bb..rr.','bbbbrrrr','bbbbrrrr','.bb..rr.','........','bbbbrrrr','bbbbrrrr','bbbbrrrr'],
- gear:['...ww...','.w.ww.w.','..wwww..','wwwkkwww','wwwkkwww','..wwww..','.w.ww.w.','...ww...'],
- eye:['........','..wwww..','.ww..ww.','ww.bb.ww','ww.bb.ww','.ww..ww.','..wwww..','........'],
- flag:['.r......','.rrrrr..','.rrrrrr.','.rrrrr..','.r......','.r......','.r......','.r......'],
- door:['.kkkkk..','.kwwwk..','.kwwwkr.','.kwwwkrr','.kwywkrr','.kwwwkr.','.kwwwk..','.kkkkk..'],
- bug:['.k....k.','..k..k..','..gggg..','kgdggdgk','.gggggg.','kgdggdgk','.gggggg.','..g..g..'],
- paw:['.y.yy.y.','.y.yy.y.','........','..yyyy..','.yyyyyy.','.yyyyyy.','..y..y..','........'],
- house:['...rr...','..rrrr..','.rrrrrr.','rrrrrrrr','.tttttt.','.tlttnt.','.tttint.','.tttnnt.'],
- nhab:['................','.......oo.......','......orro......','.....orrrro.....','....orrrrrro....','...orrrrrrrro...','..orrrrrrrrrro..','.oooooooooooooo.','..otttttttttto..','..otlltttnntto..','..otlltttnntto..','..otttttnyntto..','..ottttttnntto..','..ottttttnntto..','.gggggggggggggg.','..dddddddddddd..'],
- ndex:['................','..oooooooooooo..','.ognngggggggggo.','.ognggggggggggo.','.ognggyggyggggo.','.ongggyggyggggo.','.ongggggggggggo.','.ongggyyyyggggo.','.ongggyyyyggggo.','.onggggyyggggggo','.ongggggggggggo.','.ongggggggggggo.','.onwwwwwwwwwwwwo','.onkkkkkkkkkkko.','..oooooooooooo..','................'],
- nmet:['....k..k..k.....','..oowookwookoo..','..owwwwwwwwwwo..','..owgwwwwwwwwo..','..owggwkkkkkwo..','..owwggwwwwwwo..','..owwwwwwwwwwo..','..owgwwwwwwwwo..','..owggwkkkkkwo..','..owwggwwwwwwo..','..owwwwwwwwyo...','..owkkkkkwwyyo..','..owwwwwwwyyrro.','..oooooooooyrrno','............onno','.............oo.'],
- namg:['................','...oooo...oooo..','..obbbbo.orrrro.','..obssbo.orssro.','..ossssooossssro','..osossoossossso','..ossssooossssso','...oooo...oooo..','..oobbo....orro.','.obbbbbo..orrrro','obbbbbbboorrrrro','obbbbbbboorrrrro','obbbbbbboorrrrro','oooooooooooooooo','................','................']};
-const ICP={r:'#ff5a5a',w:'#f2f0f7',k:'#8a90a8',b:'#5aa8ff',y:'#ffd24a',g:'#4fbf5a',d:'#2f7a3a',o:'#1d1b26',t:'#f0d9a8',l:'#8fd6ff',n:'#8a5a2b',i:'#ffd24a',s:'#ffd3a8'};
+ dark:['................','......oo.....o..','....ooyyo...owo.','...oyyyo.....o..','..oyyyo.........','.oyyyyo.........','.oyyyyo.........','.oyyyyo.........','.oyyyyyo........','.oyyyyyyoo.oo...','.oyyyyyYYYoYYo..','..oyyyYYYYYYwo..','...oyYYYYYYoo...','....ooYYYoo.....','......ooo.......','................'],
+ light:['.......oo.......','......oyyo......','...oo.oyyo.oo...','..oyyo.oo.oyyo..','..oyooowwoooyo..','...oowwwyyyoo...','.oo.owwyyyyo.oo.','oyyowwyyyyyYoyyo','oyyowyyyyyYYoyyo','.oo.oyyyyYYo.oo.','...ooyyyYYYoo...','..oyoooYYoooyo..','..oyyo.oo.oyyo..','...oo.oyyo.oo...','......oyyo......','.......oo.......'],
+ auto:['................','.......oo.......','.....ooyBoo.....','....oyyyBBBo....','...oyyyyVVVBo...','..oYyyyyVVVVBo..','..oYyyyyVVVVBo..','.oYYyyyyVVVVBBo.','.oYYyyyyVVVVBBo.','..oYyyyyVVVVBo..','..oYyyyyVVVVBo..','...oyyyyVVVBo...','....oyyyBBBo....','.....ooyBoo.....','.......oo.......','................'],
+ user:['................','......oooo......','.....owwwwo.....','....owwwwwwo....','....owwwwwWo....','....owwwwwWo....','.....owwwWo.....','....oooooooo....','...owwwwwwwwo...','..owwwwwwwwwWo..','..owwwwwwwwwWo..','..owwwwwwwwWWo..','..owwwwwwwwWWo..','...oooooooooo...','................','................'],
+ scroll:['..ooooooooooo...','.onnnnnnnnnnno..','.oNnnnnnnnnnNo..','..otttttttttto..','..otkkkkkkktto..','..otttttttttto..','..otkkkkktttto..','..otttttttttto..','..otkkkkkkktto..','..otttttttttto..','..otkkkktttttto.','..otttttttttto..','.onnnnnnnnnnno..','.oNnnnnnnnnnNo..','..ooooooooooo...','................'],
+ friends:['................','...ooo....ooo...','..obbbo..orrro..','..obcbo..orpro..','..obbbo..orrro..','..ooooo..ooooo..','.obbbbboorrrrro.','.obbbbBoorrrrRo.','.obbbbBoorrrrRo.','.obbbbBoorrrrRo.','.obbbBBoorrrRRo.','..ooooo..ooooo..','................','................','................','................'],
+ gear:['.......oo.......','......oWWo......','...oo.oWWo.oo...','..oWWooWWooWko..','..oWWWWWWWWkko..','...oWWWWWWkko...','.oooWWWookkkooo.','oWWWWWo..okkkkko','oWWWWWo..okkkkko','.oooWWkookkkooo.','...oWkkkkkkko...','..oWkkkkkkkkko..','..okkookkookko..','...oo.okko.oo...','......okko......','.......oo.......'],
+ eye:['................','................','................','.....oooooo.....','...oowwwwwwoo...','..owwwwBBwwwwo..','.owwwwBcBBwwwwo.','.owwwwBBBBwwwwo.','..owwwwBBwwwwo..','...oowwwwwwoo...','.....oooooo.....','................','................','................','................','................'],
+ flag:['...o............','..oKoooooo......','..oKrrrrrroo....','..oKrrrrrrrRo...','..oKrrrrrrrRo...','..oKrrrrrrRo....','..oKooooooo.....','..oKo...........','..oKo...........','..oKo...........','..oKo...........','..oKo...........','.oKKKo..........','..ooo...........','................','................'],
+ door:['................','....ooooooo.....','...oNNNNNNNo....','...oNnnnnnNo....','...oNnnnnnNo....','...oNnnnnnNo....','...oNnnnnnNo....','...oNnnnnyNo....','...oNnnnnnNo....','...oNnnnnnNo....','...oNnnnnnNo....','...oNnnnnnNo....','..oSSSSSSSSSo...','...ooooooooo....','................','................'],
+ bug:['................','.....o....o.....','....oKo..oKo....','.....oKooKo.....','....oGGGGGGo....','...oGwGGGGwGo...','..ohgggGGggggo..','.oKhhggGGggggKo.','..ohgggGGgggGo..','.oKggggGGgggGKo.','..oggggGGggGGo..','...ogggGGgGGo...','....oGGGGGGo....','.....oooooo.....','................','................'],
+ paw:['................','.....oo..oo.....','....oyyooyyo....','..oooyYooyYooo..','.oyyooo..oooyyo.','.oyYo......oyYo.','..oo..oooo..oo..','.....oyyyyo.....','....oyyyyyyo....','...oyyyyyyyyo...','...oyyyyyyyYo...','...oyyyyyyYYo...','....oyyYYYYo....','.....oooooo.....','................','................'],
+ house:['................','.......oo.......','......orro......','.....oprrro.....','....oprrrrro....','...oprrrrrrro...','..oprrrrrrrrro..','.oRRRRRRRRRRRRo.','..otttttttttto..','..otccttttnnto..','..otccttttnnto..','..otttttttnyto..','..oSSSSSSSnnSo..','.oggggggggggggo.','..oooooooooooo..','................'],
+ nhab:['................','.......oo.......','......orro......','.....oprrro.....','....oprrrrro....','...oprrrrrrro...','..oprrrrrrrrro..','.oRRRRRRRRRRRRo.','..otttttttttto..','..otccttttnnto..','..otccttttnnto..','..otttttttnyto..','..oSSSSSSSnnSo..','.oggggggggggggo.','..oooooooooooo..','................'],
+ ndex:['..oooooooooooo..','.oGGggggggggggo.','.oGGgggggggggWo.','.oGGgghhhhhggWo.','.oGGghyyyyhggWo.','.oGGghhhhhhggWo.','.oGGgggggggggWo.','.oGGgggyyggggWo.','.oGGggyyyygggWo.','.oGGgggyyggggWo.','.oGGgggggggggWo.','.oGGGGGGGGGGGWo.','..oWWWWWWWWWWo..','...oooooooooo...','................','................'],
+ nmet:['..ooooKKKKoooo..','.onnnnKkkKnnnno.','.onwwwwwwwwwwno.','.onwggwkkkkkwno.','.onwggwwwwwwwno.','.onwwwwwwwwwwno.','.onwggwkkkkwwno.','.onwggwwwwwwwno.','.onwwwwwwwwwwno.','.onwKKwkkkkkwno.','.onwKKwwwwwwwno.','.onwwwwwwwwwwno.','.onnnnnnnnnnnno.','..oooooooooooo..','................','................'],
+ namg:['................','...ooo....ooo...','..obbbo..orrro..','..obcbo..orpro..','..obbbo..orrro..','..ooooo..ooooo..','.obbbbboorrrrro.','.obbbbBoorrrrRo.','.obbbbBoorrrrRo.','.obbbbBoorrrrRo.','.obbbBBoorrrRRo.','..ooooo..ooooo..','................','................','................','................']};
+const ICP={'w':'#ffffff','W':'#d6d6e8','k':'#a0a0b8','K':'#686880','r':'#f0524a','R':'#b03040','p':'#ff9cb5','y':'#ffd84a','Y':'#e09a20','g':'#63bd4a','G':'#2f8a3a','h':'#a5e67b','b':'#4a8cf7','B':'#2a5ab5','c':'#a5d6ff','n':'#b57a3a','N':'#6b4020','t':'#f2dca8','S':'#d6b07b','s':'#ffcfa0','v':'#a070e0','V':'#5a3a9c','o':'#2a2438'};
 function icon(n){const g=ICONS[n];let s='';g.forEach((row,y)=>[...row].forEach((ch,x)=>{if(ch!=='.')s+=`<rect x="${x}" y="${y}" width="1" height="1" fill="${ICP[ch]}"/>`}));return `<svg viewBox="0 0 ${g[0].length} ${g.length}" shape-rendering="crispEdges" aria-hidden="true">${s}</svg>`}
 function paintIcons(){document.querySelectorAll('[data-ic]').forEach(e=>e.innerHTML=icon(e.dataset.ic))}
 
@@ -1699,7 +1728,11 @@ let temaIni='auto';try{temaIni=localStorage.getItem('planner-tema')||'auto'}catc
 $('tbtema').onclick=()=>{setTema(TEMA==='light'?'dark':TEMA==='dark'?'auto':'light',true);const i=$('tbtemaic');i.classList.remove('spin');void i.offsetWidth;i.classList.add('spin')};
 paintIcons();setTema(temaIni);
 /* ---------- cenário ---------- */
-function paintWorld(){$('pano').replaceChildren(SC.panorama(SC.k));$('mundo').style.backgroundImage=`url(${SC.terrace(SC.k).toDataURL()})`;HKEY=null;if(tab==='hab')renderHabs()}
+/* panorama do topo: imagem da hora do dia em artes/ui (o desenho do código fica como reserva se a imagem faltar) */
+const PANO={noite:'noite',nascer:'manha',meio:'dia',tarde:'tarde',por:'por-do-sol'};
+function paintWorld(){const cv=document.createElement('canvas');cv.width=480;cv.height=150;const im=new Image();
+ im.onload=()=>cv.getContext('2d').drawImage(im,0,0,480,150);im.onerror=()=>$('pano').replaceChildren(SC.panorama(SC.k));
+ im.src=`artes/ui/panorama-${PANO[SC.k]||'dia'}.png`;$('pano').replaceChildren(cv);HKEY=null;if(tab==='hab')renderHabs()}
 SC.onChange(paintWorld);
 /* ---------- início ---------- */
 setStat(load()?'Salvo neste aparelho':'Este navegador não deixou ler os dados salvos.',false);
