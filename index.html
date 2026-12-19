@@ -395,6 +395,7 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
   <span class="tbc" id="tbhb" title="Habitats desbloqueados"><span class="ic" data-ic="house"></span><b id="tbhbn">1/6</b></span>
   <span class="tbsp"></span>
   <button class="rb rb-y" id="tbtema" title="Aparência"><span class="ic" id="tbtemaic"></span></button>
+  <button class="rb rb-h" id="tbapoio" title="Apoie esse projeto" aria-label="Apoie esse projeto"><span class="ic" data-ic="heart"></span></button>
   <button class="rb" id="tbnv" title="Novidades" aria-label="Novidades"><span class="ic" data-ic="scroll"></span><span class="bd" id="tbnvb" aria-hidden="true" hidden></span></button>
   <button class="rb rb-bug" id="tbbug" title="Reportar bug ou sugerir melhoria" aria-label="Reportar bug ou sugerir melhoria"><span class="ic" data-ic="bug"></span></button>
   <button class="rb rb-g" id="tbcfg" title="Configurações" aria-label="Configurações"><span class="ic" data-ic="gear"></span></button>
@@ -774,6 +775,15 @@ body.kb #mundo{padding-bottom:24px!important}
 #ov-av .pkl{max-height:min(56vh,460px);overflow:auto;margin:6px 0 12px}#ov-av .avopt{min-width:0}
 #ov-edmetas .nm{margin-top:14px}
 .btn.dang{color:#b3261e!important}:root[data-theme=dark] .btn.dang{color:#ff8a78!important}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .btn.dang{color:#ff8a78!important}}
+.bd{background:#c62828!important}
+/* Apoie esse projeto */
+.rb.rb-h{background:#3a1f2a;border-color:#d0506a}
+#ov-apoio .dlg2{max-width:460px}
+.apsec{border-top:1px solid var(--line);padding-top:12px;margin-top:12px}.apsec h3{margin:0 0 4px;font-size:17px}
+.apqr{display:grid;place-items:center;margin:10px auto;width:min(240px,70vw);background:#fff;border-radius:8px;padding:0;line-height:0}.apqr canvas{width:100%;height:auto;image-rendering:pixelated;display:block}
+.aprow,.apbts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.aprow .btn,.apbts .btn{min-height:44px}
+.apbts .apbt{flex:1 1 200px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;text-align:center}
+.apk{display:grid;gap:2px;justify-items:center;margin:10px 0 0;text-align:center}.apk code{font-size:13px;word-break:break-all;background:var(--pn);padding:4px 8px;border-radius:6px}.apk small{color:var(--mut);font-size:12px}
 /* como os amigos veem */
 .ppt{margin:14px 0 6px;font-size:15px}
 .pcg.ro .pcc{cursor:default}
@@ -814,6 +824,10 @@ body.kb #mundo{padding-bottom:24px!important}
 </div></div>
 <div class="ov" id="ov-av" data-semfoco hidden><div class="dlg2 wide" role="dialog" aria-modal="true" aria-labelledby="av-tit"><div class="dlgh"><h2 class="pf" id="av-tit">Escolha sua foto de perfil</h2><button class="btn" data-fechar aria-label="Fechar">×</button></div><div class="pkl avs" id="cf-av"></div>
 <p class="hint2">As criaturas que você encontrar podem virar sua foto. Os ícones ficam na pasta <code>artes/criaturas_perfil/</code>, com o mesmo número da criatura (por exemplo <code>004.png</code>); sem o ícone, usa a arte da criatura.</p></div></div>
+<div class="ov" id="ov-apoio" data-semfoco hidden><div class="dlg2" role="dialog" aria-modal="true" aria-labelledby="ap2-tit"><div class="dlgh"><h2 class="pf" id="ap2-tit">Apoie esse projeto</h2><button class="btn" data-fechar aria-label="Fechar">×</button></div>
+<p>O planner é gratuito, sem anúncios e feito por uma pessoa só. Se ele te ajuda, você pode contribuir com o valor que quiser. O apoio ajuda a manter o site no ar e a trazer melhorias e artes novas.</p>
+<div id="ap2-corpo"></div>
+<p class="hint2">Doar é opcional e não libera nada a mais no planner: todo mundo continua com tudo.</p></div></div>
 <div class="ov" id="ov-del" hidden><div class="dlg2" role="dialog" aria-modal="true"><h2 class="pf">Apagar meta</h2><p id="cd-txt"></p><div class="nmr"><button class="btn col" style="--c:var(--luta)" id="cd-ok">Apagar</button><button class="btn" data-fechar>Cancelar</button></div></div></div>
 <div class="ov" id="ov-pick" hidden><div class="dlg2 wide" role="dialog" aria-modal="true" aria-labelledby="pk-tit"><div class="dlgh"><h2 class="pf" id="pk-tit"></h2><button class="btn" data-fechar aria-label="Fechar">×</button></div><div class="pkl" id="pk-list"></div></div></div>
 <div class="ov" id="ov-nov" hidden><div class="dlg2" role="dialog" aria-modal="true"><div class="dlgh"><h2 class="pf">Novidades</h2><button class="btn" data-fechar aria-label="Fechar">×</button></div><div id="nv-list"></div></div></div>
@@ -1543,6 +1557,7 @@ let hojeAtual=fmt(today());setInterval(()=>{if(fmt(today())!==hojeAtual){hojeAtu
 const ICONS={
  dark:['................','......oo.....o..','....ooyyo...owo.','...oyyyo.....o..','..oyyyo.........','.oyyyyo.........','.oyyyyo.........','.oyyyyo.........','.oyyyyyo........','.oyyyyyyoo.oo...','.oyyyyyYYYoYYo..','..oyyyYYYYYYwo..','...oyYYYYYYoo...','....ooYYYoo.....','......ooo.......','................'],
  light:['.......oo.......','......oyyo......','...oo.oyyo.oo...','..oyyo.oo.oyyo..','..oyooowwoooyo..','...oowwwyyyoo...','.oo.owwyyyyo.oo.','oyyowwyyyyyYoyyo','oyyowyyyyyYYoyyo','.oo.oyyyyYYo.oo.','...ooyyyYYYoo...','..oyoooYYoooyo..','..oyyo.oo.oyyo..','...oo.oyyo.oo...','......oyyo......','.......oo.......'],
+ heart:['................','...oooo..oooo...','..owprroorrrro..','.owprrrrrrrrrro.','.oprrrrrrrrrrro.','.orrrrrrrrrrrro.','.orrrrrrrrrrrRo.','..orrrrrrrrrRo..','...orrrrrrrRo...','....orrrrrRo....','.....orrrRo.....','......orRo......','.......oo.......','................','................','................'],
  auto:['................','.......oo.......','.....ooyBoo.....','....oyyyBBBo....','...oyyyyVVVBo...','..oYyyyyVVVVBo..','..oYyyyyVVVVBo..','.oYYyyyyVVVVBBo.','.oYYyyyyVVVVBBo.','..oYyyyyVVVVBo..','..oYyyyyVVVVBo..','...oyyyyVVVBo...','....oyyyBBBo....','.....ooyBoo.....','.......oo.......','................'],
  user:['................','......oooo......','.....owwwwo.....','....owwwwwwo....','....owwwwwWo....','....owwwwwWo....','.....owwwWo.....','....oooooooo....','...owwwwwwwwo...','..owwwwwwwwwWo..','..owwwwwwwwwWo..','..owwwwwwwwWWo..','..owwwwwwwwWWo..','...oooooooooo...','................','................'],
  scroll:['..ooooooooooo...','.onnnnnnnnnnno..','.oNnnnnnnnnnNo..','..otttttttttto..','..otkkkkkkktto..','..otttttttttto..','..otkkkkktttto..','..otttttttttto..','..otkkkkkkktto..','..otttttttttto..','..otkkkktttttto.','..otttttttttto..','.onnnnnnnnnnno..','.oNnnnnnnnnnNo..','..ooooooooooo...','................'],
@@ -1570,7 +1585,7 @@ const avSrc=nn=>{const a=AVS.find(x=>x.nn===nn);return a?a.src:`artes/avatares/$
 const avPad=()=>AVS.length?AVS[0].id:'f:01';
 async function carregarAvatares(){const IMG=/\.(png|gif|jpe?g|webp)$/i,num=f=>parseInt(f,10),porNum=(a,b)=>num(a)-num(b)||a.localeCompare(b);
  const monta=nomes=>nomes.filter(f=>IMG.test(f)&&/^\d{1,3}\./.test(f)).sort(porNum).map(f=>{const nn=f.split('.')[0];return{id:'f:'+nn,nn,src:'artes/avatares/'+f,n:'Avatar '+num(f)}});
- let nomes=null;const CK='planner-avatares',m=/^([^.]+)\.github\.io$/i.exec(location.hostname),repo=location.pathname.split('/').filter(Boolean)[0];
+ let nomes=null;const CK='planner-avatares',m0=/^([^.]+)\.github\.io$/i.exec(location.hostname),m=m0||[0,'bernardosb2003-lgtm'],repo=m0?location.pathname.split('/').filter(Boolean)[0]:'planner-rotina'; /* no domínio próprio usa o repositório do planner */
  try{const c=JSON.parse(localStorage.getItem(CK)||'null');if(c&&Date.now()-c.t<6*3600e3)nomes=c.n}catch(e){}
  if(!nomes&&m&&repo){try{const r=await fetch(`https://api.github.com/repos/${m[1]}/${repo}/contents/artes/avatares`);if(r.ok){const j=await r.json();if(Array.isArray(j))nomes=j.filter(x=>x.type==='file').map(x=>x.name)}}catch(e){}}
  if(!nomes){try{const r=await fetch('artes/avatares/lista.json',{cache:'no-cache'});if(r.ok){const j=await r.json();if(Array.isArray(j))nomes=j.map(String)}}catch(e){}}
@@ -1795,6 +1810,58 @@ $('bg-form').addEventListener('submit',async e=>{e.preventDefault();const t=$('b
 /* ---------- novidades ---------- */
 let NOV=[];
 const novNaoLidas=()=>{let lid='';try{lid=localStorage.getItem('planner-novidades')||''}catch(e){}return NOV.filter(n=>n.id>lid).length};
+/* ---------- Apoie esse projeto (doações por Pix e cartão; configurado em apoio.json) ---------- */
+/* QR Code (modo byte, correção M), feito aqui mesmo para não depender de outro site */
+const QR=(()=>{const ECC=[-1,10,16,26,18,24,16,18,22,22,26,30,22,22,24,24,28,28,26,26,26,26,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28],
+ NB=[-1,1,1,1,2,2,4,4,4,5,5,5,8,9,9,10,10,11,13,14,16,17,17,18,20,21,23,25,26,28,29,31,33,35,37,38,40,43,45,47,49];
+ const raw=v=>{let r=(16*v+128)*v+64;if(v>=2){const n=Math.floor(v/7)+2;r-=(25*n-10)*n-55;if(v>=7)r-=36}return r};
+ const ndc=v=>Math.floor(raw(v)/8)-ECC[v]*NB[v];
+ const mul=(x,y)=>{let z=0;for(let i=7;i>=0;i--){z=(z<<1)^((z>>>7)*0x11d);z^=((y>>>i)&1)*x}return z&255};
+ const div=d=>{const r=new Array(d).fill(0);r[d-1]=1;let root=1;for(let i=0;i<d;i++){for(let j=0;j<d;j++){r[j]=mul(r[j],root);if(j+1<d)r[j]^=r[j+1]}root=mul(root,2)}return r};
+ const rem=(data,dv)=>{const r=new Array(dv.length).fill(0);for(const b of data){const f=b^r.shift();r.push(0);dv.forEach((c,i)=>r[i]^=mul(c,f))}return r};
+ const alin=v=>{if(v===1)return[];const n=Math.floor(v/7)+2,st=v===32?26:Math.ceil((v*4+4)/(n*2-2))*2,r=[6];for(let pos=v*4+10;r.length<n;pos-=st)r.splice(1,0,pos);return r};
+ return txt=>{const bytes=[...new TextEncoder().encode(txt)];let v=1;for(;v<=40;v++){if(4+(v<10?8:16)+bytes.length*8<=ndc(v)*8)break}if(v>40)return null;
+  const bits=[],put=(x,n)=>{for(let i=n-1;i>=0;i--)bits.push((x>>>i)&1)};put(4,4);put(bytes.length,v<10?8:16);bytes.forEach(b=>put(b,8));
+  const cap=ndc(v)*8;put(0,Math.min(4,cap-bits.length));while(bits.length%8)bits.push(0);for(let pad=0xec;bits.length<cap;pad^=0xec^0x11)put(pad,8);
+  const data=[];for(let i=0;i<bits.length;i+=8)data.push(parseInt(bits.slice(i,i+8).join(''),2));
+  const nb=NB[v],el=ECC[v],rc=Math.floor(raw(v)/8),ns=nb-rc%nb,sl=Math.floor(rc/nb),dv=div(el),blocks=[];
+  for(let i=0,k=0;i<nb;i++){const d=data.slice(k,k+sl-el+(i<ns?0:1));k+=d.length;const e=rem(d,dv);if(i<ns)d.push(0);blocks.push(d.concat(e))}
+  const cw=[];for(let i=0;i<blocks[0].length;i++)blocks.forEach((b,j)=>{if(i!==sl-el||j>=ns)cw.push(b[i])});
+  const S=v*4+17,M=[...Array(S)].map(()=>new Array(S).fill(false)),F=[...Array(S)].map(()=>new Array(S).fill(false)),sf=(x,y,on)=>{M[y][x]=on;F[y][x]=true};
+  for(let i=0;i<S;i++){sf(6,i,i%2===0);sf(i,6,i%2===0)}
+  for(const[cx,cy]of[[3,3],[S-4,3],[3,S-4]])for(let dy=-4;dy<=4;dy++)for(let dx=-4;dx<=4;dx++){const x=cx+dx,y=cy+dy,d=Math.max(Math.abs(dx),Math.abs(dy));if(x>=0&&x<S&&y>=0&&y<S)sf(x,y,d!==2&&d!==4)}
+  const al=alin(v),na=al.length;for(let i=0;i<na;i++)for(let j=0;j<na;j++){if((i===0&&j===0)||(i===0&&j===na-1)||(i===na-1&&j===0))continue;for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++)sf(al[i]+dx,al[j]+dy,Math.max(Math.abs(dx),Math.abs(dy))!==1)}
+  const fmt=mk=>{const d=(0<<3)|mk;let r=d;for(let i=0;i<10;i++)r=(r<<1)^((r>>>9)*0x537);const b=((d<<10)|r)^0x5412,g=i=>((b>>>i)&1)===1;
+   for(let i=0;i<=5;i++)sf(8,i,g(i));sf(8,7,g(6));sf(8,8,g(7));sf(7,8,g(8));for(let i=9;i<15;i++)sf(14-i,8,g(i));
+   for(let i=0;i<8;i++)sf(S-1-i,8,g(i));for(let i=8;i<15;i++)sf(8,S-15+i,g(i));sf(8,S-8,true)};
+  fmt(0);if(v>=7){let r=v;for(let i=0;i<12;i++)r=(r<<1)^((r>>>11)*0x1f25);const b=(v<<12)|r;for(let i=0;i<18;i++){const on=((b>>>i)&1)===1,a=S-11+i%3,c=Math.floor(i/3);sf(a,c,on);sf(c,a,on)}}
+  let i=0;for(let right=S-1;right>=1;right-=2){if(right===6)right=5;for(let vt=0;vt<S;vt++)for(let j=0;j<2;j++){const x=right-j,up=((right+1)&2)===0,y=up?S-1-vt:vt;if(!F[y][x]&&i<cw.length*8){M[y][x]=((cw[i>>>3]>>>(7-(i&7)))&1)===1;i++}}}
+  const MK=[(x,y)=>(x+y)%2===0,(x,y)=>y%2===0,x=>x%3===0,(x,y)=>(x+y)%3===0,(x,y)=>(Math.floor(x/3)+Math.floor(y/2))%2===0,(x,y)=>x*y%2+x*y%3===0,(x,y)=>(x*y%2+x*y%3)%2===0,(x,y)=>((x+y)%2+x*y%3)%2===0];
+  const apl=k=>{for(let y=0;y<S;y++)for(let x=0;x<S;x++)if(!F[y][x]&&MK[k](x,y))M[y][x]=!M[y][x]};
+  const pen=()=>{let p=0,esc=0;for(let a=0;a<S;a++){let rx=1,ry=1;for(let b=1;b<S;b++){if(M[a][b]===M[a][b-1]){rx++;if(rx===5)p+=3;else if(rx>5)p++}else rx=1;if(M[b][a]===M[b-1][a]){ry++;if(ry===5)p+=3;else if(ry>5)p++}else ry=1}}
+   for(let y=0;y<S-1;y++)for(let x=0;x<S-1;x++){const c=M[y][x];if(c===M[y][x+1]&&c===M[y+1][x]&&c===M[y+1][x+1])p+=3}for(const r of M)for(const c of r)if(c)esc++;return p+Math.floor(Math.abs(esc*20-S*S*10)/(S*S))*10};
+  let best=0,bp=Infinity;for(let k=0;k<8;k++){apl(k);fmt(k);const q=pen();if(q<bp){bp=q;best=k}apl(k)}apl(best);fmt(best);return M}})();
+function qrCanvas(txt,px){const M=QR(txt);if(!M)return null;const n=M.length,q=4,s=Math.max(2,Math.floor(px/(n+q*2))),c=document.createElement('canvas');c.width=c.height=(n+q*2)*s;const g=c.getContext('2d');
+ g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.fillStyle='#000';for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(M[y][x])g.fillRect((x+q)*s,(y+q)*s,s,s);return c}
+/* "Pix copia e cola" (BR Code estático, sem valor: quem doa escolhe o valor no app do banco) */
+function pixCodigo(chave,nome,cidade){const lim=(s,n)=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().replace(/[^A-Z0-9 ]/g,'').trim().slice(0,n),
+ f=(id,val)=>id+String(val.length).padStart(2,'0')+val;
+ let p=f('00','01')+f('26',f('00','br.gov.bcb.pix')+f('01',String(chave).trim()))+f('52','0000')+f('53','986')+f('58','BR')+f('59',lim(nome,25)||'PLANNER')+f('60',lim(cidade,15)||'BRASIL')+f('62',f('05','***'))+'6304';
+ let crc=0xffff;for(const b of new TextEncoder().encode(p)){crc^=b<<8;for(let i=0;i<8;i++)crc=crc&0x8000?((crc<<1)^0x1021)&0xffff:(crc<<1)&0xffff}return p+crc.toString(16).toUpperCase().padStart(4,'0')}
+let APOIO=null;
+async function carregarApoio(){try{const r=await fetch('apoio.json',{cache:'no-cache'});if(r.ok)APOIO=await r.json()}catch(e){}return APOIO}
+const linkOk=u=>typeof u==='string'&&/^https:\/\/[^\s"'<>]+$/.test(u.trim());
+async function copiar(txt,btn){let ok=false;try{await navigator.clipboard.writeText(txt);ok=true}catch(e){const ta=document.createElement('textarea');ta.value=txt;ta.setAttribute('readonly','');ta.style.cssText='position:fixed;opacity:0';document.body.append(ta);ta.select();try{ok=document.execCommand('copy')}catch(e2){}ta.remove()}
+ if(btn){const t0=btn.dataset.t0||btn.textContent;btn.dataset.t0=t0;btn.textContent=ok?'Copiado!':'Não deu para copiar';setTimeout(()=>btn.textContent=t0,1800)}anunciar(ok?'Copiado.':'Não deu para copiar. Selecione o texto e copie.')}
+async function abrirApoio(){$('ap2-corpo').innerHTML='<p class="hint2">Carregando…</p>';$('ov-apoio').hidden=false;const A=await carregarApoio()||{},px=A.pix||{},partes=[];
+ if(px.chave&&String(px.chave).trim()){const cod=pixCodigo(px.chave,px.nome,px.cidade);partes.push(`<section class="apsec"><h3>Pix</h3><p class="hint2">Abra o app do seu banco, escolha Pix → Ler QR Code (ou Pix copia e cola) e digite o valor que quiser.</p><div class="apqr" id="ap2-qr" role="img" aria-label="QR Code do Pix"></div><div class="aprow"><button class="btn col" style="--c:#2a9d8f" data-copia="cod">Copiar Pix copia e cola</button><button class="btn" data-copia="chave">Copiar a chave</button></div><p class="apk"><small>Chave Pix</small><code>${esc(String(px.chave).trim())}</code>${px.nome?`<small>Em nome de ${esc(px.nome)}</small>`:''}</p></section>`);APOIO._cod=cod}
+ const bt=[];if(A.reais&&linkOk(A.reais.link))bt.push(`<a class="btn col apbt" style="--c:#1a66c9" href="${esc(A.reais.link.trim())}" target="_blank" rel="noopener noreferrer">${esc(A.reais.texto||'Doar com cartão (R$)')}</a>`);
+ if(A.dolar&&linkOk(A.dolar.link))bt.push(`<a class="btn col apbt" style="--c:#7a4fd0" href="${esc(A.dolar.link.trim())}" target="_blank" rel="noopener noreferrer">${esc(A.dolar.texto||'Donate by card (US$)')}</a>`);
+ if(bt.length)partes.push(`<section class="apsec"><h3>Cartão</h3><p class="hint2">O pagamento abre no site da plataforma, em outra aba. O planner não vê os dados do seu cartão.</p><div class="apbts">${bt.join('')}</div></section>`);
+ $('ap2-corpo').innerHTML=partes.length?partes.join(''):'<p class="hint2">As formas de apoio vão aparecer aqui em breve. Obrigado pela vontade de ajudar!</p>';
+ const q=$('ap2-qr');if(q&&APOIO._cod){const c=qrCanvas(APOIO._cod,240);if(c)q.append(c);else q.remove()}}
+$('tbapoio').onclick=abrirApoio;
+$('ap2-corpo').addEventListener('click',e=>{const b=e.target.closest('[data-copia]');if(!b||!APOIO)return;copiar(b.dataset.copia==='cod'?APOIO._cod:String(APOIO.pix.chave).trim(),b)});
 $('tbnv').onclick=()=>{$('nv-list').innerHTML=NOV.length?NOV.map(n=>`<div class="nvi"><b>${esc(n.titulo||'')}</b><small>${esc(n.data||'')}</small><ul>${(n.itens||[]).map(i=>`<li>${esc(i)}</li>`).join('')}</ul></div>`).join(''):'<p>Sem novidades por enquanto.</p>';
  $('ov-nov').hidden=false;try{if(NOV[0])localStorage.setItem('planner-novidades',NOV.map(n=>n.id).sort().pop())}catch(e){}renderBar()};
 fetch('novidades.json',{cache:'no-store'}).then(r=>r.ok?r.json():[]).then(j=>{NOV=(Array.isArray(j)?j:[]).filter(n=>n&&typeof n.id==='string').sort((a,b)=>a.id<b.id?1:-1);renderBar()}).catch(()=>{});

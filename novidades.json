@@ -1,5 +1,14 @@
 [
   {
+    "id": "2026-12-19-apoio",
+    "titulo": "Apoie esse projeto",
+    "data": "19 de dez. de 2026",
+    "itens": [
+      "Botão de coração na barra de cima com formas de apoiar o planner: Pix (QR Code e copia e cola) e cartão em reais ou dólar",
+      "Doar é opcional e não libera nada a mais: todo mundo continua com tudo"
+    ]
+  },
+  {
     "id": "2026-12-18-b15",
     "titulo": "Patch Beta 1.5",
     "data": "18 de dez. de 2026",

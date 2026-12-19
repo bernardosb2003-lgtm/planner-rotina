@@ -1,0 +1,15 @@
+{
+  "pix": {
+    "chave": "",
+    "nome": "",
+    "cidade": ""
+  },
+  "reais": {
+    "link": "",
+    "texto": "Doar com cartão ou Pix pelo Mercado Pago (R$)"
+  },
+  "dolar": {
+    "link": "",
+    "texto": "Donate by card via Ko-fi (US$)"
+  }
+}

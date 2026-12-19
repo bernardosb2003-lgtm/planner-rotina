@@ -112,6 +112,35 @@ Sobre a visibilidade:
 
 
 
+## Apoie esse projeto (doações)
+
+O botão de coração na barra de cima abre a janela **Apoie esse projeto**. Ela lê o arquivo `apoio.json`, que você edita direto no GitHub (abra o arquivo e clique no lápis):
+
+```json
+{
+  "pix":   { "chave": "SUA-CHAVE-ALEATORIA", "nome": "Seu nome", "cidade": "Sua cidade" },
+  "reais": { "link": "https://mpago.la/...", "texto": "Doar com cartão ou Pix pelo Mercado Pago (R$)" },
+  "dolar": { "link": "https://ko-fi.com/...", "texto": "Donate by card via Ko-fi (US$)" }
+}
+```
+
+- **Pix:** use uma **chave aleatória** (criada no app do seu banco), porque a chave fica visível para todos. O planner monta o QR Code e o “Pix copia e cola” sozinho, sem valor fixo: quem doa digita o valor. Nome e cidade aparecem no app do banco de quem paga (o planner tira os acentos e corta no limite do Pix: 25 letras no nome e 15 na cidade).
+- **Cartão em reais:** crie um link de pagamento no Mercado Pago (aceita cartão e Pix) e cole em `reais.link`.
+- **Cartão em dólar:** crie uma página no Ko-fi, conecte o PayPal ou o Stripe e cole o endereço em `dolar.link`.
+- Deixe um campo vazio para esconder aquela opção. Só aparecem links que começam com `https://`.
+
+## Domínio próprio (taskdex.com.br)
+
+1. Registre `taskdex.com.br` no [Registro.br](https://registro.br) com o seu CPF.
+2. No GitHub, abra a foto do perfil → **Settings → Pages → Add a domain** e verifique `taskdex.com.br` (o GitHub mostra um registro TXT para criar no Registro.br). Isso impede que outra pessoa use o seu domínio no GitHub.
+3. No Registro.br, em **DNS → Editar zona**, crie:
+   - 4 registros **A** para `taskdex.com.br`: `185.199.108.153`, `185.199.109.153`, `185.199.110.153`, `185.199.111.153`
+   - 4 registros **AAAA** (opcional): `2606:50c0:8000::153`, `2606:50c0:8001::153`, `2606:50c0:8002::153`, `2606:50c0:8003::153`
+   - 1 registro **CNAME** para `www`: `bernardosb2003-lgtm.github.io`
+4. No repositório `planner-rotina` → **Settings → Pages → Custom domain**, escreva `taskdex.com.br` e salve. Depois que o certificado ficar pronto, marque **Enforce HTTPS**. O endereço antigo (`github.io`) passa a redirecionar sozinho.
+5. No Firebase → **Authentication → Settings → Domínios autorizados**, adicione `taskdex.com.br` e `www.taskdex.com.br`. Sem isso o login com Google não funciona no domínio novo.
+6. Os avatares já funcionam no domínio novo (o planner usa o repositório `bernardosb2003-lgtm/planner-rotina` quando não está no `github.io`).
+
 ## Patch Beta 1.5
 
 - **Dia, Semana e Mês:** o plano não tem mais 12 semanas nem fases. No topo da aba Metas você escolhe ver por **Dia** (a equipe e o resumo do dia), **Semana** (a grade de 7 dias) ou **Mês** (calendário colorido pelo quanto você cumpriu; toque em um dia para ver a equipe dele). As setas andam um dia, uma semana ou um mês. Dá para olhar até 1 ano à frente. Metas novas podem começar até 1 ano a partir de hoje.
