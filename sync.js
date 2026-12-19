@@ -31,7 +31,7 @@ if (cfg && P && box) {
     if (window.PLANNER_onUser) window.PLANNER_onUser(null, entrar, null);
   }
   function showIn(u) {
-    if (window.PLANNER_onUser) window.PLANNER_onUser({ name: u.displayName || u.email || "", photo: u.photoURL || "" }, entrar, () => A.signOut(auth));
+    if (window.PLANNER_onUser) window.PLANNER_onUser({ name: u.displayName || u.email || "", photo: u.photoURL || "" }, entrar, async () => { await flushAgora(); return A.signOut(auth); });
   }
   async function entrar() {
     try { await A.signInWithPopup(auth, prov); }
@@ -41,16 +41,44 @@ if (cfg && P && box) {
     }
   }
 
-  // envia para a nuvem (com fila: uma escrita por vez)
+  // envia para a nuvem: junta as mudanças e grava no máximo a cada 30 segundos (economiza a cota do Firestore).
+  // Cada marcação fica salva na hora neste aparelho; a nuvem recebe a versão mais nova a cada 30 s,
+  // quando a pessoa sai do planner ou troca de aba, e antes de sair da conta.
+  const ESPERA = 30000;
+  let ultimo = null; // última versão gravada na nuvem (sem o carimbo de hora)
   async function flush() {
+    clearTimeout(timer); timer = null;
     if (!ref || busy || !pend) return;
-    const d = pend; pend = null; busy = true;
-    P.status("Sincronizando…");
-    try { await F.setDoc(ref, { dados: d, upd: d.upd || Date.now() }); P.status("Salvo na sua conta Google"); }
+    const d = pend; pend = null;
+    const k = JSON.stringify(semUpd(d));
+    if (k === ultimo) return; // nada mudou desde a última gravação: não grava de novo
+    busy = true; P.status("Sincronizando…");
+    try { await F.setDoc(ref, { dados: d, upd: d.upd || Date.now() }); ultimo = k; P.status("Salvo na sua conta Google"); }
     catch (e) { P.status("Sem conexão: salvo neste aparelho, sincroniza quando voltar.", true); pend = pend || d; }
-    busy = false; if (pend) setTimeout(flush, 1500);
+    busy = false; if (pend && !timer) timer = setTimeout(flush, ESPERA);
   }
-  const push = d => { pend = d; clearTimeout(timer); timer = setTimeout(flush, 800); };
+  const push = d => { pend = d; if (!timer) timer = setTimeout(flush, ESPERA); };
+  // grava já o que estiver pendente (esperando uma gravação em andamento terminar)
+  async function flushAgora() { for (let i = 0; busy && i < 50; i++) await new Promise(r => setTimeout(r, 100)); await flush(); }
+  // em vez de ficar escutando a nuvem o tempo todo, busca os dados quando a pessoa volta ao planner
+  async function buscar() {
+    if (!ref || busy) return;
+    try {
+      const s = await F.getDoc(ref), r = s.exists() ? s.data() : null;
+      if (r && r.dados && (r.upd || 0) > (P.get().upd || 0)) {
+        if (pend) { P.set(juntar(P.get(), r.dados)); push(P.get()); }
+        else { P.set(r.dados); ultimo = JSON.stringify(semUpd(r.dados)); }
+        P.status("Atualizado de outro aparelho");
+      }
+    } catch (e) {}
+  }
+  let saiu = 0;
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "hidden") { saiu = Date.now(); flush(); }
+    else if (saiu && Date.now() - saiu > ESPERA) { saiu = 0; buscar(); }
+  });
+  addEventListener("pagehide", () => { flush(); });
+  addEventListener("online", () => { flush(); });
 
 
   // ---- junção de dados de dois aparelhos ----
@@ -125,7 +153,7 @@ if (cfg && P && box) {
   A.getRedirectResult(auth).catch(() => {});
   A.onAuthStateChanged(auth, async u => {
     if (unsub) { unsub(); unsub = null; }
-    P.hook = null; ref = null;
+    P.hook = null; ref = null; ultimo = null; clearTimeout(timer); timer = null; pend = null;
     if (!u) { showOut(); P.status("Salvo neste navegador · entre com Google para sincronizar"); return; }
     showIn(u);
     ref = F.doc(db, "usuarios", u.uid);
@@ -135,6 +163,7 @@ if (cfg && P && box) {
       const local = P.get();
       const remoto = snap.exists() ? snap.data() : null;
       if (remoto && remoto.dados) {
+        ultimo = JSON.stringify(semUpd(remoto.dados));
         // junta o que está neste aparelho com o que está na conta: nenhuma marcação se perde
         try { localStorage.setItem("planner-rotina-antes-de-sincronizar", JSON.stringify(local)); } catch (e) {}
         const junto = juntar(local, remoto.dados);
@@ -142,12 +171,8 @@ if (cfg && P && box) {
         if (JSON.stringify(semUpd(junto)) !== JSON.stringify(semUpd(remoto.dados))) push(P.get());
       } else push(local); // nada na conta ainda: sobe o que está neste aparelho
       P.hook = push;
-      unsub = F.onSnapshot(ref, s => {
-        if (!s.exists() || s.metadata.hasPendingWrites) return;
-        const r = s.data();
-        if (r && r.dados && (r.upd || 0) > (P.get().upd || 0)) { P.set(r.dados); P.status("Atualizado de outro aparelho"); }
-      });
-      if (!pend) P.status("Salvo na sua conta Google");
+      if (pend) await flush(); // a primeira junção sobe na hora
+      else P.status("Salvo na sua conta Google");
     } catch (e) {
       P.status("Não consegui acessar seus dados na nuvem (" + (e.code || "erro") + "). Confira as regras do Firestore no README.", true);
     }

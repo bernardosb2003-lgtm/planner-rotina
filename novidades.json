@@ -1,5 +1,14 @@
 [
   {
+    "id": "2026-12-19-sync30",
+    "titulo": "Sincronização mais leve",
+    "data": "19 de dez. de 2026",
+    "itens": [
+      "Com a conta Google, as marcações continuam salvas na hora no aparelho e sobem para a nuvem a cada 30 segundos, quando você sai do planner ou troca de aba",
+      "O outro aparelho se atualiza quando você abre o planner ou volta para ele"
+    ]
+  },
+  {
     "id": "2026-12-19-apoio",
     "titulo": "Apoie esse projeto",
     "data": "19 de dez. de 2026",

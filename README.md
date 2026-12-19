@@ -223,6 +223,10 @@ Depois disso aparece o botão **Entrar com Google** no topo do planner.
 
 Os valores do `config-firebase.js` não são senha e podem ficar públicos no GitHub. Quem protege os seus dados são as regras do passo 5. Para esse uso, o plano gratuito (Spark) do Firebase basta.
 
+### Quanto o plano grátis do Firebase aguenta
+
+Cada marcação fica salva na hora no aparelho. Para a nuvem, o planner junta as mudanças e grava **no máximo a cada 30 segundos**, além de gravar quando a pessoa sai do planner, troca de aba ou sai da conta. Se nada mudou, não grava. O outro aparelho busca a versão mais nova quando o planner é aberto ou quando a pessoa volta para ele depois de mais de 30 segundos (não fica escutando a nuvem o tempo todo). Na prática são umas 3 a 5 gravações por pessoa por dia, então a cota grátis do Firestore (20 mil gravações e 50 mil leituras por dia) aguenta alguns milhares de pessoas usando no mesmo dia. Para mudar o intervalo, altere `ESPERA` no `sync.js` (em milissegundos).
+
 ## Onde ficam os seus dados
 
 Sem login, as marcações, a água, os livros e a data de início ficam salvos **no navegador** em que você usa o planner. Com a conta Google, ficam também no Firebase. Em nenhum dos casos ficam no GitHub.
