@@ -1,11 +1,11 @@
 {
   "pix": {
-    "chave": "",
-    "nome": "",
-    "cidade": ""
+    "chave": "997cebae-501c-40d6-86ee-84929a1a78e5",
+    "nome": "Taskdex",
+    "cidade": "Vila Velha"
   },
   "reais": {
-    "link": "",
+    "link": "https://link.mercadopago.com.br/apoieotaskdex",
     "texto": "Doar com cartão ou Pix pelo Mercado Pago (R$)"
   },
   "dolar": {
