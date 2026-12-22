@@ -12,7 +12,10 @@
 main{max-width:760px;margin:0 auto;padding:20px 16px 60px}h1{font-size:26px;margin:0 0 4px}
 .top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:16px}
 .btn{min-height:40px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--pn);color:var(--ink);font:600 14px Inter,sans-serif;cursor:pointer}
-.btn.pri{background:#3c5bb8;border-color:#3c5bb8;color:#fff}.btn.ok{color:var(--ok)}.btn.bad{color:var(--bad)}
+.btn.pri{background:#3c5bb8;border-color:#3c5bb8;color:#fff}.btn:disabled{opacity:.55;cursor:default}
+.btn.reg{background:#2e7d32;border-color:#2e7d32;color:#fff}.btn.arq{background:#b85c00;border-color:#b85c00;color:#fff}.btn.exc{background:#c62828;border-color:#c62828;color:#fff}
+.tg.est-registrado{background:#2e7d32}.tg.est-arquivado{background:#6b6878}.tg.est-planilha{background:#5a6acf}.st{font-size:13px;color:var(--mut);margin:6px 0 0}.st.err{color:var(--bad)}
+.r a.dr{display:inline-flex;align-items:center;min-height:40px;text-decoration:none}
 .exp{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;background:var(--pn);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:0 0 14px}
 .exp small{display:block;color:var(--mut);font-size:13px}.exb{display:flex;gap:8px;flex-wrap:wrap}.exb a.btn{display:inline-flex;align-items:center;text-decoration:none}
 .tg.pl{background:#5a6acf}.r.alvo{box-shadow:0 0 0 3px #f2b233}
@@ -20,16 +23,16 @@ main{max-width:760px;margin:0 auto;padding:20px 16px 60px}h1{font-size:26px;marg
 .r{background:var(--pn);border:1px solid var(--line);border-radius:14px;padding:14px;margin:0 0 12px}
 .r.res{opacity:.6}.r h2{font-size:17px;margin:0}.r small{color:var(--mut);display:block}
 .r p{white-space:pre-wrap;overflow-wrap:anywhere;margin:10px 0}.r img{max-width:100%;max-height:420px;border-radius:10px;display:block;margin:8px 0;cursor:zoom-in}
-.r .info{font-size:12px;color:var(--mut);overflow-wrap:anywhere}.acts{display:flex;gap:8px;margin-top:10px}
+.r .info{font-size:12px;color:var(--mut);overflow-wrap:anywhere}.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .msg{padding:14px;border-radius:12px;background:var(--pn);border:1px solid var(--line)}
 </style>
 </head>
 <body>
 <main>
   <div class="top"><div><h1>Bugs e melhorias</h1><small id="quem" style="color:var(--mut)"></small></div><div id="conta"></div></div>
-  <div class="exp" id="exp" hidden><div><b id="ex-n"></b><small id="ex-st">Copia os relatórios novos para a aba “Novas” da planilha.</small></div>
-    <div class="exb"><a class="btn" href="https://docs.google.com/spreadsheets/d/1brNvoQ_kI3nByce0Em4vJyPNqgriibdh7P7e-rchnAk/edit" target="_blank" rel="noopener">Abrir planilha</a><button class="btn pri" id="ex-go">Exportar para a planilha</button></div></div>
-  <div class="fil" id="fil" hidden><button class="btn" data-f="abertos" aria-pressed="true">Abertos</button><button class="btn" data-f="bug" aria-pressed="false">Bugs</button><button class="btn" data-f="melhoria" aria-pressed="false">Melhorias</button><button class="btn" data-f="todos" aria-pressed="false">Todos</button></div>
+  <div class="exp" id="exp" hidden><div><b id="ex-n"></b><small id="ex-st" role="status">Registrar ou Arquivar manda o relatório para a aba Bugs ou Melhorias da planilha (tabela de registrados ou de arquivados), e a foto para uma pasta no seu Drive.</small></div>
+    <div class="exb"><a class="btn" href="https://docs.google.com/spreadsheets/d/1brNvoQ_kI3nByce0Em4vJyPNqgriibdh7P7e-rchnAk/edit" target="_blank" rel="noopener">Abrir planilha</a></div></div>
+  <div class="fil" id="fil" hidden><button class="btn" data-f="pendente" aria-pressed="true">Pendentes</button><button class="btn" data-f="registrado" aria-pressed="false">Registrados</button><button class="btn" data-f="arquivado" aria-pressed="false">Arquivados</button><button class="btn" data-f="todos" aria-pressed="false">Todos</button></div>
   <div id="lista"><div class="msg">Carregando…</div></div>
 </main>
 <script src="config-firebase.js"></script>
@@ -45,82 +48,134 @@ else {
     import(`https://www.gstatic.com/firebasejs/${V}/firebase-firestore.js`),
   ]);
   const app = initializeApp(cfg), auth = A.getAuth(app), db = F.getFirestore(app);
-  let filtro = "abertos", docs = [], unsub = null;
+  let filtro = "pendente", docs = [], unsub = null;
   const prov = new A.GoogleAuthProvider(); prov.setCustomParameters({ prompt: "select_account" });
-  // exportação: planilha "Relatório de Bugs e Melhorias", aba "Novas" (Data, ID, Nome, Categoria, Texto escrito, Imagem)
-  const PLANILHA = "1brNvoQ_kI3nByce0Em4vJyPNqgriibdh7P7e-rchnAk", ABA = "Novas";
-  const provPl = new A.GoogleAuthProvider(); provPl.addScope("https://www.googleapis.com/auth/spreadsheets");
-  let tokenPl = null, tokenAte = 0, exportando = false;
-  const novos = () => docs.filter(d => !d.exportado).sort((a, b) => ((a.em && a.em.toMillis ? a.em.toMillis() : 0) - (b.em && b.em.toMillis ? b.em.toMillis() : 0)));
-  const linkDe = id => location.origin + location.pathname + "#r=" + encodeURIComponent(id);
-  function renderExp() { const n = novos().length; $("ex-n").textContent = n ? `${n} ${n === 1 ? "relatório novo" : "relatórios novos"} para exportar` : "Tudo já está na planilha";
-    $("ex-go").disabled = !n || exportando; }
+  // planilha "Relatório de Bugs e Melhorias": abas "Bugs" e "Melhorias", cada uma com duas tabelas iguais
+  // (Data, ID, Nome, Bug/Melhoria, Imagem, Status, Patch): registrados nas colunas A a G, arquivados nas colunas H a N
+  const TABELA = { registrado: { col: 0, faixa: "A:B" }, arquivado: { col: 7, faixa: "H:I" } };
+  const PLANILHA = "1brNvoQ_kI3nByce0Em4vJyPNqgriibdh7P7e-rchnAk", ABAS = { bug: "Bugs", melhoria: "Melhorias" };
+  const STATUS = { registrado: "Adicionado", arquivado: "Arquivado" };
+  // fotos no seu Google Drive: a página só enxerga as pastas e arquivos que ela mesma criou (permissão drive.file)
+  const PASTAS = { raiz: "Planner - Relatórios", bug: "Fotos de bugs", melhoria: "Fotos de melhorias" };
+  // relatórios que estavam na antiga aba "Novas" sem classificação: voltam para Pendentes
+  const NOVAS_ANTIGAS = new Set(["kASFm35CvDqLQmu0t07u", "dOecXMRQrSxYfeWo6bAB", "6gg8zxLsrgLXDj5VdOya"]);
+  const provG = new A.GoogleAuthProvider();
+  provG.addScope("https://www.googleapis.com/auth/spreadsheets"); provG.addScope("https://www.googleapis.com/auth/drive.file");
+  let token = null, tokenAte = 0, ocupado = null;
+  const tipoDe = d => d.tipo === "melhoria" ? "melhoria" : "bug";
+  const estadoDe = d => d.estado || (d.exportado && !NOVAS_ANTIGAS.has(d.id) ? "planilha" : "pendente");
+  const NOME_EST = { pendente: "Pendente", registrado: "Registrado", arquivado: "Arquivado", planilha: "Já estava na planilha" };
+  const aviso = (m, erro) => { $("ex-st").textContent = m; $("ex-st").classList.toggle("err", !!erro); };
+  function renderExp() { const n = docs.filter(d => estadoDe(d) === "pendente").length;
+    $("ex-n").textContent = n ? `${n} ${n === 1 ? "relatório pendente" : "relatórios pendentes"}` : "Nenhum relatório pendente"; }
   async function pegarToken() {
-    if (tokenPl && Date.now() < tokenAte) return tokenPl;
-    provPl.setCustomParameters({ login_hint: auth.currentUser.email || "" });
-    const res = await A.reauthenticateWithPopup(auth.currentUser, provPl);
+    if (token && Date.now() < tokenAte) return token;
+    provG.setCustomParameters({ login_hint: auth.currentUser.email || "" });
+    const res = await A.reauthenticateWithPopup(auth.currentUser, provG);
     const cred = A.GoogleAuthProvider.credentialFromResult(res);
-    if (!cred || !cred.accessToken) throw new Error("O Google não liberou o acesso à planilha.");
-    tokenPl = cred.accessToken; tokenAte = Date.now() + 50 * 60 * 1000; return tokenPl;
+    if (!cred || !cred.accessToken) throw new Error("o Google não liberou o acesso à planilha e ao Drive.");
+    token = cred.accessToken; tokenAte = Date.now() + 50 * 60 * 1000; return token;
   }
-  async function exportar() {
-    const L = novos(); if (!L.length || exportando) return;
-    exportando = true; renderExp(); $("ex-st").textContent = "Confirme sua conta Google na janela que abriu…";
+  async function api(url, opt = {}) {
+    const r = await fetch(url, { ...opt, headers: { Authorization: "Bearer " + token, ...(opt.headers || {}) } });
+    if (!r.ok) { const j = await r.json().catch(() => ({})); if (r.status === 401) token = null; throw new Error((j.error && j.error.message) || "erro " + r.status); }
+    return r.json();
+  }
+  // pastas no Drive (cria na primeira vez; guarda os IDs neste navegador)
+  const DRV = "https://www.googleapis.com/drive/v3/files", PASTA_MIME = "application/vnd.google-apps.folder";
+  async function pasta(nome, pai) {
+    const q = `name='${nome.replace(/'/g, "\\'")}' and mimeType='${PASTA_MIME}' and trashed=false` + (pai ? ` and '${pai}' in parents` : "");
+    const ach = await api(`${DRV}?q=${encodeURIComponent(q)}&fields=files(id)&pageSize=1`);
+    if (ach.files && ach.files[0]) return ach.files[0].id;
+    const nova = await api(`${DRV}?fields=id`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name: nome, mimeType: PASTA_MIME, ...(pai ? { parents: [pai] } : {}) }) });
+    return nova.id;
+  }
+  async function pastaDe(tipo) {
+    let C = {}; try { C = JSON.parse(localStorage.getItem("relatorios-pastas") || "{}"); } catch (e) {}
+    if (C[tipo]) { try { const f = await api(`${DRV}/${C[tipo]}?fields=id,trashed`); if (!f.trashed) return f.id; } catch (e) {} }
+    const raiz = await pasta(PASTAS.raiz), id = await pasta(PASTAS[tipo], raiz);
+    C[tipo] = id; try { localStorage.setItem("relatorios-pastas", JSON.stringify(C)); } catch (e) {}
+    return id;
+  }
+  async function subirFoto(d) {
+    const m = /^data:(image\/(?:jpeg|png|webp));base64,(.+)$/.exec(d.foto || ""); if (!m) return null;
+    const bin = Uint8Array.from(atob(m[2]), c => c.charCodeAt(0)), ext = m[1].split("/")[1].replace("jpeg", "jpg");
+    const t = d.em && d.em.toDate ? d.em.toDate() : new Date(), dia = `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`;
+    const meta = { name: `${tipoDe(d)}-${dia}-${d.id}.${ext}`, mimeType: m[1], parents: [await pastaDe(tipoDe(d))] };
+    const bd = "planner" + Math.random().toString(36).slice(2);
+    const body = new Blob([`--${bd}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(meta)}\r\n--${bd}\r\nContent-Type: ${m[1]}\r\n\r\n`, bin, `\r\n--${bd}--`]);
+    const f = await api("https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,webViewLink", { method: "POST", headers: { "Content-Type": `multipart/related; boundary=${bd}` }, body });
+    return f.webViewLink || `https://drive.google.com/file/d/${f.id}/view`;
+  }
+  // escreve na próxima linha vazia da tabela certa (células como texto: nunca viram fórmula)
+  async function escreverLinha(d, estado, link) {
+    const API = `https://sheets.googleapis.com/v4/spreadsheets/${PLANILHA}`, nomeAba = ABAS[tipoDe(d)];
+    const info = await api(`${API}?fields=sheets.properties(sheetId,title)`);
+    const aba = (info.sheets || []).map(s => s.properties).find(s => s.title === nomeAba);
+    if (!aba) throw new Error(`não achei a aba “${nomeAba}” na planilha.`);
+    const tb = TABELA[estado], col = await api(`${API}/values/${encodeURIComponent(nomeAba + "!" + tb.faixa)}?majorDimension=ROWS`);
+    const linha = Math.max(1, (col.values || []).length);
+    const txt = s => ({ userEnteredValue: { stringValue: String(s ?? "") } });
+    const t = d.em && d.em.toDate ? d.em.toDate() : new Date(), dia = Math.floor((t.getTime() - t.getTimezoneOffset() * 60000) / 864e5) + 25569;
+    const valores = [{ userEnteredValue: { numberValue: dia }, userEnteredFormat: { numberFormat: { type: "DATE", pattern: "dd/mm/yyyy" } } }, txt(d.id), txt(d.nome), txt(d.texto),
+      link ? { userEnteredValue: { stringValue: "Ver foto" }, textFormatRuns: [{ startIndex: 0, format: { link: { uri: link } } }] } : txt("Sem foto"), txt(STATUS[estado]), txt("")];
+    await api(`${API}:batchUpdate`, { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ requests: [{ updateCells: { start: { sheetId: aba.sheetId, rowIndex: linha, columnIndex: tb.col }, rows: [{ values: valores }], fields: "userEnteredValue,userEnteredFormat.numberFormat,textFormatRuns" } }] }) });
+    return linha + 1;
+  }
+  async function classificar(id, estado) {
+    const d = docs.find(z => z.id === id); if (!d || ocupado) return;
+    ocupado = id; render(); aviso("Confirme sua conta Google na janela que abriu…");
     try {
-      const tk = await pegarToken();
-      $("ex-st").textContent = `Enviando ${L.length} para a planilha…`;
-      const H = { Authorization: "Bearer " + tk, "Content-Type": "application/json" }, API = `https://sheets.googleapis.com/v4/spreadsheets/${PLANILHA}`;
-      const falhou = async resp => { const j = await resp.json().catch(() => ({})); if (resp.status === 401) tokenPl = null; return new Error((j.error && j.error.message) || "erro " + resp.status); };
-      const info = await fetch(`${API}?fields=sheets.properties(sheetId,title)`, { headers: H });
-      if (!info.ok) throw await falhou(info);
-      const aba = ((await info.json()).sheets || []).map(s => s.properties).find(s => s.title === ABA);
-      if (!aba) throw new Error(`não achei a aba “${ABA}” na planilha.`);
-      // células como texto (nunca viram fórmula) e o link da foto como hiperlink: funciona em qualquer idioma da planilha
-      const txt = s => ({ userEnteredValue: { stringValue: String(s ?? "") } });
-      const quando = d => { const t = d.em && d.em.toDate ? d.em.toDate() : new Date(); // número de data do Sheets (dias desde 30/12/1899, hora local)
-        return { userEnteredValue: { numberValue: (t.getTime() - t.getTimezoneOffset() * 60000) / 864e5 + 25569 }, userEnteredFormat: { numberFormat: { type: "DATE_TIME", pattern: "dd/mm/yyyy hh:mm" } } }; };
-      const rows = L.map(d => ({ values: [quando(d), txt(d.id), txt(d.nome), txt(d.tipo === "melhoria" ? "Melhoria" : "Bug"), txt(d.texto),
-        d.foto ? { userEnteredValue: { stringValue: "Ver foto" }, textFormatRuns: [{ startIndex: 0, format: { link: { uri: linkDe(d.id) } } }] } : txt("Sem foto")] }));
-      const resp = await fetch(`${API}:batchUpdate`, { method: "POST", headers: H, body: JSON.stringify({ requests: [{ appendCells: { sheetId: aba.sheetId, rows, fields: "userEnteredValue,userEnteredFormat.numberFormat,textFormatRuns" } }] }) });
-      if (!resp.ok) throw await falhou(resp);
-      const b = F.writeBatch(db); for (const d of L) b.update(F.doc(db, "relatorios", d.id), { exportado: true }); await b.commit();
-      $("ex-st").textContent = `${L.length} ${L.length === 1 ? "relatório enviado" : "relatórios enviados"} para a aba “${ABA}”.`;
+      await pegarToken();
+      let link = null;
+      if (d.foto) { aviso("Salvando a foto no seu Drive…"); link = await subirFoto(d); }
+      aviso(`Escrevendo na aba ${ABAS[tipoDe(d)]}…`);
+      const n = await escreverLinha(d, estado, link);
+      const mud = { estado, classificadoEm: F.serverTimestamp(), fotoDrive: link };
+      if (link) mud.foto = F.deleteField(); // a foto já está no Drive: libera o espaço no Firebase
+      await F.updateDoc(F.doc(db, "relatorios", d.id), mud);
+      aviso(`${estado === "registrado" ? "Registrado" : "Arquivado"} na aba ${ABAS[tipoDe(d)]} (tabela de ${estado === "registrado" ? "registrados" : "arquivados"}), linha ${n}${link ? ", com a foto no Drive" : ""}.`);
     } catch (er) {
       const c = er && er.code;
-      $("ex-st").textContent = c === "auth/popup-closed-by-user" || c === "auth/cancelled-popup-request" ? "Você fechou a janela do Google. Nada foi enviado."
+      aviso(c === "auth/popup-closed-by-user" || c === "auth/cancelled-popup-request" ? "Você fechou a janela do Google. Nada foi enviado."
         : c === "auth/popup-blocked" ? "O navegador bloqueou a janela do Google. Permita pop-ups e tente de novo."
         : c === "auth/user-mismatch" ? "Escolha a mesma conta que está conectada nesta página."
-        : "Não foi possível exportar: " + (er.message || c || "erro");
+        : "Não foi possível: " + (er.message || c || "erro"), true);
     }
-    exportando = false; renderExp();
+    ocupado = null; render(); renderExp();
   }
-  $("ex-go").onclick = exportar;
   function render() {
-    const tipoDe = d => d.tipo === "melhoria" ? "melhoria" : "bug";
-    const L = docs.filter(d => filtro === "todos" || (filtro === "abertos" ? !d.resolvido : !d.resolvido && tipoDe(d) === filtro));
+    const L = docs.filter(d => filtro === "todos" || estadoDe(d) === filtro || (filtro === "registrado" && estadoDe(d) === "planilha"));
     $("lista").innerHTML = L.length ? L.map(d => {
-      const em = d.em && d.em.toDate ? d.em.toDate().toLocaleString("pt-BR") : "agora";
-      return `<article class="r${d.resolvido ? " res" : ""}" id="r-${esc(d.id)}"><h2><span class="tg ${tipoDe(d)}">${tipoDe(d) === "melhoria" ? "Melhoria" : "Bug"}</span>${d.exportado ? '<span class="tg pl">Na planilha</span>' : ""}${esc(d.nome)}</h2><small>${esc(em)} · ${esc(d.modo || "visitante")}${d.resolvido ? " · resolvido" : ""}</small>
-        <p>${esc(d.texto)}</p>${d.foto && /^data:image\/(jpeg|png|webp);base64,/.test(d.foto) ? `<img alt="Foto enviada" src="${d.foto}">` : ""}
+      const em = d.em && d.em.toDate ? d.em.toDate().toLocaleString("pt-BR") : "agora", est = estadoDe(d), trava = ocupado ? " disabled" : "";
+      const foto = d.foto && /^data:image\/(jpeg|png|webp);base64,/.test(d.foto) ? `<img alt="Foto enviada" src="${d.foto}">` : "";
+      const drive = d.fotoDrive && /^https:\/\/drive\.google\.com\//.test(d.fotoDrive) ? `<a class="btn dr" href="${esc(d.fotoDrive)}" target="_blank" rel="noopener">Foto no Drive</a>` : "";
+      const acoes = est === "pendente"
+        ? `<button class="btn reg" data-reg="${esc(d.id)}"${trava}>Registrar</button><button class="btn arq" data-arq="${esc(d.id)}"${trava}>Arquivar</button><button class="btn exc" data-del="${esc(d.id)}"${trava}>Excluir</button>`
+        : `${drive}<button class="btn exc" data-del="${esc(d.id)}"${trava}>Excluir</button>`;
+      return `<article class="r${est !== "pendente" ? " res" : ""}" id="r-${esc(d.id)}"><h2><span class="tg ${tipoDe(d)}">${tipoDe(d) === "melhoria" ? "Melhoria" : "Bug"}</span>${est !== "pendente" ? `<span class="tg est-${est}">${NOME_EST[est]}</span>` : ""}${esc(d.nome)}</h2><small>${esc(em)} · ${esc(d.modo || "visitante")}</small>
+        <p>${esc(d.texto)}</p>${foto}
         <div class="info">${esc(d.info)}${d.uid ? " · conta " + esc(d.uid) : ""}</div>
-        <div class="acts"><button class="btn ok" data-res="${esc(d.id)}">${d.resolvido ? "Reabrir" : "Marcar como resolvido"}</button><button class="btn bad" data-del="${esc(d.id)}">Apagar</button></div></article>`;
-    }).join("") : `<div class="msg">${filtro === "todos" ? "Nenhum relatório ainda." : filtro === "melhoria" ? "Nenhuma melhoria em aberto." : filtro === "bug" ? "Nenhum bug em aberto. 🎉" : "Nenhum relatório aberto. 🎉"}</div>`;
+        <div class="acts">${acoes}</div>${ocupado === d.id ? '<p class="st">Enviando…</p>' : ""}</article>`;
+    }).join("") : `<div class="msg">${{ pendente: "Nenhum relatório pendente. 🎉", registrado: "Nenhum relatório registrado ainda.", arquivado: "Nenhum relatório arquivado.", todos: "Nenhum relatório ainda." }[filtro]}</div>`;
   }
   let foco = (location.hash.match(/^#r=(.+)$/) || [])[1]; foco = foco ? decodeURIComponent(foco) : null;
   function irPara() { if (!foco) return; const el = document.getElementById("r-" + foco); if (!el) return; el.classList.add("alvo"); el.scrollIntoView({ block: "center" }); foco = null; }
   $("fil").onclick = e => { const b = e.target.closest("[data-f]"); if (!b) return; filtro = b.dataset.f; document.querySelectorAll("#fil .btn").forEach(x => x.setAttribute("aria-pressed", x === b)); render(); };
   $("lista").onclick = async e => {
-    const r = e.target.closest("[data-res]"), d = e.target.closest("[data-del]"), im = e.target.closest("img");
+    const rg = e.target.closest("[data-reg]"), aq = e.target.closest("[data-arq]"), d = e.target.closest("[data-del]"), im = e.target.closest("img");
     if (im) { const w = window.open(); if (w) w.document.write(`<img src="${im.src}" style="max-width:100%">`); return; }
+    if (rg) return classificar(rg.dataset.reg, "registrado");
+    if (aq) return classificar(aq.dataset.arq, "arquivado");
     try {
-      if (r) { const x = docs.find(z => z.id === r.dataset.res); await F.updateDoc(F.doc(db, "relatorios", x.id), { resolvido: !x.resolvido }); }
-      if (d && confirm("Apagar este relatório para sempre?")) await F.deleteDoc(F.doc(db, "relatorios", d.dataset.del));
+      if (d && confirm("Excluir este relatório para sempre? Ele some desta página e do Firebase. Se já estiver na planilha ou no Drive, lá ele continua.")) await F.deleteDoc(F.doc(db, "relatorios", d.dataset.del));
     } catch (er) { alert("Não foi possível: " + (er.code || er.message)); }
   };
   A.getRedirectResult(auth).catch(er => { $("lista").innerHTML = `<div class="msg">Não foi possível entrar: ${esc(er.code || er.message)}</div>`; });
   A.onAuthStateChanged(auth, u => {
     if (unsub) { unsub(); unsub = null; }
-    $("conta").innerHTML = ""; $("fil").hidden = true; $("exp").hidden = true; tokenPl = null;
+    $("conta").innerHTML = ""; $("fil").hidden = true; $("exp").hidden = true; token = null;
     if (!u) {
       $("quem").textContent = "Entre com a conta do criador do planner.";
       const b = document.createElement("button"); b.className = "btn pri"; b.textContent = "Entrar com Google";
