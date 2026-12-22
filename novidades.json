@@ -1,5 +1,15 @@
 [
   {
+    "id": "2026-12-22-v16",
+    "titulo": "Patch 1.6",
+    "data": "22 de dez. de 2026",
+    "itens": [
+      "O planner agora tem só as vistas Semana e Mês; quem usava Dia passa a abrir em Semana",
+      "O botão de fechar das janelas (Novidades, Apoie esse projeto e as outras) não fica mais escondido no topo da tela do celular",
+      "Tocar nos quadradinhos da semana só mostra o dia: para marcar ou desmarcar uma meta, use a Equipe de hoje"
+    ]
+  },
+  {
     "id": "2026-12-19-sync30",
     "titulo": "Sincronização mais leve",
     "data": "19 de dez. de 2026",

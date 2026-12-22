@@ -141,6 +141,13 @@ O botão de coração na barra de cima abre a janela **Apoie esse projeto**. Ela
 5. No Firebase → **Authentication → Settings → Domínios autorizados**, adicione `taskdex.com.br` e `www.taskdex.com.br`. Sem isso o login com Google não funciona no domínio novo.
 6. Os avatares já funcionam no domínio novo (o planner usa o repositório `bernardosb2003-lgtm/planner-rotina` quando não está no `github.io`).
 
+## Patch 1.6
+
+- Saiu o botão **Dia** do seletor do planner: ficam só **Semana** e **Mês**. Quem tinha a vista Dia salva abre em Semana (o código antigo da vista Dia ainda está no arquivo e pode ser limpo depois).
+- As janelas (Novidades, Apoie esse projeto e as demais) respeitam a barra de status do celular, e o título com o botão **×** fica sempre visível, mesmo rolando a janela.
+- Tocar nos quadradinhos da grade da semana não marca mais a meta: só seleciona o dia e leva até a **Equipe de hoje**, que é onde se marca hoje e ontem.
+- **Pendente:** a tela de login do Google mostra "planner-rotina-86186.firebaseapp.com". Para aparecer só o nome do projeto, é preciso ajustar no Firebase/Google Cloud (nome do app na tela de consentimento OAuth e, se quiser, um domínio próprio para o login); isso não muda nada no site.
+
 ## Patch Beta 1.5
 
 - **Dia, Semana e Mês:** o plano não tem mais 12 semanas nem fases. No topo da aba Metas você escolhe ver por **Dia** (a equipe e o resumo do dia), **Semana** (a grade de 7 dias) ou **Mês** (calendário colorido pelo quanto você cumpriu; toque em um dia para ver a equipe dele). As setas andam um dia, uma semana ou um mês. Dá para olhar até 1 ano à frente. Metas novas podem começar até 1 ano a partir de hoje.

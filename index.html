@@ -12,12 +12,12 @@
 <meta name="apple-mobile-web-app-title" content="Planner">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Planner de Rotina</title>
-<meta name="description" content="Planner de hábitos por dia, semana e mês: água, treino, alimentação e leitura. Cumpra as metas e colecione criaturas em pixel art.">
+<meta name="description" content="Planner de hábitos por semana e mês: água, treino, alimentação e leitura. Cumpra as metas e colecione criaturas em pixel art.">
 <link rel="canonical" href="https://bernardosb2003-lgtm.github.io/planner-rotina/">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="pt_BR">
 <meta property="og:title" content="Planner de rotina">
-<meta property="og:description" content="Planner de hábitos por dia, semana e mês. Cumpra as metas e colecione criaturas em pixel art.">
+<meta property="og:description" content="Planner de hábitos por semana e mês. Cumpra as metas e colecione criaturas em pixel art.">
 <meta property="og:url" content="https://bernardosb2003-lgtm.github.io/planner-rotina/">
 <meta property="og:image" content="https://bernardosb2003-lgtm.github.io/planner-rotina/og-image.png">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
@@ -433,7 +433,7 @@ h1{font-size:clamp(32px,6vw,46px);font-weight:800}
     
   </div>
   <div id="planhead">
-  <div class="vsel" id="vsel" role="group" aria-label="Ver o planner por"><button class="btn" data-v="dia" aria-pressed="false">Dia</button><button class="btn" data-v="semana" aria-pressed="true">Semana</button><button class="btn" data-v="mes" aria-pressed="false">Mês</button></div>
+  <div class="vsel" id="vsel" role="group" aria-label="Ver o planner por"><button class="btn" data-v="semana" aria-pressed="true">Semana</button><button class="btn" data-v="mes" aria-pressed="false">Mês</button></div>
   <div class="nav"><button class="btn" id="prev" aria-label="Semana anterior">‹</button><h2 id="wt" aria-live="polite">Semana</h2><button class="btn" id="next" aria-label="Próxima semana">›</button></div>
   </div>
 </div></header>
@@ -757,7 +757,7 @@ body.kb #mundo{padding-bottom:24px!important}
 #pano canvas{display:none!important}
 #mundo{background:transparent!important;background-image:none!important}
 /* Dia · Semana · Mês */
-.vsel{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:4px 0 12px;max-width:420px}
+.vsel{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:4px 0 12px;max-width:420px}
 .vsel .btn{min-height:44px;font-weight:700;padding:0 8px}
 .vsel .btn[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 @media(min-width:900px){#cab .vsel{grid-column:1/-1;margin:14px 0 0}}
@@ -793,6 +793,11 @@ body.kb #mundo{padding-bottom:24px!important}
 .pphc b{display:block;font-size:14px;margin:4px 0 2px}.pphc small{font-size:12px;color:var(--mut)}
 .ppcr{display:flex;flex-wrap:wrap;gap:4px}.ppcr>span{width:32px;height:32px;display:grid;place-items:center}
 .ppcr>span img,.ppcr>span .img,.ppcr>span svg{width:100%;height:100%;object-fit:contain;image-rendering:pixelated}
+/* Patch 1.6: janelas respeitam a barra de status do celular e o título com o × fica sempre à vista */
+.ov{padding:calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 16px)}
+.dlg2,.dlg{max-height:calc(100vh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 32px);max-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 32px)}
+.dlg2>.dlgh{position:sticky;top:-20px;z-index:2;margin:-20px -20px 8px;padding:20px 20px 8px;background:var(--panel);background-image:var(--tex);background-size:8px 8px}
+.dlgh [data-fechar]{min-width:44px;min-height:44px;flex:0 0 auto}
 </style>
 <div id="toast" class="toast" role="status" hidden></div><div id="anuncio" class="sr-only" aria-live="polite"></div>
 <div class="ov" id="ov-entrada" hidden><div class="dlg2" role="dialog" aria-modal="true" aria-labelledby="en-t">
@@ -830,7 +835,7 @@ body.kb #mundo{padding-bottom:24px!important}
 <p class="hint2">Doar é opcional e não libera nada a mais no planner: todo mundo continua com tudo.</p></div></div>
 <div class="ov" id="ov-del" hidden><div class="dlg2" role="dialog" aria-modal="true"><h2 class="pf">Apagar meta</h2><p id="cd-txt"></p><div class="nmr"><button class="btn col" style="--c:var(--luta)" id="cd-ok">Apagar</button><button class="btn" data-fechar>Cancelar</button></div></div></div>
 <div class="ov" id="ov-pick" hidden><div class="dlg2 wide" role="dialog" aria-modal="true" aria-labelledby="pk-tit"><div class="dlgh"><h2 class="pf" id="pk-tit"></h2><button class="btn" data-fechar aria-label="Fechar">×</button></div><div class="pkl" id="pk-list"></div></div></div>
-<div class="ov" id="ov-nov" hidden><div class="dlg2" role="dialog" aria-modal="true"><div class="dlgh"><h2 class="pf">Novidades</h2><button class="btn" data-fechar aria-label="Fechar">×</button></div><div id="nv-list"></div></div></div>
+<div class="ov" id="ov-nov" hidden><div class="dlg2" role="dialog" aria-modal="true" aria-labelledby="nv-tit"><div class="dlgh"><h2 class="pf" id="nv-tit">Novidades</h2><button class="btn" data-fechar aria-label="Fechar">×</button></div><div id="nv-list"></div></div></div>
 <div class="ov rv" id="ov-rev" hidden><div class="rvbox" role="dialog" aria-modal="true" aria-labelledby="rv-tit">
   <p class="rvc" id="rv-cnt"></p><h2 class="pf" id="rv-tit">Conquistas de ontem</h2>
   <div class="rv-stage" id="rv-stage"></div><span class="rvnew pf" id="rv-new" hidden>Nova!</span>
@@ -1448,8 +1453,9 @@ const goTab=(t,el)=>{setTab(t);const x=$(el||('tab-'+t));if(x)APP.scrollTo({top:
 if(window.visualViewport){const kb=()=>document.body.classList.toggle('kb',visualViewport.height<innerHeight*.72);visualViewport.addEventListener('resize',kb);kb()}
 
 /* ---------- planner ---------- */
-/* ---------- visualização: dia, semana ou mês (Patch 1.5: sem as 12 semanas e as fases) ---------- */
-let VIEW=(()=>{try{const v=localStorage.getItem('planner-vista');return ['dia','semana','mes'].includes(v)?v:'semana'}catch(e){return 'semana'}})();
+/* ---------- visualização: semana ou mês (Patch 1.5: sem as 12 semanas e as fases; Patch 1.6: sem a vista Dia) ---------- */
+/* Patch 1.6: sem a vista Dia; quem tinha Dia salvo abre em Semana */
+let VIEW=(()=>{try{const v=localStorage.getItem('planner-vista');return ['semana','mes'].includes(v)?v:'semana'}catch(e){return 'semana'}})();
 let MV=null;
 const NMES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'],DLONGO=['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'];
 const cap1=s=>s.charAt(0).toUpperCase()+s.slice(1);
@@ -1495,7 +1501,7 @@ function renderGrid(){
   return `<div class="row${lib?'':' rlk'}" style="--c:${m.cor}"><div class="hn"><i></i><div><strong>${esc(m.nome)}</strong><small>${metaDesc(m)}${ex}</small></div><em class="${act&&n>=t?'ok':''}">${act?`${Math.min(n,t)}/${t}`:'—'}</em></div><div class="cs">${c.map((x,i)=>{
    if(da&&!da[i])return '<span class="c pre" aria-hidden="true"></span>';
    if(m.tipo==='frac'){const q=amt(w,i,m.id);return `<button class="c cw${q>=m.alvo?' full':''}${i===ti?' now':''}${on(i)?' on':''}" data-h="${m.id}" data-f="1" data-i="${i}" style="--q:${Math.min(100,q/m.alvo*100)}%" aria-label="${esc(m.nome)}, dia ${i+1}: ${q} de ${m.alvo} ${esc(m.un)}"></button>`}
-   return `<button class="c s${x}${i===ti?' now':''}${on(i)?' on':''}${editavel(w,i)&&lib?'':' ro'}" data-h="${m.id}" data-i="${i}"${lib?'':' data-lk="1"'} aria-label="${esc(m.nome)}, dia ${i+1}: ${['não marcado','feito','metade'][x]}${editavel(w,i)?'':' (só leitura)'}"></button>`}).join('')}</div></div>`}).join('');
+   return `<button class="c s${x}${i===ti?' now':''}${on(i)?' on':''}${editavel(w,i)&&lib?'':' ro'}" data-h="${m.id}" data-i="${i}"${lib?'':' data-lk="1"'} aria-label="${esc(m.nome)}, dia ${i+1}: ${['não marcado','feito','metade'][x]}. Ver na equipe"></button>`}).join('')}</div></div>`}).join('');
 }
 function renderSum(){
  const ti=todayIdx(sel);let pc,m,cats,res='';
@@ -1529,8 +1535,9 @@ function render(){if(!wd||wd.w!==sel){const t=todayIdx(sel);wd={w:sel,i:t>=0&&t<
 function marcaAtraso(w,i,id){const d=(w-1)*7+i;if(S.start&&d===days()-1){S.atr[d+'|'+id]=hojeS()}}
 function setCell(w,id,i,val){const c=wk(w)[id]||(wk(w)[id]=[0,0,0,0,0,0,0]);c[i]=val;marcaAtraso(w,i,id);save()}
 $('grid').addEventListener('click',e=>{const h=e.target.closest('[data-dia]');if(h){wd={w:sel,i:+h.dataset.dia};refresh();$('th').scrollIntoView({behavior:RM.matches?'auto':'smooth',block:'center'});return}const b=e.target.closest('button.c');if(!b)return;const i=+b.dataset.i,id=b.dataset.h;
- wd={w:sel,i};if(b.dataset.lk){refresh();const m=metaById(id);setStat(faltam(m)>0?`A meta “${m.nome}” começa em ${dm(parse(m.ini))}.`:`Corte o laço de “${m.nome}” na equipe de hoje para liberar a meta.`,1);return}if(b.dataset.f||!editavel(sel,i)){refresh();if(!editavel(sel,i))setStat(b.dataset.f?'Esse dia só pode ser consultado: registre a quantidade hoje ou ontem.':'Só dá para alterar as metas de hoje e de ontem.',1);if(b.dataset.f)$('th').scrollIntoView({behavior:RM.matches?'auto':'smooth',block:'center'});return}
- const nv=(raw(sel,id)[i]+1)%3;setCell(sel,id,i,nv);refresh();{const m=metaById(id),r=score(sel).by[id];anunciar(`${m.nome}: ${['desmarcado','feito','metade'][nv]}${r?`, ${r.g} de ${r.t} nesta semana`:''}`)}});
+ /* Patch 1.6: a grade só mostra; marcar e desmarcar fica na Equipe de hoje */
+ wd={w:sel,i};refresh();if(b.dataset.lk){const m=metaById(id);setStat(faltam(m)>0?`A meta “${m.nome}” começa em ${dm(parse(m.ini))}.`:`Corte o laço de “${m.nome}” na equipe de hoje para liberar a meta.`,1);return}
+ setStat(editavel(sel,i)?'Para marcar a meta, use a Equipe de hoje logo abaixo.':'Esse dia só pode ser consultado.',1);$('th').scrollIntoView({behavior:RM.matches?'auto':'smooth',block:'center'})});
 $('team').addEventListener('keydown',e=>{const c=e.target.closest('[data-cut]');if(c&&(e.key==='Enter'||e.key===' ')){e.preventDefault();cortarLaco(c.dataset.cut,c)}});
 $('team').addEventListener('click',e=>{const cut=e.target.closest('[data-cut]');if(cut){cortarLaco(cut.dataset.cut,cut);return}const b=e.target.closest('button');if(!b||!wd)return;const{w,i}=wd;if(!editavel(w,i)&&(b.dataset.add||b.dataset.undo||b.dataset.set))return;
  if(b.dataset.add){logRef(w,i,b.dataset.id).push(+b.dataset.add);marcaAtraso(w,i,b.dataset.id);save()}
