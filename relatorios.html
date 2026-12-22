@@ -117,10 +117,10 @@ else {
     return { fim: C.length ? C[C.length - 1].endIndex : 2, patch };
   }
   const docBatch = (docId, requests) => api(`${DAPI}${docId}:batchUpdate`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ requests }) });
-  function linhaDe(d, comId) { // o código (ID) só vai para o Em análise, onde a revisão semanal precisa dele
+  function linhaDe(d, comId) { // nome, data e código (ID) só vão para o Em análise, onde a revisão semanal precisa deles; no Mudanças fica só o pedido
     const t = d.em && d.em.toDate ? d.em.toDate() : new Date();
     const texto = String(d.texto || "").replace(/\s*\n+\s*/g, " / ").trim();
-    return `- ${tipoDe(d) === "melhoria" ? "Melhoria" : "Bug"}: ${texto} (${d.nome || "Visitante"}, ${t.toLocaleDateString("pt-BR")}${comId ? `, ID ${d.id}` : ""})`;
+    return `- ${tipoDe(d) === "melhoria" ? "Melhoria" : "Bug"}: ${texto}${comId ? ` (${d.nome || "Visitante"}, ${t.toLocaleDateString("pt-BR")}, ID ${d.id})` : ""}`;
   }
   // escreve o relatório no fim do documento, como parágrafo normal, e a foto embaixo dele
   async function anexar(docId, d, foto, comId) {
