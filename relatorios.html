@@ -117,14 +117,14 @@ else {
     return { fim: C.length ? C[C.length - 1].endIndex : 2, patch };
   }
   const docBatch = (docId, requests) => api(`${DAPI}${docId}:batchUpdate`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ requests }) });
-  function linhaDe(d) {
+  function linhaDe(d, comId) { // o código (ID) só vai para o Em análise, onde a revisão semanal precisa dele
     const t = d.em && d.em.toDate ? d.em.toDate() : new Date();
     const texto = String(d.texto || "").replace(/\s*\n+\s*/g, " / ").trim();
-    return `- ${tipoDe(d) === "melhoria" ? "Melhoria" : "Bug"}: ${texto} (${d.nome || "Visitante"}, ${t.toLocaleDateString("pt-BR")}, ID ${d.id})`;
+    return `- ${tipoDe(d) === "melhoria" ? "Melhoria" : "Bug"}: ${texto} (${d.nome || "Visitante"}, ${t.toLocaleDateString("pt-BR")}${comId ? `, ID ${d.id}` : ""})`;
   }
   // escreve o relatório no fim do documento, como parágrafo normal, e a foto embaixo dele
-  async function anexar(docId, d, foto) {
-    const linha = linhaDe(d), L = linha.length; // tamanho em unidades UTF-16, como o Docs conta
+  async function anexar(docId, d, foto, comId) {
+    const linha = linhaDe(d, comId), L = linha.length; // tamanho em unidades UTF-16, como o Docs conta
     let { fim } = await lerFim(docId); const s = fim - 1;
     const faixa = { startIndex: s + 1, endIndex: s + 1 + L };
     await docBatch(docId, [
@@ -161,7 +161,7 @@ else {
       if (d.foto) { aviso("Salvando a foto no seu Drive…"); foto = await subirFoto(d); }
       aviso(`Escrevendo no documento ${doc.nome}…`);
       const { patch } = estado === "registrado" ? await lerFim(doc.id) : { patch: "" };
-      const comImagem = await anexar(doc.id, d, foto);
+      const comImagem = await anexar(doc.id, d, foto, estado === "arquivado");
       const mud = { estado, classificadoEm: F.serverTimestamp(), fotoDrive: foto ? foto.link : null, documento: doc.nome, patch: patch || null };
       if (foto) mud.foto = F.deleteField(); // a foto já está no Drive: libera o espaço no Firebase
       await F.updateDoc(F.doc(db, "relatorios", d.id), mud);
