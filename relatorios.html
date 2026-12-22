@@ -35,7 +35,7 @@ main{max-width:760px;margin:0 auto;padding:20px 16px 60px}h1{font-size:26px;marg
   <div class="top"><div><h1>Bugs e melhorias</h1><small id="quem" style="color:var(--mut)"></small></div><div id="conta"></div></div>
   <div class="exp" id="exp" hidden><div><b id="ex-n"></b><small id="ex-st" role="status">Registrar escreve o relatório no último patch do documento Mudanças. Arquivar escreve no documento Em análise. A foto vai junto, como imagem, e fica guardada numa pasta no seu Drive.</small></div>
     <div class="exb"><a class="btn" href="https://docs.google.com/document/d/1jg6xVtRzvJRPDc9A25JpBPSqR5HxDRk3Ct3m0T1cW-Q/edit" target="_blank" rel="noopener">Abrir Mudanças</a><a class="btn" href="https://docs.google.com/document/d/15KvAp_O9RNRrO3oDqLJmM9Ye7WNFNeS60E0o83bKn6c/edit" target="_blank" rel="noopener">Abrir Em análise</a></div></div>
-  <section class="uso" id="consumo" hidden><div class="ush"><div><b>Consumo do Firebase</b><small id="uso-st" role="status">Leituras, gravações e exclusões do Firestore, comparadas com o limite grátis por dia.</small></div><button class="btn pri" id="uso-go">Ver consumo</button></div><div id="uso-v"></div></section>
+  <section class="uso" id="consumo" hidden><div class="ush"><div><b>Consumo do Firebase</b><small>Leituras, gravações e exclusões do Firestore por dia, na tela de uso do Firebase. Limite grátis: 50 mil leituras, 20 mil gravações e 20 mil exclusões por dia; zera à meia-noite do Pacífico (5h ou 6h em Brasília).</small></div><a class="btn pri" style="display:inline-flex;align-items:center;text-decoration:none" href="https://console.firebase.google.com/project/planner-rotina-86186/usage" target="_blank" rel="noopener">Ver consumo</a></div></section>
   <div class="fil" id="fil" hidden><button class="btn" data-f="pendente" aria-pressed="true">Pendentes</button><button class="btn" data-f="registrado" aria-pressed="false">Registrados</button><button class="btn" data-f="arquivado" aria-pressed="false">Arquivados</button><button class="btn" data-f="todos" aria-pressed="false">Todos</button></div>
   <div id="lista"><div class="msg">Carregando…</div></div>
 </main>
@@ -61,7 +61,7 @@ else {
   // relatórios que estavam na antiga aba "Novas" sem classificação: voltam para Pendentes
   const NOVAS_ANTIGAS = new Set(["kASFm35CvDqLQmu0t07u", "dOecXMRQrSxYfeWo6bAB", "6gg8zxLsrgLXDj5VdOya"]);
   const provG = new A.GoogleAuthProvider();
-  provG.addScope("https://www.googleapis.com/auth/drive.file"); provG.addScope("https://www.googleapis.com/auth/documents"); provG.addScope("https://www.googleapis.com/auth/monitoring.read");
+  provG.addScope("https://www.googleapis.com/auth/drive.file"); provG.addScope("https://www.googleapis.com/auth/documents");
   let token = null, tokenAte = 0, ocupado = null;
   const tipoDe = d => d.tipo === "melhoria" ? "melhoria" : "bug";
   const estadoDe = d => d.estado || (d.exportado && !NOVAS_ANTIGAS.has(d.id) ? "planilha" : "pendente");
@@ -74,7 +74,7 @@ else {
     provG.setCustomParameters({ login_hint: auth.currentUser.email || "" });
     const res = await A.reauthenticateWithPopup(auth.currentUser, provG);
     const cred = A.GoogleAuthProvider.credentialFromResult(res);
-    if (!cred || !cred.accessToken) throw new Error("o Google não liberou o acesso ao Drive, aos documentos e às métricas.");
+    if (!cred || !cred.accessToken) throw new Error("o Google não liberou o acesso ao Drive e aos documentos.");
     token = cred.accessToken; tokenAte = Date.now() + 50 * 60 * 1000; return token;
   }
   async function api(url, opt = {}) {
@@ -151,42 +151,6 @@ else {
     }
     return ok;
   }
-  // ---- consumo do Firebase (Cloud Monitoring, só leitura) ----
-  const PROJ = cfg.projectId || "planner-rotina-86186";
-  const MET = [["read_count", "Leituras", 50000], ["write_count", "Gravações", 20000], ["delete_count", "Exclusões", 20000]];
-  const diaPT = ms => new Intl.DateTimeFormat("en-CA", { timeZone: "America/Los_Angeles" }).format(new Date(ms)); // a cota grátis zera à meia-noite do Pacífico
-  async function serie(m) {
-    const fim = new Date(), ini = new Date(fim.getTime() - 8 * 864e5);
-    const q = new URLSearchParams({ filter: `metric.type="firestore.googleapis.com/document/${m}"`, "interval.startTime": ini.toISOString(), "interval.endTime": fim.toISOString(),
-      "aggregation.alignmentPeriod": "3600s", "aggregation.perSeriesAligner": "ALIGN_SUM", "aggregation.crossSeriesReducer": "REDUCE_SUM" });
-    const j = await api(`https://monitoring.googleapis.com/v3/projects/${PROJ}/timeSeries?${q}`), por = {};
-    for (const ts of j.timeSeries || []) for (const p of ts.points || []) { const d = diaPT(Date.parse(p.interval.endTime) - 1); por[d] = (por[d] || 0) + Number(p.value.int64Value ?? p.value.doubleValue ?? 0); }
-    return por;
-  }
-  function proximaVirada() { const hoje = diaPT(Date.now()); let t = Math.ceil(Date.now() / 36e5) * 36e5; for (let i = 0; i < 30 && diaPT(t) === hoje; i++) t += 36e5; return new Date(t).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }); }
-  const nf = n => n.toLocaleString("pt-BR");
-  async function verConsumo() {
-    const b = $("uso-go"); b.disabled = true; $("uso-st").textContent = "Confirme sua conta Google na janela que abriu…";
-    try {
-      await pegarToken(); $("uso-st").textContent = "Buscando os números…";
-      const S = await Promise.all(MET.map(m => serie(m[0]))), hoje = diaPT(Date.now());
-      const dias = []; for (let i = 0; i < 7; i++) dias.push(diaPT(Date.now() - i * 864e5));
-      const uniq = [...new Set(dias)];
-      let alto = false;
-      const barras = MET.map(([k, nome, lim], i) => { const v = S[i][hoje] || 0, pc = Math.min(100, v / lim * 100); if (pc >= 50) alto = true;
-        return `<div><p><b>${nome}</b><span>${nf(v)} de ${nf(lim)} (${pc < 1 && v ? "<1" : Math.round(pc)}%)</span></p><div class="ub"><i class="${pc >= 90 ? "cheio" : pc >= 50 ? "alto" : ""}" style="width:${pc}%"></i></div></div>`; }).join("");
-      const fmtD = d => { const [y, m, dd] = d.split("-"); return `${dd}/${m}`; };
-      const tab = `<table class="ut"><thead><tr><th>Dia (cota)</th>${MET.map(m => `<th>${m[1]}</th>`).join("")}</tr></thead><tbody>${uniq.map(d => `<tr><td>${fmtD(d)}${d === hoje ? " (hoje)" : ""}</td>${MET.map((m, i) => `<td>${nf(S[i][d] || 0)}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
-      $("uso-v").innerHTML = `<div class="um">${barras}</div>${alto ? '<p class="uav">Passou de metade da cota grátis de hoje. Se continuar assim, vale olhar o que está gastando mais.</p>' : ""}${tab}`;
-      $("uso-st").textContent = `Atualizado às ${new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}. A cota grátis zera às ${proximaVirada()} (seu horário). Os números chegam com alguns minutos de atraso.`;
-      b.textContent = "Atualizar";
-    } catch (er) {
-      const c = er && er.code;
-      $("uso-st").textContent = c === "auth/popup-closed-by-user" || c === "auth/cancelled-popup-request" ? "Você fechou a janela do Google." : c === "auth/popup-blocked" ? "O navegador bloqueou a janela do Google. Permita pop-ups e tente de novo." : "Não foi possível buscar o consumo: " + (er.message || c || "erro");
-    }
-    b.disabled = false;
-  }
-  $("uso-go").onclick = verConsumo;
   async function classificar(id, estado) {
     const d = docs.find(z => z.id === id); if (!d || ocupado) return;
     ocupado = id; render(); aviso("Confirme sua conta Google na janela que abriu…");
