@@ -148,6 +148,16 @@ O botão de coração na barra de cima abre a janela **Apoie esse projeto**. Ela
 - Tocar nos quadradinhos da grade da semana não marca mais a meta: só seleciona o dia e leva até a **Equipe de hoje**, que é onde se marca hoje e ontem.
 - **Pendente:** a tela de login do Google mostra "planner-rotina-86186.firebaseapp.com". Para aparecer só o nome do projeto, é preciso ajustar no Firebase/Google Cloud (nome do app na tela de consentimento OAuth e, se quiser, um domínio próprio para o login); isso não muda nada no site.
 
+## Artes dos habitats
+
+Os habitats são desenhados pelo próprio planner. Para usar uma arte sua, envie para a pasta `artes/habitats/` (Add file → Upload files, escrevendo `artes/habitats/` no começo do nome do arquivo ou arrastando a pasta):
+
+- `<id>.png`: a arte principal. Tamanho 480×270 pixels, ou um múltiplo exato (960×540, 1440×810). Os ids são `clareira`, `outono`, `neve`, `praia`, `deserto` e `caverna`.
+- Opcional, uma por hora do dia: `<id>-nascer.png`, `<id>-meio.png`, `<id>-tarde.png`, `<id>-por.png`, `<id>-noite.png`. Sem elas, a arte principal vale o dia todo.
+- Opcional, o chão: `<id>-chao.png`, do mesmo tamanho, branco onde as criaturas podem andar e preto onde não podem. Sem ela, vale a área padrão (um retângulo de x 28 a 452 e y 96 a 254, sem o lago à direita e sem a casa à esquerda).
+
+Habitat sem arquivo continua desenhado pelo planner. A lista de arquivos é lida da pasta no GitHub e guardada por 30 minutos em cada navegador.
+
 ## Patch Beta 1.5
 
 - **Dia, Semana e Mês:** o plano não tem mais 12 semanas nem fases. No topo da aba Metas você escolhe ver por **Dia** (a equipe e o resumo do dia), **Semana** (a grade de 7 dias) ou **Mês** (calendário colorido pelo quanto você cumpriu; toque em um dia para ver a equipe dele). As setas andam um dia, uma semana ou um mês. Dá para olhar até 1 ano à frente. Metas novas podem começar até 1 ano a partir de hoje.

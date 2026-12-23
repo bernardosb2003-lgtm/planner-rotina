@@ -1349,7 +1349,10 @@ function renderDex(){
    return `<section class="gls lock"><div class="glh"><b class="pf">Glossário ${g}</b><span>Bloqueado</span></div><p class="hint2">${L.length} criaturas. Para abrir, encontre 80% do Glossário ${prev}${falta?`: faltam ${falta}`:''}. Só depois disso elas começam a aparecer nos sorteios.</p></section>`}
   return `<section class="gls"><div class="glh"><b class="pf">Glossário ${g}</b><span>${got}/${L.length} · ${pct}%</span></div><div class="dbar"><span style="width:${pct}%"></span></div><div class="blist2">${L.map(ent).join('')}</div></section>`}).join('')||'<div class="be">O elenco está vazio.</div>'}
 const HW=SC.HABW,HHt=SC.HABH;
-function walkable(x,y){if(x<28||x>452||y<96||y>254)return false;const ex=(x-372)/66,ey=(y-196)/30;if(ex*ex+ey*ey<1)return false;if(x>40&&x<118&&y<172)return false;return true}
+/* artes próprias dos habitats (artes/habitats/<id>.png, variações por hora e máscara de chão opcionais) */
+const HART={};
+function walkable(x,y,id){const A=id&&HART[id];if(A&&A.chao){const X=Math.round(x),Y=Math.round(y);if(X<0||Y<0||X>=HW||Y>=HHt)return false;return A.chao[Y*HW+X]===1}
+ if(x<28||x>452||y<96||y>254)return false;const ex=(x-372)/66,ey=(y-196)/30;if(ex*ex+ey*ey<1)return false;if(x>40&&x<118&&y<172)return false;return true}
 /* ---------- habitats colecionáveis: cada um com até 30 criaturas escolhidas por você ---------- */
 let HBS={},HBraf=0,HBlast=0,HKEY=null;
 const habNome=id=>(SC.HABS.find(h=>h.id===id)||{}).n||id;
@@ -1368,17 +1371,17 @@ function renderHabs(force){const H=habs(),M=memLimpo(),own=SC.HABS.filter(h=>H.t
  $('habs').innerHTML=own.map(h=>`<section class="habw" id="hw-${h.id}"><div class="habt"><h3 class="pf">${esc(h.n)}</h3><span class="habc">${M[h.id].length}/${HCAP}</span><button class="btn hadd" style="--c:${h.cor}" data-hadd="${h.id}">+ Adicionar criaturas</button></div>
   <div class="hab" data-hid="${h.id}"><div class="habbg"></div><div class="habl"></div><div class="habmsg pf"></div></div></section>`).join('')+
   (falta?`<div class="hablk"><b class="pf">${falta} ${falta===1?'habitat escondido':'habitats escondidos'}</b><span>Bata 80% de uma semana e gire a roleta para ganhar o próximo.</span></div>`:'');
- HBS={};for(const h of own){const box=document.querySelector(`.hab[data-hid="${h.id}"]`);box.querySelector('.habbg').replaceChildren(SC.habitat(SC.k,h.id));habBuild(h.id,box,M[h.id])}
+ HBS={};for(const h of own){const box=document.querySelector(`.hab[data-hid="${h.id}"]`);box.querySelector('.habbg').replaceChildren(habArte(h.id));habBuild(h.id,box,M[h.id])}
  habLoop()}
 function habBuild(id,box,nums){const r=rng('hab|'+id+'|'+nums.join(','));
- const list=nums.map(n=>{let x,y,k=0;do{x=40+r()*400;y=100+r()*150;k++}while(!walkable(x,y)&&k<200);return{c:CRN[n],x,y,face:r()<.5?1:-1,st:'idle',t:500+r()*2500,vx:0,vy:0,ph:r()*6}});
+ const cm=HART[id]&&HART[id].chao,list=nums.map(n=>{let x,y,k=0;do{x=cm?8+r()*464:40+r()*400;y=cm?8+r()*254:100+r()*150;k++}while(!walkable(x,y,id)&&k<400);return{c:CRN[n],x,y,face:r()<.5?1:-1,st:'idle',t:500+r()*2500,vx:0,vy:0,ph:r()*6}});
  const L=box.querySelector('.habl');L.innerHTML=list.map((o,i)=>`<button class="cr" data-i="${i}" aria-label="${esc(o.c.name)}"><span class="sh"></span><span class="art">${artHTML(o.c)}</span></button>`).join('');
  box.querySelector('.habmsg').textContent=list.length?'':'Ninguém mora aqui ainda. Toque em “Adicionar criaturas”.';
- HBS[id]={list,els:[...L.children]};habDraw(HBS[id])}
+ HBS[id]={id,list,els:[...L.children]};habDraw(HBS[id])}
 function habStep(hb,dt){const r=Math.random;for(const o of hb.list){o.t-=dt;
  if(o.st==='idle'){if(o.t<=0){if(RM.matches||r()<.35){o.t=800+r()*2800;if(r()<.4)o.face*=-1}else{const d=r()<.6?(r()<.5?'l':'r'):(r()<.5?'u':'d'),sp=14+r()*10;
    o.vx=d==='l'?-sp:d==='r'?sp:0;o.vy=d==='u'?-sp*.7:d==='d'?sp*.7:0;if(o.vx)o.face=o.vx>0?-1:1;o.st='walk';o.t=600+r()*2200}}}
- else{const nx=o.x+o.vx*dt/1000,ny=o.y+o.vy*dt/1000;if(!walkable(nx,ny)){o.st='idle';o.t=500+r()*1200;if(o.vx)o.face*=-1;continue}o.x=nx;o.y=ny;o.ph+=dt/90;if(o.t<=0){o.st='idle';o.t=900+r()*3000}}}}
+ else{const nx=o.x+o.vx*dt/1000,ny=o.y+o.vy*dt/1000;if(!walkable(nx,ny,hb.id)){o.st='idle';o.t=500+r()*1200;if(o.vx)o.face*=-1;continue}o.x=nx;o.y=ny;o.ph+=dt/90;if(o.t<=0){o.st='idle';o.t=900+r()*3000}}}}
 function habDraw(hb){hb.list.forEach((o,i)=>{const el=hb.els[i];if(!el)return;el.style.left=(o.x/HW*100)+'%';el.style.top=(o.y/HHt*100)+'%';el.style.zIndex=Math.round(o.y);
  const bob=o.st==='walk'?-Math.abs(Math.sin(o.ph))*6:0;el.lastElementChild.style.transform=`translateY(${bob}%) scaleX(${o.face})`})}
 function habLoop(){cancelAnimationFrame(HBraf);if(tab!=='hab'||!Object.values(HBS).some(h=>h.list.length))return;HBlast=performance.now();
@@ -1441,7 +1444,7 @@ $('rl-go').onclick=()=>{if(ROL.spinning||!ROL.rest)return;ROL.spinning=true;$('r
  ROL.alvo=rest[k];const fim=360*6+(360-(k*seg+seg/2))+(Math.random()-.5)*seg*.6,wh=$('rl-wheel');void wh.offsetWidth;
  wh.style.transition=RM.matches?'transform .3s':'transform 4.2s cubic-bezier(.12,.8,.2,1)';wh.style.transform=`rotate(${fim}deg)`;
  setTimeout(()=>{const h=ROL.alvo,H=habs();H.tem=[...new Set([...H.tem,h.id])];H.resg[ROL.w]=h.id;if(!H.mem)H.mem={};save();
-  $('rl-res').hidden=false;$('rl-nome').textContent=h.n;$('rl-prev').replaceChildren(SC.habitat(SC.k,h.id));ROL.spinning=false;HKEY=null;if(tab==='hab')renderHabs(true);renderSum();renderBar()},RM.matches?400:4400)};
+  $('rl-res').hidden=false;$('rl-nome').textContent=h.n;$('rl-prev').replaceChildren(habArte(h.id));ROL.spinning=false;HKEY=null;if(tab==='hab')renderHabs(true);renderSum();renderBar()},RM.matches?400:4400)};
 $('rl-fim').onclick=()=>{$('ov-rol').hidden=true;const id=ROL.alvo&&ROL.alvo.id;goTab('hab',id?'hw-'+id:null)};
 const TABS={plan:'',hab:'#habitat',dex:'#bestiario',amigos:'#amigos',perfil:'#perfil'};
 function setTab(t){if(!(t in TABS))t='plan';tab=t;document.querySelectorAll('#bnav [data-tab]').forEach(b=>{if(b.dataset.tab===t)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
@@ -1721,7 +1724,29 @@ function renderPfExtra(){const p=S.perfil;if(!p)return;const at=ativas(),w=curWe
  $('pf-habs').innerHTML=`<p class="psub">${H.tem.length} de ${SC.HABS.length} habitats</p><div class="phg">${SC.HABS.filter(h=>H.tem.includes(h.id)).map(h=>`<button class="phc" data-go="hab" style="--c:${h.cor}"><span class="phi" data-hprev="${h.id}"></span><b>${esc(h.n)}</b><small>${(Mm[h.id]||[]).length}/${HCAP} criaturas</small></button>`).join('')}</div>`;
  document.querySelectorAll('#pf-habs [data-hprev]').forEach(el=>el.replaceChildren(habMini(el.dataset.hprev)));
  renderPfPub()}
-const HMINI={};function habMini(id){const k=id+'|'+SC.k;if(!HMINI[k]){const c=document.createElement('canvas'),src=SC.habitat(SC.k,id);c.width=240;c.height=135;const x=c.getContext('2d');x.imageSmoothingEnabled=false;x.drawImage(src,0,0,240,135);HMINI[k]=c}
+/* ---------- artes próprias dos habitats ----------
+   artes/habitats/<id>.png (480×270 ou um múltiplo exato, como 960×540), com variações opcionais por hora:
+   <id>-noite.png, <id>-nascer.png, <id>-meio.png, <id>-tarde.png, <id>-por.png, e a máscara opcional <id>-chao.png
+   (branco = onde as criaturas andam, preto = onde não andam). Sem arquivo, o habitat continua desenhado pelo planner. */
+function habArte(id){const A=HART[id],img=A&&(A[SC.k]||A.base);if(!img)return SC.habitat(SC.k,id);
+ const c=document.createElement('canvas');c.width=HW;c.height=HHt;const g=c.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(img,0,0,HW,HHt);return c}
+async function carregarHabArtes(){const IMG=/\.(png|webp|jpe?g|gif)$/i,ids=SC.HABS.map(h=>h.id),VAR=['noite','nascer','meio','tarde','por','chao'];
+ let nomes=null;const CK='planner-habitats',m0=/^([^.]+)\.github\.io$/i.exec(location.hostname),dono=m0?m0[1]:'bernardosb2003-lgtm',repo=m0?location.pathname.split('/').filter(Boolean)[0]:'planner-rotina';
+ try{const c=JSON.parse(localStorage.getItem(CK)||'null');if(c&&Date.now()-c.t<30*60e3)nomes=c.n}catch(e){}
+ if(!nomes){try{const r=await fetch(`https://api.github.com/repos/${dono}/${repo}/contents/artes/habitats`);if(r.ok){const j=await r.json();if(Array.isArray(j))nomes=j.filter(x=>x.type==='file').map(x=>x.name)}else if(r.status===404)nomes=[]}catch(e){}}
+ if(!nomes){const ok=async u=>{try{return(await fetch(u,{method:'HEAD',cache:'no-cache'})).ok}catch(e){return false}};nomes=[];for(const id of ids)if(await ok(`artes/habitats/${id}.png`)){nomes.push(id+'.png');for(const v of VAR)if(await ok(`artes/habitats/${id}-${v}.png`))nomes.push(`${id}-${v}.png`)}}
+ try{localStorage.setItem(CK,JSON.stringify({t:Date.now(),n:nomes}))}catch(e){}
+ const tem=new Set(nomes.filter(f=>IMG.test(f)).map(f=>f.toLowerCase()));if(!tem.size)return;
+ const achar=b=>[...tem].find(f=>f.replace(IMG,'')===b),abre=f=>new Promise(res=>{const i=new Image();i.onload=()=>res(i);i.onerror=()=>res(null);i.src='artes/habitats/'+f});
+ for(const id of ids){const fb=achar(id);if(!fb)continue;const base=await abre(fb);if(!base)continue;const A={base};
+  for(const v of VAR){const f=achar(id+'-'+v);if(!f)continue;const im=await abre(f);if(!im)continue;
+   if(v==='chao'){const c=document.createElement('canvas');c.width=HW;c.height=HHt;const g=c.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(im,0,0,HW,HHt);
+    try{const d=g.getImageData(0,0,HW,HHt).data,M=new Uint8Array(HW*HHt);for(let k=0;k<M.length;k++)M[k]=d[k*4+3]>127&&(d[k*4]+d[k*4+1]+d[k*4+2])>384?1:0;A.chao=M}catch(e){}}
+   else A[v]=im}
+  HART[id]=A}
+ for(const k in HMINI)delete HMINI[k];HKEY=null;if(tab==='hab')renderHabs(true)}
+carregarHabArtes();
+const HMINI={};function habMini(id){const k=id+'|'+SC.k;if(!HMINI[k]){const c=document.createElement('canvas'),src=habArte(id);c.width=240;c.height=135;const x=c.getContext('2d');x.imageSmoothingEnabled=false;x.drawImage(src,0,0,240,135);HMINI[k]=c}
  const o=document.createElement('canvas');o.width=240;o.height=135;o.getContext('2d').drawImage(HMINI[k],0,0);return o}
 function renderPfPub(){const p=S.perfil,fav=p.fav&&CRN[p.fav]&&ENG.un.has(p.fav)?CRN[p.fav]:null,mp=ativas().filter(metaPub),un=CR.filter(c=>ENG.un.has(c.num)).sort((a,b)=>a.num-b.num),H=habs(),Mm=memLimpo(),MX=48;
  const hb=SC.HABS.filter(h=>H.tem.includes(h.id));
