@@ -141,6 +141,13 @@ O botão de coração na barra de cima abre a janela **Apoie esse projeto**. Ela
 5. No Firebase → **Authentication → Settings → Domínios autorizados**, adicione `taskdex.com.br` e `www.taskdex.com.br`. Sem isso o login com Google não funciona no domínio novo.
 6. Os avatares já funcionam no domínio novo (o planner usa o repositório `bernardosb2003-lgtm/planner-rotina` quando não está no `github.io`).
 
+## Patch 1.7
+
+- Tocar num dia (na grade da semana ou no calendário do mês) não leva mais a página para cima: o que foi tocado fica na mesma altura da tela.
+- Nada mais fica em negrito no planner: todo o texto usa o peso normal da fonte Planner Pixel.
+- Os GIFs das criaturas tocam na metade da velocidade. Os arquivos da pasta `artes/criaturas/` e `artes/criaturas_perfil/` continuam iguais: o planner lê o GIF no navegador, dobra o tempo de cada quadro e mostra essa cópia. Quadros sem tempo definido contam como 0,1 s (o padrão dos navegadores) e passam a 0,2 s.
+- Os botões Novidades e Perfil da barra de cima têm um nome para leitores de tela que inclui o número de novidades e o nome mostrado.
+
 ## Patch 1.6
 
 - Saiu o botão **Dia** do seletor do planner: ficam só **Semana** e **Mês**. Quem tinha a vista Dia salva abre em Semana (o código antigo da vista Dia ainda está no arquivo e pode ser limpo depois).
