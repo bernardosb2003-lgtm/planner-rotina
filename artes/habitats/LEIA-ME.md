@@ -1,10 +1,10 @@
 # Artes dos habitats
 
-Coloque aqui as artes dos habitats (PNG de qualquer tamanho; o site mostra no formato original). O chão deve ter o mesmo tamanho da arte.
+Cada habitat é lido desta pasta. Um habitat novo entra no planner (e na roleta) só por ter a arte aqui, sem cadastro.
 
-- Cenário: `<id>.png`, que vale para todas as horas do dia.
+- Arte principal: `<id>.png` ou `<id>-arte.png` (qualquer tamanho; o site mostra no formato original).
 - Variações por hora (opcionais): `<id>-nascer.png`, `<id>-meio.png`, `<id>-tarde.png`, `<id>-por.png`, `<id>-noite.png`.
-- Chão (opcional): `<id>-chao.png`. Branco = pode andar, preto = proibido.
+- Chão (opcional): `<id>-chao.png`, do mesmo tamanho da arte. Branco = pode andar, preto = proibido.
 
-Ids: clareira, outono, neve, praia, deserto, caverna.
-Exemplo: `clareira.png` e `clareira-chao.png`.
+O id usa letras minúsculas, números e hífens, sem acento. O nome no site vem do id: `fundo-do-mar` vira "Fundo do mar", `ceu` vira "Céu".
+Os habitats que já vêm no planner: clareira, outono, neve, praia, deserto, caverna.

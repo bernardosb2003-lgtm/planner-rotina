@@ -1187,7 +1187,7 @@ function apply(x){S.start=typeof x.start==='string'?x.start:null;S.weeks=x.weeks
  S.perfil=x.perfil&&typeof x.perfil==='object'&&typeof x.perfil.nome==='string'?x.perfil:null;
  S.metas=Array.isArray(x.metas)?x.metas.filter(m=>m&&typeof m.id==='string'&&typeof m.nome==='string').map(m=>({...m,alvo:+m.alvo||0,b1:+m.b1||0,b2:+m.b2||0,sem:Math.min(7,Math.max(1,+m.sem||7))})):null;
  S.visto=typeof x.visto==='string'?x.visto:null;S.atr=x.atr&&typeof x.atr==='object'?Object.fromEntries(Object.entries(x.atr).filter(([k,v])=>/^\d+\|/.test(k)&&/^\d{4}-\d\d-\d\d$/.test(v))):{};S.rev=Array.isArray(x.rev)?x.rev.filter(n=>Number.isFinite(n)):null;S.seed=typeof x.seed==='string'?x.seed:null;
- const h=x.habs&&typeof x.habs==='object'?x.habs:null,ok=id=>SC.HABS.some(z=>z.id===id);
+ const h=x.habs&&typeof x.habs==='object'?x.habs:null,ok=id=>typeof id==='string'&&/^[a-z0-9][a-z0-9-]{0,39}$/.test(id);
  const mem=h&&h.mem&&typeof h.mem==='object'?Object.fromEntries(Object.entries(h.mem).filter(([k,v])=>ok(k)&&Array.isArray(v)).map(([k,v])=>[k,v.filter(Number.isFinite).slice(0,HCAP)])):null;
  S.habs=h?{tem:[...new Set(['clareira',...(Array.isArray(h.tem)?h.tem.filter(ok):[])])],resg:h.resg&&typeof h.resg==='object'?h.resg:{},mem}:null}
 const novaSemente=()=>{try{return [...crypto.getRandomValues(new Uint8Array(8))].map(b=>b.toString(16).padStart(2,'0')).join('')}catch(e){return Math.random().toString(36).slice(2)+Date.now().toString(36)}};
@@ -1454,7 +1454,8 @@ const APP=$('app')||document.scrollingElement;
 (APP===document.scrollingElement?window:APP).addEventListener('scroll',()=>{$('bal').hidden=true},{passive:true});
 /* ---------- habitats: escolher e roleta semanal ---------- */
 const semanasResgate=()=>{const out=[];for(let w=1;w<=curWeek();w++){if(habs().resg[w])continue;if(score(w).p>=.8)out.push(w)}return out};
-document.addEventListener('click',e=>{const r=e.target.closest('[data-resg]');if(r)abrirRoleta(+r.dataset.resg)});
+document.addEventListener('click',e=>{const r=e.target.closest('[data-resg]');if(r){const w=+r.dataset.resg;Promise.race([carregarHabArtes(),sleepMs(4000)]).then(()=>abrirRoleta(w))}});
+const sleepMs=ms=>new Promise(r=>setTimeout(r,ms));
 let ROL={w:0,spinning:false,alvo:null};
 function abrirRoleta(w){const H=habs(),rest=SC.HABS.filter(h=>!H.tem.includes(h.id));ROL={w,spinning:false,alvo:null};
  $('rl-res').hidden=true;$('rl-go').hidden=false;$('rl-sub').textContent=`Semana ${w} com 80% ou mais. Gire para descobrir seu novo habitat!`;
@@ -1754,21 +1755,34 @@ function renderPfExtra(){const p=S.perfil;if(!p)return;const at=ativas(),w=curWe
    (branco = onde as criaturas andam, preto = onde não andam). Sem arquivo, o habitat continua desenhado pelo planner. */
 function habArte(id){const A=HART[id],img=A&&(A[SC.k]||A.base);if(!img)return SC.habitat(SC.k,id);
  const c=document.createElement('canvas');c.width=A.w;c.height=A.h;const g=c.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(img,0,0,A.w,A.h);return c}
-async function carregarHabArtes(){const IMG=/\.(png|webp|jpe?g|gif)$/i,ids=SC.HABS.map(h=>h.id),VAR=['noite','nascer','meio','tarde','por','chao'];
+/* nomes de habitats novos: o nome do arquivo vira o nome (fundo-do-mar → Fundo do mar), com acentos das palavras comuns */
+const ACENTO={ceu:'céu',vulcao:'vulcão',agua:'água',pantano:'pântano',oceano:'oceano',jardim:'jardim',ilha:'ilha',gelido:'gélido',tropico:'trópico',arvore:'árvore',arvores:'árvores',lagoa:'lagoa',vale:'vale',campo:'campo',pomar:'pomar',cerrado:'cerrado',caatinga:'caatinga',amazonia:'amazônia',pradaria:'pradaria',glaciar:'glaciar',ruinas:'ruínas',magico:'mágico',magica:'mágica',sotao:'sotão',porao:'porão',espaco:'espaço',estacao:'estação',jardins:'jardins'};
+const nomeHab=id=>{const s=id.split('-').map(w=>ACENTO[w]||w).join(' ');return s.charAt(0).toUpperCase()+s.slice(1)};
+function corMedia(img){try{const c=document.createElement('canvas');c.width=16;c.height=9;const g=c.getContext('2d');g.drawImage(img,0,0,16,9);const d=g.getImageData(0,0,16,9).data;let r=0,gg=0,b=0,n=0;
+ for(let k=0;k<d.length;k+=4){if(d[k+3]<128)continue;r+=d[k];gg+=d[k+1];b+=d[k+2];n++}if(!n)return'#7a8aa0';const h=v=>Math.round(v/n).toString(16).padStart(2,'0');return'#'+h(r)+h(gg)+h(b)}catch(e){return'#7a8aa0'}}
+let HARTP=null;
+function carregarHabArtes(){return HARTP=HARTP||carregarHabArtes0()}
+async function carregarHabArtes0(){const IMG=/\.(png|webp|jpe?g|gif)$/i,VAR=['noite','nascer','meio','tarde','por','chao'];
  let nomes=null;const CK='planner-habitats',m0=/^([^.]+)\.github\.io$/i.exec(location.hostname),dono=m0?m0[1]:'bernardosb2003-lgtm',repo=m0?location.pathname.split('/').filter(Boolean)[0]:'planner-rotina';
  try{const c=JSON.parse(localStorage.getItem(CK)||'null');if(c&&Date.now()-c.t<30*60e3)nomes=c.n}catch(e){}
  if(!nomes){try{const r=await fetch(`https://api.github.com/repos/${dono}/${repo}/contents/artes/habitats`);if(r.ok){const j=await r.json();if(Array.isArray(j))nomes=j.filter(x=>x.type==='file').map(x=>x.name)}else if(r.status===404)nomes=[]}catch(e){}}
- if(!nomes){const ok=async u=>{try{return(await fetch(u,{method:'HEAD',cache:'no-cache'})).ok}catch(e){return false}};nomes=[];for(const id of ids)if(await ok(`artes/habitats/${id}.png`)){nomes.push(id+'.png');for(const v of VAR)if(await ok(`artes/habitats/${id}-${v}.png`))nomes.push(`${id}-${v}.png`)}}
+ if(!nomes){const ok=async u=>{try{return(await fetch(u,{method:'HEAD',cache:'no-cache'})).ok}catch(e){return false}};nomes=[];
+  for(const id of SC.HABS.map(h=>h.id))for(const b of [id,id+'-arte'])if(await ok(`artes/habitats/${b}.png`)){nomes.push(b+'.png');for(const v of VAR)if(await ok(`artes/habitats/${id}-${v}.png`))nomes.push(`${id}-${v}.png`);break}}
  try{localStorage.setItem(CK,JSON.stringify({t:Date.now(),n:nomes}))}catch(e){}
- const tem=new Set(nomes.filter(f=>IMG.test(f)).map(f=>f.toLowerCase()));if(!tem.size)return;
- const achar=b=>[...tem].find(f=>f.replace(IMG,'')===b),abre=f=>new Promise(res=>{const i=new Image();i.onload=()=>res(i);i.onerror=()=>res(null);i.src='artes/habitats/'+f});
- for(const id of ids){const fb=achar(id);if(!fb)continue;const base=await abre(fb);if(!base)continue;const A={base,w:base.naturalWidth,h:base.naturalHeight};
-  for(const v of VAR){const f=achar(id+'-'+v);if(!f)continue;const im=await abre(f);if(!im)continue;
+ /* cada arquivo: <id>.png ou <id>-arte.png (arte principal), <id>-<hora>.png (variação) ou <id>-chao.png (chão) */
+ const G={};for(const f of nomes){if(!IMG.test(f))continue;const b=f.replace(IMG,'').toLowerCase();if(!/^[a-z0-9][a-z0-9-]{0,59}$/.test(b))continue;
+  const m=/^(.+)-(arte|noite|nascer|meio|tarde|por|chao)$/.exec(b),id=m?m[1]:b,v=m?(m[2]==='arte'?'base':m[2]):'base';if(id.length>40)continue;(G[id]=G[id]||{})[v]=G[id][v]&&v==='base'?G[id][v]:f}
+ const abre=f=>new Promise(res=>{const i=new Image();i.onload=()=>res(i);i.onerror=()=>res(null);i.src='artes/habitats/'+f});let novos=0;
+ for(const id in G){const fs=G[id];if(!fs.base)continue;const base=await abre(fs.base);if(!base)continue;const A={base,w:base.naturalWidth,h:base.naturalHeight};
+  for(const v of VAR){const f=fs[v];if(!f)continue;const im=await abre(f);if(!im)continue;
    if(v==='chao'){const c=document.createElement('canvas');c.width=A.w;c.height=A.h;const g=c.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(im,0,0,A.w,A.h);
     try{const d=g.getImageData(0,0,A.w,A.h).data,M=new Uint8Array(A.w*A.h);for(let k=0;k<M.length;k++)M[k]=d[k*4+3]>127&&(d[k*4]+d[k*4+1]+d[k*4+2])>384?1:0;A.chao=M}catch(e){}}
    else A[v]=im}
-  HART[id]=A}
- for(const k in HMINI)delete HMINI[k];HKEY=null;if(tab==='hab')renderHabs(true)}
+  HART[id]=A;
+  /* habitat que o planner ainda não conhecia: entra na lista (e na roleta) só por ter a arte na pasta */
+  if(!SC.HABS.some(h=>h.id===id)){SC.HABS.push({id,n:nomeHab(id),cor:corMedia(base),arte:true});novos++}}
+ for(const k in HMINI)delete HMINI[k];HKEY=null;if(tab==='hab')renderHabs(true);
+ try{renderBar();renderSum();if(tab==='perfil')renderPerfil()}catch(e){}}
 carregarHabArtes();
 const HMINI={};function habMini(id){const k=id+'|'+SC.k;if(!HMINI[k]){const c=document.createElement('canvas'),src=habArte(id);c.width=240;c.height=135;const x=c.getContext('2d');x.imageSmoothingEnabled=false;const f=Math.max(240/src.width,135/src.height),dw=src.width*f,dh=src.height*f;x.drawImage(src,(240-dw)/2,(135-dh)/2,dw,dh);HMINI[k]=c}
  const o=document.createElement('canvas');o.width=240;o.height=135;o.getContext('2d').drawImage(HMINI[k],0,0);return o}
@@ -1964,10 +1978,10 @@ function fundoArte(vw,vh){const k=SC.k,pe=vh>vw*1.1;return(pe&&(FART['celular-'+
 async function carregarFundoArtes(){const IMG=/\.(png|webp|jpe?g)$/i,HR=['nascer','meio','tarde','por','noite'];let nomes=null;const CK='planner-fundo',m0=/^([^.]+)\.github\.io$/i.exec(location.hostname),dono=m0?m0[1]:'bernardosb2003-lgtm',repo=m0?location.pathname.split('/').filter(Boolean)[0]:'planner-rotina';
  try{const c=JSON.parse(localStorage.getItem(CK)||'null');if(c&&Date.now()-c.t<30*60e3)nomes=c.n}catch(e){}
  if(!nomes){try{const r=await fetch(`https://api.github.com/repos/${dono}/${repo}/contents/artes/fundo`);if(r.ok){const j=await r.json();if(Array.isArray(j))nomes=j.filter(x=>x.type==='file').map(x=>x.name)}else if(r.status===404)nomes=[]}catch(e){}}
- if(!nomes){const ok=async u=>{try{return(await fetch(u,{method:'HEAD',cache:'no-cache'})).ok}catch(e){return false}};nomes=[];for(const b of ['fundo','fundo-celular'])if(await ok(`artes/fundo/${b}.png`))nomes.push(b+'.png')}
+ if(!nomes){const ok=async u=>{try{return(await fetch(u,{method:'HEAD',cache:'no-cache'})).ok}catch(e){return false}};nomes=[];for(const b of ['fundo','fundo-computador','fundo-celular'])if(await ok(`artes/fundo/${b}.png`))nomes.push(b+'.png')}
  try{localStorage.setItem(CK,JSON.stringify({t:Date.now(),n:nomes}))}catch(e){}
  const tem=nomes.filter(f=>IMG.test(f));if(!tem.length)return;
- const chaves={'fundo':'base','fundo-celular':'celular'};for(const h of HR){chaves['fundo-'+h]=h;chaves['fundo-celular-'+h]='celular-'+h}
+ const chaves={'fundo':'base','fundo-computador':'base','fundo-celular':'celular'};for(const h of HR){chaves['fundo-'+h]=h;chaves['fundo-computador-'+h]=h;chaves['fundo-celular-'+h]='celular-'+h}
  await Promise.all(tem.map(f=>new Promise(res=>{const c=chaves[f.replace(IMG,'').toLowerCase()];if(!c)return res();const i=new Image();i.onload=()=>{FART[c]=i;res()};i.onerror=()=>res();i.src='artes/fundo/'+f})));
  if(Object.keys(FART).length)paintFundo(true)}
 function paintFundo(force){const cv=$('fundo');if(!cv)return;const vw=document.documentElement.clientWidth||innerWidth,vh=Math.max(innerHeight,document.documentElement.clientHeight),s=Math.max(1.5,vw/640),W=Math.round(vw/s),H=Math.round(vh/s);
