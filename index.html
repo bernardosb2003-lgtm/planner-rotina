@@ -1958,11 +1958,25 @@ paintIcons();setTema(temaIni);
 /* ---------- cenário ---------- */
 /* tela de fundo única do tamanho da tela, com a luz da hora do dia (Patch 1.5) */
 let FUNDO={k:'',W:0,H:0},tFundo=0;
+/* fundo próprio (opcional): artes/fundo/fundo.png, com variações fundo-<hora>.png e, para tela em pé, fundo-celular.png e fundo-celular-<hora>.png */
+const FART={};
+function fundoArte(vw,vh){const k=SC.k,pe=vh>vw*1.1;return(pe&&(FART['celular-'+k]||FART.celular))||FART[k]||FART.base}
+async function carregarFundoArtes(){const IMG=/\.(png|webp|jpe?g)$/i,HR=['nascer','meio','tarde','por','noite'];let nomes=null;const CK='planner-fundo',m0=/^([^.]+)\.github\.io$/i.exec(location.hostname),dono=m0?m0[1]:'bernardosb2003-lgtm',repo=m0?location.pathname.split('/').filter(Boolean)[0]:'planner-rotina';
+ try{const c=JSON.parse(localStorage.getItem(CK)||'null');if(c&&Date.now()-c.t<30*60e3)nomes=c.n}catch(e){}
+ if(!nomes){try{const r=await fetch(`https://api.github.com/repos/${dono}/${repo}/contents/artes/fundo`);if(r.ok){const j=await r.json();if(Array.isArray(j))nomes=j.filter(x=>x.type==='file').map(x=>x.name)}else if(r.status===404)nomes=[]}catch(e){}}
+ if(!nomes){const ok=async u=>{try{return(await fetch(u,{method:'HEAD',cache:'no-cache'})).ok}catch(e){return false}};nomes=[];for(const b of ['fundo','fundo-celular'])if(await ok(`artes/fundo/${b}.png`))nomes.push(b+'.png')}
+ try{localStorage.setItem(CK,JSON.stringify({t:Date.now(),n:nomes}))}catch(e){}
+ const tem=nomes.filter(f=>IMG.test(f));if(!tem.length)return;
+ const chaves={'fundo':'base','fundo-celular':'celular'};for(const h of HR){chaves['fundo-'+h]=h;chaves['fundo-celular-'+h]='celular-'+h}
+ await Promise.all(tem.map(f=>new Promise(res=>{const c=chaves[f.replace(IMG,'').toLowerCase()];if(!c)return res();const i=new Image();i.onload=()=>{FART[c]=i;res()};i.onerror=()=>res();i.src='artes/fundo/'+f})));
+ if(Object.keys(FART).length)paintFundo(true)}
 function paintFundo(force){const cv=$('fundo');if(!cv)return;const vw=document.documentElement.clientWidth||innerWidth,vh=Math.max(innerHeight,document.documentElement.clientHeight),s=Math.max(1.5,vw/640),W=Math.round(vw/s),H=Math.round(vh/s);
  if(!force&&FUNDO.k===SC.k&&FUNDO.W===W&&Math.abs(FUNDO.H-H)<=FUNDO.H*.15)return;
+ const AR=fundoArte(vw,vh);if(AR){if(!force&&FUNDO.img===AR)return;cv.width=AR.naturalWidth;cv.height=AR.naturalHeight;const g=cv.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(AR,0,0);FUNDO={k:SC.k,W,H,img:AR};return}
  const B=Math.round(($('pano').getBoundingClientRect().bottom-APP.getBoundingClientRect().top+APP.scrollTop)/s);
  const src=SC.fundo(SC.k,W,H,B);cv.width=W;cv.height=H;cv.getContext('2d').drawImage(src,0,0);FUNDO={k:SC.k,W,H}}
 addEventListener('resize',()=>{clearTimeout(tFundo);tFundo=setTimeout(()=>paintFundo(),250)});
+carregarFundoArtes();
 function paintWorld(){paintFundo(true);HKEY=null;if(tab==='hab')renderHabs()}
 SC.onChange(paintWorld);
 /* ---------- início ---------- */
