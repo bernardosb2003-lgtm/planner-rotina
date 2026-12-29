@@ -1,5 +1,19 @@
 [
   {
+    "id": "2026-12-29-v18",
+    "titulo": "Patch 1.8",
+    "data": "29 de dez. de 2026",
+    "itens": [
+      "Habitats em faixas: toque em um habitat para abrir e toque de novo para fechar",
+      "Criaturas com metade do tamanho andando pelos habitats",
+      "Planner em 5 idiomas: toque no globo da barra de cima e escolha Português, English, Español, 中文 ou 日本語",
+      "A criatura da água não se repete mais enquanto houver criaturas novas, e uma evolução só aparece depois da forma anterior",
+      "O QR Code do Pix agora abre num botão",
+      "Na troca de foto de perfil, a opção de criatura vem antes dos avatares",
+      "A aba Habitats não avisa mais sobre criaturas sem habitat"
+    ]
+  },
+  {
     "id": "2026-12-24-v17",
     "titulo": "Patch 1.7",
     "data": "24 de dez. de 2026",

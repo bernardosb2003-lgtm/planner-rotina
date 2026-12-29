@@ -11,6 +11,7 @@ planner-rotina/
 ├── sync.js                    ← sincronização pela conta (não precisa mexer)
 ├── elenco.csv                 ← a lista das criaturas: nomes, linhas evolutivas e imagens
 ├── capsulas.csv               ← as 12 cápsulas: imagens fechada/abrindo/fechando e tempos
+├── idiomas/                   ← traduções do planner (en, es, zh, ja)
 ├── artes/
 │   ├── criaturas/             ← COLOQUE AQUI as artes das criaturas
 │   └── capsulas/              ← COLOQUE AQUI os GIFs das 12 cápsulas
@@ -140,6 +141,16 @@ O botão de coração na barra de cima abre a janela **Apoie esse projeto**. Ela
 4. No repositório `planner-rotina` → **Settings → Pages → Custom domain**, escreva `taskdex.com.br` e salve. Depois que o certificado ficar pronto, marque **Enforce HTTPS**. O endereço antigo (`github.io`) passa a redirecionar sozinho.
 5. No Firebase → **Authentication → Settings → Domínios autorizados**, adicione `taskdex.com.br` e `www.taskdex.com.br`. Sem isso o login com Google não funciona no domínio novo.
 6. Os avatares já funcionam no domínio novo (o planner usa o repositório `bernardosb2003-lgtm/planner-rotina` quando não está no `github.io`).
+
+## Patch 1.8 - Novos habitats
+
+- **Habitats em faixas:** na aba Habitats, cada habitat desbloqueado aparece como uma faixa com um recorte da arte, o nome e quantas criaturas moram nele. Tocar na faixa abre o habitat; tocar de novo fecha. O planner lembra quais ficaram abertos neste aparelho (`planner-hab-abertos`). As artes vêm de `artes/habitats/` como antes; a Arena entra sozinha quando `arena-arte.png` (e, se quiser, `arena-chao.png`) for enviada. Neve, Caverna e Deserto passaram a usar esses nomes curtos.
+- **Criaturas menores no habitat:** as criaturas que andam pelo habitat têm metade do tamanho de antes.
+- **Sem aviso de criaturas sem habitat:** saiu a frase da aba Habitats e o “!” no botão Habitats.
+- **Sorteio (a partir de 30/12/2026):** a meta fracionada (água) sorteia primeiro as linhas evolutivas que você ainda não começou, para a mesma criatura não voltar logo depois de aparecer; quando não sobra linha nova, volta a sortear as linhas incompletas. E uma evolução só entra no sorteio depois que a etapa anterior foi encontrada. Os dias até 29/12/2026 continuam com a regra antiga, para nada do que já foi conquistado mudar (constante `REGRA18` no `index.html`).
+- **Pix:** a janela Apoie esse projeto não mostra mais o QR Code direto; ele aparece no botão **Mostrar QR Code**. A chave e o copia e cola continuam iguais.
+- **Foto de perfil:** na troca de foto, a opção de usar uma criatura vem logo depois da foto do Google (ou primeiro, sem ela), e em seguida os avatares.
+- **Idiomas:** botão com um globo na barra de cima. O menu mostra as bandeiras e os nomes: Português (Brasil), English, Español, 中文 e 日本語. A escolha fica salva no aparelho (`planner-idioma`). As traduções ficam em `idiomas/<código>.json` (texto em português → tradução; `{}` marca um número ou nome que muda, `{1}`, `{2}` mudam a ordem). Texto sem tradução continua em português; nomes das criaturas e o que você escreve não são traduzidos.
 
 ## Patch 1.7
 
