@@ -1762,9 +1762,9 @@ function corMedia(img){try{const c=document.createElement('canvas');c.width=16;c
  for(let k=0;k<d.length;k+=4){if(d[k+3]<128)continue;r+=d[k];gg+=d[k+1];b+=d[k+2];n++}if(!n)return'#7a8aa0';const h=v=>Math.round(v/n).toString(16).padStart(2,'0');return'#'+h(r)+h(gg)+h(b)}catch(e){return'#7a8aa0'}}
 let HARTP=null;
 function carregarHabArtes(){return HARTP=HARTP||carregarHabArtes0()}
-async function carregarHabArtes0(){const IMG=/\.(png|webp|jpe?g|gif)$/i,VAR=['noite','nascer','meio','tarde','por','chao'];
+async function carregarHabArtes0(semCache){const IMG=/\.(png|webp|jpe?g|gif)$/i,VAR=['noite','nascer','meio','tarde','por','chao'];
  let nomes=null;const CK='planner-habitats',m0=/^([^.]+)\.github\.io$/i.exec(location.hostname),dono=m0?m0[1]:'bernardosb2003-lgtm',repo=m0?location.pathname.split('/').filter(Boolean)[0]:'planner-rotina';
- try{const c=JSON.parse(localStorage.getItem(CK)||'null');if(c&&Date.now()-c.t<30*60e3)nomes=c.n}catch(e){}
+ let doCache=false;if(!semCache)try{const c=JSON.parse(localStorage.getItem(CK)||'null');if(c&&Date.now()-c.t<30*60e3){nomes=c.n;doCache=true}}catch(e){}
  if(!nomes){try{const r=await fetch(`https://api.github.com/repos/${dono}/${repo}/contents/artes/habitats`);if(r.ok){const j=await r.json();if(Array.isArray(j))nomes=j.filter(x=>x.type==='file').map(x=>x.name)}else if(r.status===404)nomes=[]}catch(e){}}
  if(!nomes){const ok=async u=>{try{return(await fetch(u,{method:'HEAD',cache:'no-cache'})).ok}catch(e){return false}};nomes=[];
   for(const id of SC.HABS.map(h=>h.id))for(const b of [id,id+'-arte'])if(await ok(`artes/habitats/${b}.png`)){nomes.push(b+'.png');for(const v of VAR)if(await ok(`artes/habitats/${id}-${v}.png`))nomes.push(`${id}-${v}.png`);break}}
@@ -1773,7 +1773,8 @@ async function carregarHabArtes0(){const IMG=/\.(png|webp|jpe?g|gif)$/i,VAR=['no
  const G={};for(const f of nomes){if(!IMG.test(f))continue;const b=f.replace(IMG,'').toLowerCase();if(!/^[a-z0-9][a-z0-9-]{0,59}$/.test(b))continue;
   const m=/^(.+)-(arte|noite|nascer|meio|tarde|por|chao)$/.exec(b),id=m?m[1]:b,v=m?(m[2]==='arte'?'base':m[2]):'base';if(id.length>40)continue;(G[id]=G[id]||{})[v]=G[id][v]&&v==='base'?G[id][v]:f}
  const abre=f=>new Promise(res=>{const i=new Image();i.onload=()=>res(i);i.onerror=()=>res(null);i.src='artes/habitats/'+f});let novos=0;
- for(const id in G){const fs=G[id];if(!fs.base)continue;const base=await abre(fs.base);if(!base)continue;const A={base,w:base.naturalWidth,h:base.naturalHeight};
+ /* a lista guardada pode estar velha (arquivo renomeado ou apagado): se algo falhar, busca a lista de novo */
+ for(const id in G){const fs=G[id];if(!fs.base)continue;const base=await abre(fs.base);if(!base){if(doCache){try{localStorage.removeItem(CK)}catch(e){}return carregarHabArtes0(true)}continue}const A={base,w:base.naturalWidth,h:base.naturalHeight};
   for(const v of VAR){const f=fs[v];if(!f)continue;const im=await abre(f);if(!im)continue;
    if(v==='chao'){const c=document.createElement('canvas');c.width=A.w;c.height=A.h;const g=c.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(im,0,0,A.w,A.h);
     try{const d=g.getImageData(0,0,A.w,A.h).data,M=new Uint8Array(A.w*A.h);for(let k=0;k<M.length;k++)M[k]=d[k*4+3]>127&&(d[k*4]+d[k*4+1]+d[k*4+2])>384?1:0;A.chao=M}catch(e){}}
